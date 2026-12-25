@@ -9,11 +9,27 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
 | Slint Showcase | 0.1.6-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
-| Stopwatch | 0.1.2-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
+| Stopwatch | 0.1.3-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
 
 ## Install
 
 In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`, **Add**. Then **Apps**, choose one, **Install**.
+
+## If a unit keeps restarting
+
+Owners of an IHU 3.0 and 3.1 report endless restarts after installing **Homebrew 1.1.3 or older**. The likely cause on a 3.0 is a background program that the unit starts at every boot and
+that crashes on that processor. Homebrew has [steps for such a unit](https://github.com/aaayd/SPAppstore/blob/main/docs/car-install.md#a-unit-that-keeps-restarting).
+On a 3.0 or 3.1, do not install Homebrew for these apps until somebody has reported that a newer version works there.
+
+The apps here are made so that they do not add to it:
+
+- They have no background program, so the unit never starts them by itself. The tools that make the packages refuse one.
+- They are built for the older processor of the 3.0 too, and tested on both in the simulator.
+- If an app is set to **Start with car** in Homebrew and ends early three times in a row right after the unit's start, it does nothing during the unit's first five minutes. Opened later, it
+  starts as always. A USB stick then gets a log whose name ends in `-held.log`.
+
+None of this has been tried in a car. If a unit restarts after you opened one of these apps: turn **Start with car** off, uninstall the app in Homebrew, and please
+[report it](https://github.com/AYastrebov/sensus-apps/issues) with your IHU version and the logs.
 
 ## Slint Showcase
 

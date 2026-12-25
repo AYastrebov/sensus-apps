@@ -273,7 +273,7 @@ class Sim:
 
     # ---- COREDLL: debug, time, memory ----
     def OutputDebugStringW(self, s, *_): print(f'{self.now():8.3f} {self.wstr(s).rstrip()}', flush=True)
-    def GetTickCount(self, *_): return int(self.now() * 1000)
+    def GetTickCount(self, *_): return int((self.now() + getattr(self.o, 'uptime', 0)) * 1000)
     def GetLastError(self, *_): return self.last_error
     def SetLastError(self, e, *_): self.last_error = e
 

@@ -16,6 +16,7 @@ from pathlib import Path
 APP, out = Path(__file__).resolve().parents[1], Path(sys.argv[2])
 sys.path.insert(0, str(APP.parents[1] / 'sim'))
 import ihu_look  # noqa: E402
+import ihu_loop  # noqa: E402
 
 DATA = 'root/HDD3/Qt/@ID@/data'
 
@@ -73,7 +74,9 @@ UNIT = {
 
 shutil.rmtree(out, ignore_errors=True)
 with ThreadPoolExecutor(5) as pool:
+    loop = pool.submit(ihu_loop.check, APP / 'build/pkg', out / 'loop')      # starts that fail right after the unit's own
     results = dict(zip((*SCENES, *UNIT), pool.map(lambda n: scene(n, *UNIT.get(n, ((),))[1:]), (*SCENES, *UNIT))))
+    results['loop'] = loop.result()
 for name, bad in results.items():
     print('PASS' if not bad else 'FAIL', name, *bad, sep='  ')
 sys.exit(int(any(results.values())))

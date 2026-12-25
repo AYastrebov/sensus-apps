@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """app.conf -> ManifestFile.ini (and store.json) by the start rules in docs/packaging.md: UTF-16 with a byte-order mark,
-plain line feeds, AppStatus "Debug", a PackageID in 0x50-0xFF, and only icons and programs that are in the package.
+plain line feeds, no service (the unit would start it at every boot, and a crash then restarts it for ever), AppStatus "Debug", a PackageID in 0x50-0xFF, and only icons and programs that are in the package.
 
   ihu-manifest.py app.conf package-folder/
 """
@@ -16,6 +16,8 @@ PORT_BR PORT_EU ROMANIAN RUSSIAN SLOVAK SLOVENE SPANISH_EU SPANISH_US SWEDISH TH
 SPOKEN = '''ARABIC CHINESE_SIMPLIED CHINESE_TRADITIONAL DANISH DUTCH ENG_AU ENG_UK ENG_US FINNISH FLEMMISH FRENCH_CA FRENCH_EU
 GERMAN ITALIAN JAPANESE KOREAN PORT_BR PORT_EU RUSSIAN SPANISH_EU SPANISH_US SWEDISH'''.split()
 
+KEYS = set('PackageID PartNumber ApplicationName Category ViewProcess Version VersionName MemoryKB AudioPriority Author Summary IHU'.split())
+
 
 def main(conf, folder):
     c = {}
@@ -23,6 +25,11 @@ def main(conf, folder):
         k, eq, v = ln.split(';', 1)[0].partition('=')
         if eq:
             c[k.strip()] = v.strip()
+    unknown = c.keys() - KEYS
+    if any(k.lower().startswith('service') for k in unknown):
+        sys.exit('no services: the unit starts them at every boot, and one that crashes makes it restart again and again')
+    if unknown:
+        sys.exit(f'{conf}: not known: {", ".join(sorted(unknown))}')
     pid = int(c['PackageID'], 0)
     if not 0x50 <= pid <= 0xFF:
         sys.exit(f'PackageID {pid:#x} is outside 0x50-0xFF')
@@ -33,6 +40,9 @@ def main(conf, folder):
     for f in files.values():
         if not (Path(folder) / f).is_file():
             sys.exit(f'{f} is not in {folder}')
+    others = [p.name for p in Path(folder).rglob('*') if p.is_file() and p.read_bytes()[:2] == b'MZ' and p != Path(folder) / c['ViewProcess']]
+    if others:
+        sys.exit(f'{", ".join(others)}: a package holds one program, the one that the build has checked for the processor of the IHU 3.0')
     name = c['ApplicationName']
     q = lambda k, v: f'{k} = "{v}"'
     out = ['[Common]', 'FormatVersion = 4', f'PackageID = 0x{pid:08X}', q('PartNumber', c['PartNumber']),

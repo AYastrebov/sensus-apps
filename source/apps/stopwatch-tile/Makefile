@@ -20,7 +20,7 @@ pkg: $(EXE) $(wildcard qml/*.qml icons/*.png) app.conf LICENSE THIRD-PARTY.md
 	cp -r qml $(PKG)/
 	cp $(EXE) icons/*.png LICENSE THIRD-PARTY.md $(PKG)/
 	python3 $(ROOT)/tools/ihu-manifest.py app.conf $(PKG)
-build/host.o: host/host.cpp $(SHARED)/qt51.h Makefile | build
+build/host.o: host/host.cpp $(SHARED)/qt51.h $(SHARED)/guard.h Makefile | build
 	clang++ $(IHU_CFLAGS) -I$(SHARED) -std=c++17 -fno-exceptions -fno-rtti -fno-threadsafe-statics -c $< -o $@
 build/%.o: $(SHARED)/%.c Makefile | build
 	$(CC) $(IHU_CFLAGS) -c $< -o $@

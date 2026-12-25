@@ -42,7 +42,7 @@ pkg: $(EXE) app/qml/main.qml app.conf $(wildcard icons/*.png) LICENSE THIRD-PART
 	python3 $(ROOT)/tools/ihu-manifest.py app.conf $(PKG)
 build/%.o: host/%.c host/host.h Makefile | build
 	$(CC) $(IHU_CFLAGS) -c $< -o $@
-build/%.o: host/%.cpp host/host.h host/qt51.h Makefile | build
+build/%.o: host/%.cpp host/host.h host/qt51.h host/guard.h Makefile | build
 	clang++ $(IHU_CFLAGS) -std=c++17 -fno-exceptions -fno-rtti -fno-threadsafe-statics -c $< -o $@
 build/%.o: $(IHU_SDK)/crt/%.c Makefile | build
 	$(CC) $(IHU_CFLAGS) -c $< -o $@
@@ -75,7 +75,7 @@ shots: pkg
 THIRD-PARTY.md: Cargo.lock licences.py ; python3 licences.py
 # the source zip holds all that a build needs besides the Rust crates, which Cargo.lock names
 SRC := slint-showcase-$(VERSION)-source
-FILES := apps/slint-showcase $(if $(BEARSSL),third_party/bearssl) tools/ihu-manifest.py sim/ihu-sim.py sim/ihu-tile-sim.py sim/ihu_look.py $(addprefix OpenIHU/sdk/,crt include spec tools runtime Makefile sdk.mk LICENSE)
+FILES := apps/slint-showcase $(if $(BEARSSL),third_party/bearssl) tools/ihu-manifest.py sim/ihu-sim.py sim/ihu-tile-sim.py sim/ihu_look.py sim/ihu_loop.py $(addprefix OpenIHU/sdk/,crt include spec tools runtime Makefile sdk.mk LICENSE)
 dist: pkg
 	mkdir -p dist && rm -rf dist/$(SRC)* dist/slint-showcase-$(VERSION).zip
 	cd $(PKG) && zip -qrX $(CURDIR)/dist/slint-showcase-$(VERSION).zip .

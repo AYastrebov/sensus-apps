@@ -17,7 +17,7 @@ a `dev` branch, which Homebrew users can choose.
 - `source/sim/ihu_look.py`: uses an app by the names on its screen, prints the screen as text and lists its mistakes. Look at each screen you change with it.
 - `source/skills/sensus-slint`: an agent skill for making and changing Rust + Slint apps here. Read its `SKILL.md` for such work;
   `scripts/new-app.py` starts an app in `source/apps` and copies the host from `slint-showcase`, so after a change to that host, its
-  Makefile or the skill, make a trial app, run its tests (9 PASS lines) and delete it.
+  Makefile or the skill, make a trial app, run its tests (10 PASS lines) and delete it.
 - `source/third_party/bearssl`: BearSSL (MIT), for the showcase's Car page. Keep it unmodified.
 - `source/OpenIHU/sdk`: other people's code (x119/OpenIHU, MIT). Keep it unmodified.
 
@@ -27,8 +27,8 @@ Linux with clang, lld, llvm, make, rustup and uv; ImageMagick for icons. `rust-t
 
 ```sh
 make -C source/OpenIHU/sdk libs            # once per clone
-make -C source/apps/slint-showcase test    # builds, then scripted runs; expect 23 PASS lines, in about 3 min; needs internet
-make -C source/apps/stopwatch-tile test    # expect 4 PASS lines
+make -C source/apps/slint-showcase test    # builds, then scripted runs; expect 24 PASS lines, in about 3 min; needs internet
+make -C source/apps/stopwatch-tile test    # expect 5 PASS lines
 make -C source/apps/slint-showcase run     # by hand in the simulator
 make -C source/apps/slint-showcase dist    # package zip in dist/; the stopwatch has it too
 ```
@@ -43,7 +43,10 @@ any other version until somebody reports a run in a car, with the IHU version.
 
 - Build for the Cortex-A9 of the IHU 3.0: it has no `sdiv`, `udiv` or `vfma`, and a program that uses them crashes there. The Makefile
   sets the flags and checks the result; the tests run on both an A9 and an A15.
-- Leave out a background service (`ServiceProcessName`): the unit starts it at every boot, so a crash in it can restart the unit endlessly.
+- No background service (`ServiceProcessName`): the unit starts it at every boot, so a crash in it can restart the unit endlessly, as reported of Homebrew up to 1.1.3 on the IHU 3.0
+  and 3.1. `ihu-manifest.py` refuses one, and a second program in a package. Keep both checks.
+- `slint-showcase/host/guard.h` keeps an app that Homebrew starts with the car from failing at every boot. It runs before Qt and the HMI in `ihu_main`: put nothing in front of it. The test
+  `loop` (`source/sim/ihu_loop.py`) must pass in every app.
 - `PackageID` identifies an app: keep it for ever. Taken here: `0xB5` Slint Showcase, `0xB6` Stopwatch. A new app needs its own, from `0x50` to `0xFF`.
 - `IHU` in `app.conf` lists only versions with evidence. Now 3.2: other apps that start the same way run there.
 - Icons need a margin (62 of 84 pixels, 60 of 80, 126 of 176), or they cover the name in the car's menu. The top 179 pixels of the open

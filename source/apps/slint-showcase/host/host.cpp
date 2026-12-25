@@ -11,6 +11,7 @@ void operator delete(void *) noexcept {}                 /* Qt objects here live
 void operator delete(void *, unsigned int) noexcept {}
 
 static wchar_t g_dir[260], g_base[260];                  /* "\HDD3\Qt\0x000000B5\app\" and the folder above it */
+#include "guard.h"
 static QString text(const wchar_t *s) { return QString::fromWCharArray((const ushort_t *)s, (int)ihu_wcslen(s)); }
 
 /* ---- the log ---- */
@@ -43,6 +44,9 @@ static void copy_log()
     copy_file(from, to);
     wsprintfW(from, L"%sdata\\before.log", g_base);
     wsprintfW(to, L"\\%s\\SlintShowcase-before.log", fd.cFileName);
+    copy_file(from, to);
+    wsprintfW(from, L"%sdata\\held.log", g_base);         /* only there after guard.h has held the app back */
+    wsprintfW(to, L"\\%s\\SlintShowcase-held.log", fd.cFileName);
     copy_file(from, to);
   } while (FindNextFileW(h, &fd));
   FindClose(h);
@@ -157,6 +161,7 @@ protected:
       }
     }
     if (beats % 500 == 50 && beats < 15000) copy_log();  /* every ten seconds for five minutes */
+    if (beats % 50 == 0) guard_beat();
     app_poll();
     if (!shown) return;
     /* The next picture is made only when Qt has shown the last one. Else an app that needs longer than a beat for a
@@ -334,6 +339,14 @@ extern "C" int ihu_main(void)
   for (int i = 0; i < n; i++) g_base[i] = g_dir[i];
   wsprintfW(path, L"%sdata", g_base);
   CreateDirectoryW(path, 0);
+  if (guard_holds()) {                                   /* before anything that could fail; the logs of the failure stay */
+    wsprintfW(path, L"%sdata\\held.log", g_base);
+    DeleteFileW(path);
+    ihu_log_to_file(path);
+    ihu_log(L"[guard] the last %d starts right after the unit's own ended early: staying out of the way until the unit has run for five minutes", (int)GUARD_TRIES);
+    copy_log();
+    return guard_wait();
+  }
   wsprintfW(path, L"%sdata\\view.log", g_base);
   wchar_t before[320];
   wsprintfW(before, L"%sdata\\before.log", g_base);

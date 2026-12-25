@@ -55,6 +55,8 @@ It is made of the same kit. The app is GPL-3.0.
   until `News::Done`, or a second tap starts the work twice.
 - **Text that comes from outside** (files, the internet) can only show characters that are written in some `.slint` file.
 - **Numbers from a `Field`** are text: say so on the screen when it is no number. Slint has only `float` and `int` (32 bits): count money in cents.
+- **Safe for the unit:** a crash must never come back at every boot. So: no background service, one program in the package (the build refuses both), and `host/guard.h`, which holds the app
+  back after three starts that ended early; the test `loop` plays them. In `start` and `tick`, treat every saved or downloaded byte as possibly damaged: no `unwrap` on it, no endless loop.
 - **Date and numbers:** `unit::today()`; `unit::hundredths("1 234,5")` for what was typed.
 - **Other system calls:** bind `#[link_name = "ihu_x_<name>"]`: the plain name gives an exe that the unit refuses. This works for the names in
   `OpenIHU/sdk/spec/coredll.spec`; look any other up while running, as `unit::today()` does.

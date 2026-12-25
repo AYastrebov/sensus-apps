@@ -19,6 +19,8 @@ os.environ['QT_QPA_PLATFORM'] = 'offscreen'
 os.environ.setdefault('QT_QUICK_BACKEND', 'software')
 pkg, out = Path(sys.argv[1]), Path(sys.argv[2])
 SIM = Path(__file__).resolve().parents[3] / 'sim/ihu-tile-sim.py'
+sys.path.insert(0, str(SIM.parent))
+import ihu_loop  # noqa: E402
 LIFE = '--state 0.3,3 --signal 1,wantsFullScreen --state 2,3 --state 3,2 --state 4,3 --exit-after 5 '
 SEEN = ['place 8,320 748 x 576, free from 8,499, state 3', 'asking for full screen', 'state 4', 'hidden', 'first frame', "tile text 'Stopwatch'"]
 SCENES = {
@@ -127,8 +129,10 @@ def qml():
 
 
 shutil.rmtree(out, ignore_errors=True)
-with ThreadPoolExecutor(3) as pool:
+with ThreadPoolExecutor(4) as pool:
+    more = pool.submit(ihu_loop.check, pkg, out / 'loop')
     results = dict(zip(SCENES, pool.map(scene, SCENES)))
+    results['loop'] = more.result()
 results['qml'] = qml()
 for name, bad in results.items():
     print('PASS' if not bad else 'FAIL', name, *bad, sep='  ')

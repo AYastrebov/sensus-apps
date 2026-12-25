@@ -731,6 +731,7 @@ def main():
     ap.add_argument('--date', type=lambda s: s.split('-'), metavar='YYYY-MM-DD', help="the unit's date")
     ap.add_argument('--gps-refuses', choices=('callback', 'request'), help='the unit takes only the other half of the wish for the position')
     ap.add_argument('--gps', type=nums(2), metavar='LAT,LON', help='the position, once a second; without it none ever comes')
+    ap.add_argument('--uptime', type=float, default=600, help='seconds the unit has been on when the app starts')
     ap.add_argument('--exit-after', type=float)
     ap.add_argument('--root', default=HERE / 'root')
     ap.add_argument('--sdk', default=HERE.parent / 'OpenIHU/sdk')

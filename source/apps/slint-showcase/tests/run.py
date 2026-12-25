@@ -244,6 +244,13 @@ def screens():
     with ThreadPoolExecutor(3) as pool: return [b for g in pool.map(one, jobs) for b in g]
 
 
+def loop():
+    """starts that fail right after the unit's own must not go on for ever"""
+    sys.path.insert(0, str(SIM.parent))
+    import ihu_loop
+    return ihu_loop.check(pkg, out / 'loop')
+
+
 def http():
     """src/http.rs by itself: answers cut at every place"""
     exe = out / 'http-test'
@@ -327,8 +334,8 @@ def qml():
 shutil.rmtree(out, ignore_errors=True)
 with ThreadPoolExecutor(5) as pool:
     results = dict(zip(SCENES, pool.map(scene, SCENES)))
-with ThreadPoolExecutor(4) as pool:
-    results |= zip(('crash', 'theme', 'core', 'screens'), pool.map(lambda f: f(), (crash, theme, core, screens)))
+with ThreadPoolExecutor(5) as pool:
+    results |= zip(('crash', 'theme', 'core', 'screens', 'loop'), pool.map(lambda f: f(), (crash, theme, core, screens, loop)))
 results['car'] = car()
 results['http'] = http()
 results['qml'] = qml()
