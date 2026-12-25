@@ -13,12 +13,13 @@ a `dev` branch, which Homebrew users can choose.
 - `source/apps/stopwatch-tile`: a QML app. `qml/` is all of it; its `host/` is the showcase's without the drawing. **The smaller start for a new
   app.** It takes `qt51.h`, `qt.imports` and `rt64.c` from `slint-showcase/host`, so a change there needs both apps' tests.
 - `source/skills/sensus-slint`: an agent skill for making and changing Rust + Slint apps here. Read its `SKILL.md` for such work;
-  `scripts/new-app.py` starts an app in `source/apps`.
+  `scripts/new-app.py` starts an app in `source/apps` and copies the host from `slint-showcase`, so after a change to that host, its
+  Makefile or the skill, make a trial app, run its tests (8 PASS lines) and delete it.
 - `source/OpenIHU/sdk`: other people's code (x119/OpenIHU, MIT). Keep it unmodified.
 
 ## Build and test
 
-Linux with clang, lld, llvm, make, rustup and uv. `rust-toolchain.toml` pins the nightly: newer ones may refuse the target's flags.
+Linux with clang, lld, llvm, make, rustup and uv; ImageMagick for icons. `rust-toolchain.toml` pins the nightly: newer ones may refuse the target's flags.
 
 ```sh
 make -C source/OpenIHU/sdk libs            # once per clone
@@ -57,6 +58,9 @@ from outside this repository and do not commit it.
 4. Make `source/` match what the package was built from, and update the version, IHU column and picture in `README.md`.
 5. Commit and push, then `python3 repo-tool.py check AYastrebov/sensus-apps`, which downloads what units get. GitHub may serve the old
    files for up to 5 minutes.
+
+A new app also needs its row, section and picture in `README.md`, its ID in the rules above, and its source in `source/apps`. A push that leaves
+`packages/` and `spappstore.json` alone, such as one to the docs, gives nobody an update.
 
 ## Licences
 

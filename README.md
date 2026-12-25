@@ -18,9 +18,9 @@ In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`
 ## Slint Showcase
 
 A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust: controls, animations, gauges and lists, with
-themes: dark, light and night, in six colours. The choice is kept for the next start. The gauges show made-up values. Use it while parked.
+themes: dark, light and night, six colours and three kinds of corners. The choice is kept for the next start. The gauges show made-up values. Use it while parked.
 
-![Controls, motion, gauges and the open tile, in the simulator](images/slint-showcase.png)
+![Controls, gauges, themes and the open tile, in the simulator](images/slint-showcase.png)
 
 The **About** page shows how fast the unit draws.
 
@@ -35,11 +35,30 @@ Start, stop, laps and reset. It goes on counting while its tile is closed.
 Please [say how it went](../../issues), with your IHU version. The apps write a log: with a USB stick plugged in while the app is open, it
 is on the stick as `SlintShowcase.log` or `Stopwatch.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
 
+## Make your own app
+
+The repository can start a Rust + Slint app for you: a counter with an open tile, a full screen, a saved value, icons and tests. On Linux, with
+clang, lld, llvm, make, rustup, uv and ImageMagick:
+
+```sh
+git clone https://github.com/AYastrebov/sensus-apps && cd sensus-apps/source
+make -C OpenIHU/sdk libs
+skills/sensus-slint/scripts/new-app.py "Fuel Log" --id 0xB7 --author "Your name"
+make -C apps/fuel-log test     # in the simulator
+```
+
+Choose an ID from `0x50` to `0xFF` that no other app in the store has. [`SKILL.md`](source/skills/sensus-slint/SKILL.md) explains the rest and
+[`SLINT.md`](source/skills/sensus-slint/SLINT.md) lists what Slint does differently here. Both are written as a skill for coding agents such as
+Claude Code, and can be read by people too. An app made this way is under the GPL 3.0, because of Slint; for one without it, start from the
+[Stopwatch](source/apps/stopwatch-tile) (QML, MIT).
+
 ## What is here
 
 | | |
 |---|---|
 | `spappstore.json`, `packages/` | what Homebrew reads; written by [`repo-tool.py`](https://github.com/aaayd/SPAppstore-SampleRepo) |
 | `source/` | all that is needed to build the apps, with the parts of the [OpenIHU SDK](https://github.com/x119/OpenIHU) (MIT) they use. [How to build](source/apps/slint-showcase/README.md#building) |
+| `source/skills/` | the skill for making new apps |
+| `AGENTS.md` | rules for working on this repository, for agents and people |
 
 Not affiliated with Volvo or SixtyFPS.
