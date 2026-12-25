@@ -12,6 +12,8 @@ a `dev` branch, which Homebrew users can choose.
 - `source/apps/slint-showcase`: the app. `src/` and `ui/` are Rust and Slint, `host/` is the C++ Qt host, `app.conf` feeds the manifest.
 - `source/apps/stopwatch-tile`: a QML app. `qml/` is all of it; its `host/` is the showcase's without the drawing. **The smaller start for a new
   app.** It takes `qt51.h`, `qt.imports` and `rt64.c` from `slint-showcase/host`, so a change there needs both apps' tests.
+- `source/skills/sensus-slint`: an agent skill for making and changing Rust + Slint apps here. Read its `SKILL.md` for such work;
+  `scripts/new-app.py` starts an app in `source/apps`.
 - `source/OpenIHU/sdk`: other people's code (x119/OpenIHU, MIT). Keep it unmodified.
 
 ## Build and test
