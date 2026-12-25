@@ -14,6 +14,7 @@ export global Theme {
 // What the user has set. Whatever stands under an `if` is made anew each time, so it cannot live there.
 export global State {
     in-out property <int> taps;
+    in-out property <string> name;
     callback save();                        // src/lib.rs
 }
 

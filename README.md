@@ -8,7 +8,7 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.3-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.4-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.2-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
 
 ## Install
@@ -17,10 +17,10 @@ In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`
 
 ## Slint Showcase
 
-A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust: controls, animations, gauges and lists, with
+A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust: controls, an on-screen keyboard, work on a second thread, animations, gauges and lists, with
 themes: dark, light and night, six colours and three kinds of corners. The choice is kept for the next start. The gauges show made-up values. Use it while parked.
 
-![Controls, gauges, themes and the open tile, in the simulator](images/slint-showcase.png)
+![Controls, keyboard, gauges, themes and the open tile, in the simulator](images/slint-showcase.png)
 
 The **About** page shows how fast the unit draws.
 
@@ -37,7 +37,8 @@ is on the stick as `SlintShowcase.log` or `Stopwatch.log`, and the log of the ru
 
 ## Make your own app
 
-The repository can start a Rust + Slint app for you: a counter with an open tile, a full screen, a saved value, icons and tests. On Linux, with
+The repository can start a Rust + Slint app for you: a counter with an open tile, a full screen, a text field with an on-screen keyboard,
+saved values, a way to do slow work on a second thread, icons and tests. On Linux, with
 clang, lld, llvm, make, rustup, uv and ImageMagick:
 
 ```sh

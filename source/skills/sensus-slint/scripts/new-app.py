@@ -56,6 +56,7 @@ for f in ('Makefile', 'Cargo.toml', 'Cargo.lock', 'build.rs', 'armv7-ihu-ce7.jso
     else: put(FROM / f, app / f)
 for f in (FROM / 'host').iterdir(): put(f, app / 'host' / f.name)
 shutil.copytree(FROM / 'ui/fonts', app / 'ui/fonts')
+for f in ('src/unit.rs', 'ui/keyboard.slint', 'ui/icons/backspace.svg', 'ui/icons/shift.svg'): put(FROM / f, app / f)
 for f in (SKILL / 'assets').rglob('*'):
     if f.is_file(): put(f, app / f.relative_to(SKILL / 'assets'))
 

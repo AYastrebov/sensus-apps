@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { Button } from "std-widgets.slint";
-import { Card, Look, Theme } from "theme.slint";
+import { Card, Look, State, Theme } from "theme.slint";
 import { ControlsPage } from "controls.slint";
 import { MotionPage } from "motion.slint";
 import { Dial, GaugesPage } from "gauges.slint";
 import { ListsPage } from "lists.slint";
 import { LookPage } from "look.slint";
+import { Keyboard, Keys } from "keyboard.slint";
 import "fonts/Inter-Regular.ttf";
 import "fonts/Inter-Medium.ttf";
 import "fonts/Inter-SemiBold.ttf";
 
-export { Look }
+export { Keys, Look, State }
 
 component Fact inherits HorizontalLayout {
     in property <string> name;
@@ -113,6 +114,8 @@ export component Main inherits Window {
     default-font-family: "Inter";
     background: Theme.page;
     init => { Look.show(); }
+    // the field goes with its page, and does not always say so
+    changed full => { TextInputInterface.text-input-focused = false; }
 
     // the open tile on the home screen
     if !root.full && root.banner > 0: Rectangle {
@@ -159,7 +162,8 @@ export component Main inherits Window {
                 version: root.version; speed: root.speed; worst: root.worst; place: root.place;
             }
         }
-        Rectangle {
+        if TextInputInterface.text-input-focused: Keyboard { }
+        if !TextInputInterface.text-input-focused: Rectangle {
             height: 62px;
             background: Theme.card;
             HorizontalLayout {

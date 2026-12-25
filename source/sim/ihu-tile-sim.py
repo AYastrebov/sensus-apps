@@ -8,7 +8,8 @@
 ihu-sim.py with stand-ins for the unit's Qt 5.1 and IVIExtension.dll. The ARM program is the real one. The stand-ins
 check what real Qt would trip over: the hand-written meta-object, the vtable slot of timerEvent, connections to slots that
 exist, unanswered HMI signals, and OpenGL state that is not put back. QML is not loaded (only its signal is played).
-On the open tile the unit takes the touches above the free part, as here.
+On the open tile the unit takes the touches above the free part, as here. CreateThread gives a second CPU on the same memory;
+the two take turns, a few milliseconds each. Qt, OpenGL and the HMI may be called by the first thread only.
 
   ihu-tile-sim.py app.exe                                   window; F full screen, T tile, H hide
   ihu-tile-sim.py app.exe --tap 2,380,600 --drag 4,384,800,384,400 --state 6,2 --shot 3,a.png --exit-after 8
@@ -16,6 +17,8 @@ On the open tile the unit takes the touches above the free part, as here.
 import importlib.util
 import struct
 import sys
+import threading
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -40,6 +43,7 @@ class TileSim(S.Sim):
         self.drags = sorted(o.drag)
         self.signals = sorted(o.signal)
         self.mods, self.down = {}, False
+        self.turn, self.cpus, self.gui = threading.RLock(), [], threading.get_ident()
         super().__init__(o)
         self.next_stub = self.stub('sim', 'qt_next')
         self.args = self.alloc(16)
@@ -50,6 +54,65 @@ class TileSim(S.Sim):
     def problem(self, s):
         self.problems.append(s)
         print('sim: PROBLEM', s)
+
+    # ---- threads ----
+    def stub(self, dll, name):
+        a = super().stub(dll, name)
+        for cpu in self.cpus: cpu.mem_write(a, struct.pack('<I', 0xE12FFF1C))
+        return a
+
+    def rest(self, seconds):
+        """lets the other threads have their turn"""
+        self.turn.release()
+        try: time.sleep(seconds)
+        finally: self.turn.acquire()
+
+    def pump(self, wait=0):
+        if threading.get_ident() != self.gui: return self.rest(wait)
+        if self.error: raise S.SimError(self.error)
+        if self.exit_code is not None: raise S.GuestExit(self.exit_code)      # a second thread ended the program
+        if wait > 0: self.rest(wait)
+        super().pump()
+
+    def CreateThread(self, sa, stack, fn, arg, flags, tid, *_):
+        A, size = S.A, 0x40000
+        top = self.alloc(size) + size
+        u = S.Uc(S.UC_ARCH_ARM, S.UC_MODE_ARM)
+        u.ctl_set_cpu_model({'a9': A.UC_CPU_ARM_CORTEX_A9, 'a15': A.UC_CPU_ARM_CORTEX_A15}[self.o.cpu])
+        u.mem_map_ptr(S.NULL_TOP, S.MEM - S.NULL_TOP, S.UC_PROT_ALL, self.host + S.NULL_TOP)
+        u.mem_map(S.STUBS, 0x10000, S.UC_PROT_READ | S.UC_PROT_EXEC)
+        u.mem_write(S.STUBS, struct.pack('<I', 0xE12FFF1C) * len(self.stubs))
+        self.cpus.append(u)
+        u.reg_write(A.UC_ARM_REG_C1_C0_2, u.reg_read(A.UC_ARM_REG_C1_C0_2) | 0xF << 20)
+        u.reg_write(A.UC_ARM_REG_FPEXC, 1 << 30)
+        end = self.stub('sim', '__thread_end')
+        in_stub = lambda pc: S.STUBS <= pc < S.STUBS + 0x10000
+        for reg, v in ((A.UC_ARM_REG_SP, top - 0x100), (A.UC_ARM_REG_LR, end), (A.UC_ARM_REG_R0, arg)): u.reg_write(reg, v)
+        u.hook_add(S.UC_HOOK_CODE, lambda uc, *_: uc.emu_stop(), begin=S.STUBS, end=S.STUBS + 0xFFFF)
+        u.hook_add(S.UC_HOOK_MEM_INVALID, self.on_fault)
+        def go():
+            pc = fn
+            while pc != end and not self.error and self.exit_code is None:
+                with self.turn:
+                    try: u.emu_start(pc, end, timeout=4000)
+                    except S.UcError as e: self.error = self.error or f'a second thread stopped: {e} at pc {u.reg_read(A.UC_ARM_REG_PC):#x}'
+                    pc = u.reg_read(A.UC_ARM_REG_PC)
+                    if in_stub(pc) and pc != end:               # a system call, not made yet
+                        name = self.stubs[(pc - S.STUBS) // 4][1]
+                        if name[:1] == '?' or name[:2] in ('gl', 'eg'): self.error = f'{name} called from a second thread'
+                        else: self.on_stub(u, pc, 4, None)
+                        pc = u.reg_read(A.UC_ARM_REG_R12)
+                    elif pc != end: pc |= u.reg_read(A.UC_ARM_REG_CPSR) >> 5 & 1
+                time.sleep(0.0003)                               # or the first thread never gets its turn
+        t = threading.Thread(target=go, daemon=True)
+        t.start()
+        print('sim: a second thread starts')
+        t.close = lambda: None
+        return self.handle(t)
+
+    def SetThreadPriority(self, h, n, *_):
+        print(f'sim: thread priority {n}')
+        return 1
 
     # ---- which stand-in answers ----
     def find(self, dll, name):
@@ -346,7 +409,7 @@ class TileSim(S.Sim):
         self.touch(1 if msg == S.WM_LBUTTONDOWN else 0, x, y)
 
     def run(self):
-        rc = super().run()
+        with self.turn: rc = super().run()
         print(f'sim: {self.frames} frames, {len(self.problems)} problems')
         return rc or int(bool(self.problems))
 

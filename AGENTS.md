@@ -14,7 +14,7 @@ a `dev` branch, which Homebrew users can choose.
   app.** It takes `qt51.h`, `qt.imports` and `rt64.c` from `slint-showcase/host`, so a change there needs both apps' tests.
 - `source/skills/sensus-slint`: an agent skill for making and changing Rust + Slint apps here. Read its `SKILL.md` for such work;
   `scripts/new-app.py` starts an app in `source/apps` and copies the host from `slint-showcase`, so after a change to that host, its
-  Makefile or the skill, make a trial app, run its tests (8 PASS lines) and delete it.
+  Makefile or the skill, make a trial app, run its tests (9 PASS lines) and delete it.
 - `source/OpenIHU/sdk`: other people's code (x119/OpenIHU, MIT). Keep it unmodified.
 
 ## Build and test
@@ -23,7 +23,7 @@ Linux with clang, lld, llvm, make, rustup and uv; ImageMagick for icons. `rust-t
 
 ```sh
 make -C source/OpenIHU/sdk libs            # once per clone
-make -C source/apps/slint-showcase test    # builds, then scripted runs; expect 19 PASS lines
+make -C source/apps/slint-showcase test    # builds, then scripted runs; expect 20 PASS lines, in about 70 s
 make -C source/apps/stopwatch-tile test    # expect 4 PASS lines
 make -C source/apps/slint-showcase run     # by hand in the simulator
 make -C source/apps/slint-showcase dist    # package zip in dist/; the stopwatch has it too

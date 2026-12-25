@@ -90,9 +90,9 @@ def theme():
         p = subprocess.run([str(SIM), str(pkg / 'showcase.exe'), '--root', str(d / 'root'), *f'{FULL}{" ".join(args)} --shot 3.5,{d}/a.png --exit-after 4'.split()],
                            capture_output=True, text=True, timeout=60)
         (d / 'log.txt').write_text(p.stdout + p.stderr)
-        f = data / 'settings.txt'
+        f = data / 'look.a'
         bad = [ln for ln in (p.stdout + p.stderr).splitlines() if 'PROBLEM' in ln or 'ERROR' in ln or 'panick' in ln]
-        return Image.open(d / 'a.png').convert('RGB'), f.read_bytes() if f.exists() else None, bad
+        return Image.open(d / 'a.png').convert('RGB'), f.read_bytes()[16:] if f.exists() else None, bad
     bad = []
     first, saved, b = run('chosen', tab(0.9, 'theme'), '--tap 1.4,610,173 --tap 1.8,330,350 --tap 2.2,610,527')
     bad += b
@@ -108,6 +108,65 @@ def theme():
     for text, (im, _, b) in zip(junk, got):
         bad += b
         if im.crop((10, 56, 758, 300)).tobytes() != got[0][0].crop((10, 56, 758, 300)).tobytes(): bad.append(f'{text[:12]} changed the look')
+    return bad
+
+
+END = '--drag 0.6,380,780,380,80 --drag 1.2,380,780,380,80 '       # to the last cards of the first page
+NOTE, NUMBER = '--tap {},380,560 ', '--tap {},380,715 '
+KEYS = {'h': (458, 704), 'i': (567, 623), 'shift': (60, 784), 'back': (705, 784), 'more': (167, 865), 'done': (684, 865), '5': (384, 624), 'ok': (384, 865)}
+
+
+def core():
+    """keyboards, a note that is kept and survives a power cut in the middle of saving, work on a second thread"""
+    import struct
+    import zlib
+    from PIL import Image, ImageChops
+    def record(n, text): return b'IHU1' + struct.pack('<III', n, len(text), zlib.crc32(struct.pack('<II', n, len(text)) + text)) + text
+    def text(b): return b[16:] if b[:4] == b'IHU1' and record(struct.unpack('<I', b[4:8])[0], b[16:]) == b else None
+    def run(name, args, files={}, end=4.0):
+        d = out / 'core' / name
+        data = d / 'root/HDD3/Qt/0x000000B5/data'
+        data.mkdir(parents=True)
+        for f, b in files.items(): (data / f).write_bytes(b)
+        args = re.sub(r'(?<=,)(\w+\.png)', lambda m: str(d / m[1]), f'{FULL}{END}{args} --exit-after {end}')
+        p = subprocess.run([str(SIM), str(pkg / 'showcase.exe'), '--root', str(d / 'root'), *args.split()], capture_output=True, text=True, timeout=60)
+        log = p.stdout + p.stderr
+        (d / 'log.txt').write_text(log)
+        bad = [f'{name}: {ln}' for ln in log.splitlines() if 'PROBLEM' in ln or 'ERROR' in ln or 'panick' in ln or 'not saved' in ln]
+        return {f.name: text(f.read_bytes()) for f in data.glob('note.*')}, log, bad
+    def type_(t, *keys): return ' '.join(f'--tap {t + 0.25 * i:.2f},{KEYS[k][0]},{KEYS[k][1]}' for i, k in enumerate(keys)) + ' '
+    old, new = record(6, b'older'), record(7, b'newer')
+    jobs = {
+        'type': (NOTE.format(2.3) + '--shot 2.9,a.png ' + type_(3, 'shift', 'h', 'i', 'i', 'back', 'more', 'h') + '--shot 5,b.png ' + type_(5.1, 'done') + '--shot 5.8,c.png', {}, 6.2),
+        'number': (NUMBER.format(2.3) + type_(3, '5', '5') + '--shot 3.8,a.png ' + type_(4, 'ok') + '--shot 4.7,b.png', {}, 5),
+        'tile': (NOTE.format(2.3) + '--state 3,3 --state 3.8,4 --shot 4.8,a.png', {}, 5),
+        'kept': ('--shot 3,a.png', {'note.a': old, 'note.b': new}, 3.3),
+        'newer-a': ('--shot 3,a.png', {'note.a': new, 'note.b': old}, 3.3),
+        'cut': ('--shot 3,a.png', {'note.a': new, 'note.b': record(8, b'lost by the cut')[:-4]}, 3.3),
+        'cut-save': (NOTE.format(2.3) + type_(3, 'h', 'done'), {'note.a': new, 'note.b': record(8, b'lost by the cut')[:-4]}, 4.2),
+        'junk': ('--shot 3,a.png', {'note.a': b'IHU1' + b'\xff' * 40, 'note.b': record(3, b'\xff\xfe')}, 3.3),
+        'none': ('--shot 3,a.png', {}, 3.3),
+        'work': ('--tap 2.3,107,378 --shot 2.7,a.png --shot 2.9,b.png', {}, 14),
+        'stop': ('--tap 2.3,107,378 --tap 2.9,107,378 --shot 3.8,a.png', {}, 4.2),
+        'hidden': ('--tap 2.3,107,378 --state 2.6,2', {}, 14),
+    }
+    with ThreadPoolExecutor(4) as pool: got = dict(zip(jobs, pool.map(lambda n: run(n, jobs[n][0], jobs[n][1], jobs[n][2]), jobs)))
+    bad = [b for g in got.values() for b in g[2]]
+    pic = lambda s, *box: Image.open(out / 'core' / s).convert('RGB').crop(box or (10, 56, 758, 912))
+    same = lambda a, b, *box: not ImageChops.difference(pic(a, *box), pic(b, *box)).getbbox()
+    want = {'type': {'note.a': 'Hió'.encode()}, 'cut-save': {'note.a': b'newer', 'note.b': b'newerh'}}
+    for n, w in want.items():
+        if got[n][0] != w: bad.append(f'{n}: saved {got[n][0]}')
+    if not same('tile/a.png', 'none/a.png', 10, 800, 758, 912): bad.append('tile: the keyboard stays without a field')
+    if not same('type/c.png', 'none/a.png', 10, 800, 758, 912) or not same('type/c.png', 'none/a.png', 10, 56, 758, 460): bad.append('type: the page is not back in its place')
+    if same('number/a.png', 'number/b.png'): bad.append('number: the keyboard stays')
+    for n in ('newer-a', 'cut'):
+        if not same('kept/a.png', f'{n}/a.png'): bad.append(f'{n}: another note than the newer one')
+    if not same('junk/a.png', 'none/a.png') or same('kept/a.png', 'none/a.png'): bad.append('a damaged note is shown, or a good one is not')
+    for n in ('work', 'hidden'):
+        if 'second thread: Some(33860)' not in got[n][1]: bad.append(f'{n}: no result from the second thread')
+    if 'second thread: None' not in got['stop'][1]: bad.append('stop: the work goes on')
+    if same('work/a.png', 'work/b.png'): bad.append('work: the picture stands still')
     return bad
 
 
@@ -186,8 +245,8 @@ def qml():
 shutil.rmtree(out, ignore_errors=True)
 with ThreadPoolExecutor(5) as pool:
     results = dict(zip(SCENES, pool.map(scene, SCENES)))
-results['crash'] = crash()
-results['theme'] = theme()
+with ThreadPoolExecutor(3) as pool:
+    results |= zip(('crash', 'theme', 'core'), pool.map(lambda f: f(), (crash, theme, core)))
 results['qml'] = qml()
 results['pictures'] = pictures() if not any(results.values()) else ['not looked at']
 for name, bad in results.items():

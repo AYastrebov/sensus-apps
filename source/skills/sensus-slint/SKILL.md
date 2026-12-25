@@ -14,7 +14,7 @@ Paths start two folders above this skill's real location: the maintainer's IHU w
 1. Pick a PackageID from `0x50` to `0xFF`. The script refuses those it knows; also check the store.
    It is the app's identity for ever.
 2. Run `skills/sensus-slint/scripts/new-app.py "Fuel Log" --id 0xB7 --author NAME --summary "What it does"`. It makes `apps/fuel-log`: a counter
-   with a tile, a full screen, a saved value and tests, on the showcase's host.
+   with a tile, a full screen, a text field, saved values and tests, on the showcase's host.
 3. Run `make -C apps/fuel-log test`. Done when every line says PASS. The first build takes about a minute.
 4. Draw `icons/icon.svg`, then `skills/sensus-slint/scripts/icons.py icons/icon.svg icons/` from the app's folder. It adds the margins
    without which the icon covers the app's name in the car.
@@ -39,9 +39,14 @@ If `OpenIHU/sdk/lib` is missing, run `make -C OpenIHU/sdk libs` once.
 
 - **Host to Rust:** the `app_*` functions in `host/host.h`. All run on Qt's GUI thread. Only `screen_draw`, which
   uploads the finished pixels, runs where Qt renders, so keep app code out of it.
-- **Rust to host:** `host_save` / `host_load` keep one small file through updates; check its contents, since it can be damaged. For another
-  system call, bind `#[link_name = "ihu_x_<name>"]`: the plain name gives an exe that the unit refuses.
-- **No `std`:** use `core`, `alloc` and `no_std` crates. No threads, files or sockets except through the system's functions.
+- **Files:** `unit::save(name, bytes)` and `unit::load(name)` in `src/unit.rs` survive updates and a power cut. Check what you load: an older
+  version of the app may have written it.
+- **Slow work:** `unit::background(work, news)` runs `work` on a second thread and brings progress and result back to the GUI thread. Slint
+  objects stay on the GUI thread; `apps/slint-showcase/src/lib.rs` has an example with a Stop button.
+- **Text:** `ui/keyboard.slint` appears while a `LineEdit` has the focus. The field sets `Keys.numbers` when it gets the focus and calls
+  `clear-focus()` in `accepted`; place it in the upper half, or scroll it there.
+- **Other system calls:** bind `#[link_name = "ihu_x_<name>"]`: the plain name gives an exe that the unit refuses.
+- **No `std`:** use `core`, `alloc` and `no_std` crates. Threads and files come from `unit.rs`; there are no sockets yet.
 - **The open tile** is 748x576 at 8,320. Its top 179 pixels, `banner`, get no touches: put the logo and title there. Full screen is 748x856 at 10,56.
 - **Drawing** is on the CPU. Nothing should move while nothing changes: the `idle` test holds the tile to that.
 - A panic is logged and ends the app. The log goes to a USB stick as `NAME.log`, the one of the run before as `NAME-before.log`.

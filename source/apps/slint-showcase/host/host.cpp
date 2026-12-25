@@ -157,6 +157,7 @@ protected:
       }
     }
     if (beats % 500 == 50 && beats < 15000) copy_log();  /* every ten seconds for five minutes */
+    app_poll();
     if (!shown) return;
     /* The next picture is made only when Qt has shown the last one. Else an app that needs longer than a beat for a
      * picture would keep this thread to itself, and nothing would ever be shown. */
@@ -257,28 +258,43 @@ extern "C" void host_log(const wchar_t *s) { ihu_log(L"%s", s); }
 extern "C" void host_full_screen(void) { ihu_log(L"[host] asking for full screen"); if (sysui) ivi.full_screen(sysui); }
 extern "C" void host_fail(void) { copy_log(); TerminateProcess((HANDLE)66 /* GetCurrentProcess() on CE */, 3); for (;;) Sleep(1000); }
 
-static HANDLE settings(DWORD access, DWORD how)
+static HANDLE data_file(const wchar_t *name, DWORD access, DWORD how)
 {
   wchar_t path[320];
-  wsprintfW(path, L"%sdata\\settings.txt", g_base);
+  wsprintfW(path, L"%sdata\\%s", g_base, name);
   return CreateFileW(path, access, 0, 0, how, FILE_ATTRIBUTE_NORMAL, 0);
 }
-extern "C" void host_save(const void *bytes, unsigned n)
+extern "C" int host_write(const wchar_t *name, const void *bytes, unsigned n)
 {
   DWORD put = 0;
-  HANDLE f = settings(GENERIC_WRITE, CREATE_ALWAYS);
-  if (f == INVALID_HANDLE_VALUE) { ihu_log(L"[host] settings not saved: error %u", GetLastError()); return; }
-  WriteFile(f, bytes, n, &put, 0);
+  HANDLE f = data_file(name, GENERIC_WRITE, CREATE_ALWAYS);
+  if (f == INVALID_HANDLE_VALUE) { ihu_log(L"[host] %s not written: error %u", name, GetLastError()); return 0; }
+  int ok = WriteFile(f, bytes, n, &put, 0) && put == n;
+  ok = FlushFileBuffers(f) && ok;
   CloseHandle(f);
+  return ok;
 }
-extern "C" unsigned host_load(void *bytes, unsigned n)
+extern "C" int host_read(const wchar_t *name, void *bytes, unsigned n)
 {
   DWORD got = 0;
-  HANDLE f = settings(GENERIC_READ, OPEN_EXISTING);
-  if (f == INVALID_HANDLE_VALUE) return 0;
-  if (!ReadFile(f, bytes, n, &got, 0)) got = 0;
+  HANDLE f = data_file(name, GENERIC_READ, OPEN_EXISTING);
+  if (f == INVALID_HANDLE_VALUE) return -1;
+  int size = (int)GetFileSize(f, 0);
+  if (n && !ReadFile(f, bytes, n, &got, 0)) size = -1;
   CloseHandle(f);
-  return got;
+  return size;
+}
+
+/* A thread that gives way to the one that draws. */
+extern "C" int host_thread(DWORD (*work)(void *), void *arg)
+{
+  HANDLE t = CreateThread(0, 0x40000, work, arg, 0x10000 /* STACK_SIZE_PARAM_IS_A_RESERVATION */, 0);
+  if (!t) { ihu_log(L"[host] no thread: error %u", GetLastError()); return 0; }
+  HANDLE core = LoadLibraryW(L"coredll.dll");
+  BOOL (*priority)(HANDLE, int) = core ? (BOOL (*)(HANDLE, int))GetProcAddressW(core, L"SetThreadPriority") : 0;
+  if (priority) priority(t, 4 /* THREAD_PRIORITY_BELOW_NORMAL on CE */);
+  CloseHandle(t);
+  return 1;
 }
 
 static void on_qt_message(QtMsgType kind, const QMessageLogContext &, const QString &s) { ihu_log(L"[qt %d] %s", (int)kind, (const wchar_t *)s.utf16()); }

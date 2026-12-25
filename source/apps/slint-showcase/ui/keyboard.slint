@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { Theme } from "theme.slint";
+
+// src/lib.rs types what press() gets into the field that has the focus. A field sets `numbers` when it gets the focus.
+export global Keys {
+    in-out property <bool> numbers;
+    callback press(string);
+}
+
+component Cap inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> strong;
+    in property <bool> lit;
+    in property <bool> repeats;
+    in property <float> size: 1;
+    callback press();
+    property <bool> again;
+    horizontal-stretch: root.size;
+    min-width: 0px;
+    preferred-width: 0px;
+    height: 46px;
+    Rectangle {
+        x: 2px; y: 2px;
+        width: parent.width - 4px;
+        height: parent.height - 4px;
+        border-radius: 7px;
+        background: touch.pressed || root.lit ? Theme.accent : root.strong ? Theme.track : Theme.page;
+        Text { text: root.text; color: touch.pressed || root.lit ? Theme.on-accent : Theme.text; font-size: 18px; font-weight: 500; }
+        Image { source: root.icon; width: 22px; height: 22px; colorize: touch.pressed || root.lit ? Theme.on-accent : Theme.text; }
+    }
+    touch := TouchArea { clicked => { if !root.again { root.press(); } root.again = false; } }
+    Timer { interval: root.again ? 90ms : 450ms; running: root.repeats && touch.pressed; triggered => { root.again = true; root.press(); } }
+}
+
+component Row inherits HorizontalLayout {
+    in property <[string]> keys;
+    callback press(string);
+    for k in root.keys: Cap { text: k; press => { root.press(k); } }
+}
+
+// Stands where the app's bottom bar is while TextInputInterface.text-input-focused. Enter reaches the field as `accepted`.
+// Only letters that are written somewhere in the .slint files can be drawn: a new language is a new line of keys here.
+export component Keyboard inherits Rectangle {
+    property <int> page;                    // 0 letters, 1 signs, 2 more letters
+    property <bool> capital;
+    height: (Keys.numbers ? 5 : 4) * 46px + 8px;
+    background: Theme.card;
+    TouchArea { }                           // a miss between two keys is not for what lies below
+    if Keys.numbers: VerticalLayout {
+        padding: 4px;
+        padding-left: 60px;
+        padding-right: 60px;
+        for line in [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]: Row { keys: line; press(k) => { Keys.press(k); } }
+        HorizontalLayout {
+            Cap { text: "."; press => { Keys.press("."); } }
+            Cap { text: "0"; press => { Keys.press("0"); } }
+            Cap { icon: @image-url("icons/backspace.svg"); strong: true; repeats: true; press => { Keys.press(Key.Backspace); } }
+        }
+        HorizontalLayout { Cap { text: "Done"; lit: true; press => { Keys.press("\n"); } } }
+    }
+    if !Keys.numbers: VerticalLayout {
+        padding: 4px;
+        property <[[string]]> lines:
+            root.page == 1 ? [["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"], ["-", "/", ":", ";", "(", ")", "€", "&", "@", "\""], ["?", "!", "'", "+", "*", "=", "%", "#"]]
+            : root.page == 2 ? (root.capital
+                ? [["Å", "Ä", "Ö", "Ü", "É", "È", "Ê", "Ë", "Á", "À"], ["Ø", "Æ", "Ñ", "Ç", "Í", "Ó", "Ô", "Ú", "Ù"], ["Š", "Ž", "Č", "Ł", "Ő", "Ű", "Ę"]]
+                : [["å", "ä", "ö", "ü", "é", "è", "ê", "ë", "á", "à"], ["ø", "æ", "ñ", "ç", "í", "ó", "ô", "ú", "ù"], ["š", "ž", "č", "ł", "ő", "ű", "ß"]])
+            : root.capital
+                ? [["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"], ["A", "S", "D", "F", "G", "H", "J", "K", "L"], ["Z", "X", "C", "V", "B", "N", "M"]]
+                : [["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"], ["a", "s", "d", "f", "g", "h", "j", "k", "l"], ["z", "x", "c", "v", "b", "n", "m"]];
+        function type(k: string) { Keys.press(k); root.capital = false; }
+        Row { keys: lines[0]; press(k) => { type(k); } }
+        Row { padding-left: root.page == 1 ? 0px : 20px; padding-right: self.padding-left; keys: lines[1]; press(k) => { type(k); } }
+        HorizontalLayout {
+            if root.page != 1: Cap { size: 1.5; icon: @image-url("icons/shift.svg"); strong: true; lit: root.capital; press => { root.capital = !root.capital; } }
+            for k in lines[2]: Cap { text: k; press => { type(k); } }
+            Cap { size: 1.5; icon: @image-url("icons/backspace.svg"); strong: true; repeats: true; press => { Keys.press(Key.Backspace); } }
+        }
+        HorizontalLayout {
+            Cap { size: 1.5; text: root.page == 1 ? "abc" : "123"; strong: true; press => { root.page = root.page == 1 ? 0 : 1; } }
+            Cap { size: 1.5; text: root.page == 2 ? "abc" : "åäö"; strong: true; press => { root.page = root.page == 2 ? 0 : 2; } }
+            Cap { text: ","; press => { type(","); } }
+            Cap { size: 4; text: "space"; press => { type(" "); } }
+            Cap { text: "."; press => { type("."); } }
+            Cap { size: 2; text: "Done"; lit: true; press => { Keys.press("\n"); } }
+        }
+    }
+}

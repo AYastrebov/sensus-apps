@@ -33,7 +33,7 @@ build/entry.o: $(IHU_SDK)/crt/entry.s | build
 build: ; mkdir -p build
 $(QT)/libihu_qt.a: host/qt.imports | build
 	python3 $(IHU_SDK)/tools/ihu-cxximports.py $< --lib $(QT) --tmp build/imports
-$(RUST): rustflags.py src/lib.rs $(wildcard ui/*.slint ui/icons/*.svg) Cargo.toml Cargo.lock build.rs armv7-ihu-ce7.json .cargo/config.toml
+$(RUST): rustflags.py $(wildcard src/*.rs) $(wildcard ui/*.slint ui/icons/*.svg) Cargo.toml Cargo.lock build.rs armv7-ihu-ce7.json .cargo/config.toml
 	CARGO_ENCODED_RUSTFLAGS="$$(python3 rustflags.py)" cargo build --release
 $(EXE): $(OBJ) $(RUST) $(QT)/libihu_qt.a
 	$(LD) /machine:arm /filealign:0x1000 /subsystem:windows /entry:ihu_arm_entry /nodefaultlib /base:0x10000 /Brepro \

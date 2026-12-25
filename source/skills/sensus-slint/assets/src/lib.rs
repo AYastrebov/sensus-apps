@@ -3,11 +3,12 @@
 //! Every function here is called on the host's GUI thread.
 #![no_std]
 extern crate alloc;
-use alloc::{boxed::Box, format, rc::Rc, vec::Vec};
+use alloc::{boxed::Box, format, rc::Rc, vec::Vec, string::String};
 use core::{alloc::{GlobalAlloc, Layout}, cell::RefCell, time::Duration};
 use slint::platform::{software_renderer::{MinimalSoftwareWindow, RepaintBufferType, Rgb565Pixel}, Platform, PointerEventButton, WindowAdapter, WindowEvent};
 use slint::LogicalPosition;
 slint::include_modules!();
+#[allow(dead_code)] mod unit;
 
 const SCALE: f32 = 1.75; // as in build.rs
 
@@ -18,8 +19,6 @@ extern "C" {
     fn host_log(utf16: *const u16);
     fn host_full_screen();
     fn host_fail() -> !;
-    fn host_save(bytes: *const u8, n: u32);
-    fn host_load(bytes: *mut u8, n: u32) -> u32;
 }
 
 struct Heap;
@@ -54,13 +53,12 @@ unsafe impl Sync for Slot {} // one thread only, see above
 static APP: Slot = Slot(RefCell::new(None));
 fn app() -> Option<Rc<App>> { APP.0.borrow().clone() }
 
-/// The small file host_save() writes: check what is in it, it may be damaged or from an older version.
-fn load_settings(ui: &Main) {
-    let mut b = [0u8; 32];
-    let n = unsafe { host_load(b.as_mut_ptr(), b.len() as u32) } as usize;
-    if let Some(taps) = core::str::from_utf8(&b[..n.min(b.len())]).ok().and_then(|s| s.trim().parse().ok()) {
-        if (0..=9999).contains(&taps) { ui.global::<State>().set_taps(taps) }
-    }
+/// Check what comes back: it may be from an older version of the app.
+fn load_state(ui: &Main) {
+    let text = |name| unit::load(name).and_then(|b| String::from_utf8(b).ok());
+    let s = ui.global::<State>();
+    if let Some(n) = text("taps").and_then(|t| t.parse().ok()).filter(|n| (0..=9999).contains(n)) { s.set_taps(n) }
+    if let Some(t) = text("name") { s.set_name(t.into()) }
 }
 
 #[no_mangle] pub extern "C" fn app_start() {
@@ -70,14 +68,20 @@ fn load_settings(ui: &Main) {
     window.dispatch_event(WindowEvent::ScaleFactorChanged { scale_factor: SCALE });
     ui.set_version(env!("CARGO_PKG_VERSION").into());
     ui.on_open_full(|| unsafe { host_full_screen() });
-    load_settings(&ui);
+    load_state(&ui);
     let weak = ui.as_weak();
     ui.global::<State>().on_save(move || {
         let Some(ui) = weak.upgrade() else { return };
-        let s = format!("{}", ui.global::<State>().get_taps());
-        unsafe { host_save(s.as_ptr(), s.len() as u32) }
+        let s = ui.global::<State>();
+        if !(unit::save("taps", format!("{}", s.get_taps()).as_bytes()) && unit::save("name", s.get_name().as_bytes())) { log("[ui] not saved") }
+    });
+    let w = window.clone();
+    ui.global::<Keys>().on_press(move |text| {
+        w.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        w.dispatch_event(WindowEvent::KeyReleased { text });
     });
     ui.show().unwrap();
+    window.dispatch_event(WindowEvent::WindowActiveChanged(true));
     *APP.0.borrow_mut() = Some(Rc::new(App { window, ui, speed: Default::default() }));
     log("[ui] ready");
 }
@@ -103,6 +107,9 @@ fn load_settings(ui: &Main) {
         _ => a.window.dispatch_event(WindowEvent::PointerExited),
     }
 }
+
+/// Brings the news of second threads, also while the tile is closed.
+#[no_mangle] pub extern "C" fn app_poll() { unit::poll() }
 
 /// Moves timers and animations on.
 #[no_mangle] pub extern "C" fn app_tick() {

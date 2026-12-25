@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { Button, Palette } from "std-widgets.slint";
+import { Button, LineEdit, Palette } from "std-widgets.slint";
 import { Card, State, Theme } from "theme.slint";
+import { Keyboard, Keys } from "keyboard.slint";
 import "fonts/Inter-Regular.ttf";
 import "fonts/Inter-Medium.ttf";
 import "fonts/Inter-SemiBold.ttf";
 
-export { State }
+export { Keys, State }
 
 component Counter inherits HorizontalLayout {
     spacing: 12px;
@@ -21,6 +22,7 @@ export component Main inherits Window {
     default-font-family: "Inter";
     background: Theme.page;
     init => { Palette.color-scheme = ColorScheme.dark; }
+    changed full => { TextInputInterface.text-input-focused = false; }     // the field goes with its page
 
     // the open tile on the home screen: 748x576 pixels, the top 179 of them the banner
     if !root.full && root.banner > 0: Rectangle {
@@ -45,6 +47,15 @@ export component Main inherits Window {
         spacing: 10px;
         alignment: start;
         Card { title: "Kept for the next start"; Counter { } }
+        Card {
+            title: "A name";
+            LineEdit {
+                text <=> State.name;
+                changed has-focus => { if self.has-focus { Keys.numbers = false; } else { State.save(); } }
+                accepted => { self.clear-focus(); }
+            }
+        }
         Card { title: "@NAME@ " + root.version; Text { text: "Edit ui/main.slint."; color: Theme.text; } }
     }
+    if root.full && TextInputInterface.text-input-focused: Keyboard { y: root.height - self.height; width: 100%; }
 }

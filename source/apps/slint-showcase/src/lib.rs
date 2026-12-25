@@ -8,6 +8,8 @@ use core::{alloc::{GlobalAlloc, Layout}, cell::RefCell, time::Duration};
 use slint::platform::{software_renderer::{MinimalSoftwareWindow, RepaintBufferType, Rgb565Pixel}, Platform, PointerEventButton, WindowAdapter, WindowEvent};
 use slint::{LogicalPosition, Model, ModelRc, SharedString, VecModel};
 slint::include_modules!();
+mod unit;
+use unit::News;
 
 const SCALE: f32 = 1.75; // as in build.rs
 
@@ -18,8 +20,6 @@ extern "C" {
     fn host_log(utf16: *const u16);
     fn host_full_screen();
     fn host_fail() -> !;
-    fn host_save(bytes: *const u8, n: u32);
-    fn host_load(bytes: *mut u8, n: u32) -> u32;
 }
 
 struct Heap;
@@ -56,14 +56,62 @@ fn app() -> Option<Rc<App>> { APP.0.borrow().clone() }
 
 /// Takes the look of the last run, if the file holds one: three numbers, each within its range.
 fn load_look(ui: &Main) {
-    let mut b = [0u8; 32];
-    let n = unsafe { host_load(b.as_mut_ptr(), b.len() as u32) } as usize;
-    let v: Vec<i32> = core::str::from_utf8(&b[..n.min(b.len())]).unwrap_or("").split_whitespace().filter_map(|w| w.parse().ok()).collect();
+    let Some(b) = unit::load("look").or_else(|| unit::read("settings.txt")) else { return }; // the file of 0.1.3
+    let v: Vec<i32> = core::str::from_utf8(&b).unwrap_or("").split_whitespace().filter_map(|w| w.parse().ok()).collect();
     let l = ui.global::<Look>();
     if let [mode @ 0..=2, accent, corners @ 0..=2] = v[..] {
         if accent < 0 || accent as usize >= l.get_accents().row_count() { return }
         l.set_mode(mode); l.set_accent(accent); l.set_corners(corners);
     }
+}
+
+/// Counts the primes below `end` the slow way: something to do for a second thread.
+fn primes(end: u32, line: &unit::Line) -> Option<u32> {
+    let mut found = 1;
+    for n in (3..end).step_by(2) {
+        if n % 2048 == 1 { if line.stopped() { return None } line.progress((n as u64 * 100 / end as u64) as u32) }
+        let (mut d, mut prime) = (3, true);
+        while d * d <= n { if n % d == 0 { prime = false; break } d += 2 }
+        found += prime as u32;
+    }
+    Some(found)
+}
+
+fn text_and_work(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
+    let w = window.clone();
+    ui.global::<Keys>().on_press(move |text| {
+        w.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        w.dispatch_event(WindowEvent::KeyReleased { text });
+    });
+    let s = ui.global::<State>();
+    if let Some(t) = unit::load("note").and_then(|b| alloc::string::String::from_utf8(b).ok()) { s.set_note(t.into()) }
+    s.on_save_note(|t| { if !unit::save("note", t.as_bytes()) { log("[ui] the note is not saved") } });
+
+    let task: Rc<RefCell<Option<unit::Task>>> = Rc::default();
+    let weak = ui.as_weak();
+    s.on_work(move || {
+        let Some(ui) = weak.upgrade() else { return };
+        if let Some(t) = task.borrow_mut().take() { t.stop(); return }
+        let (done, weak, start) = (task.clone(), weak.clone(), now());
+        *task.borrow_mut() = unit::background(|line| primes(400_000, line), move |news| {
+            let Some(ui) = weak.upgrade() else { return };
+            let s = ui.global::<State>();
+            match news {
+                News::Progress(n) => s.set_work_done(n as f32 / 100.),
+                News::Done(n) => {
+                    done.borrow_mut().take();
+                    let ms = now().wrapping_sub(start);
+                    s.set_working(false);
+                    s.set_work_done(if n.is_some() { 1. } else { 0. });
+                    s.set_work_result(match n { Some(n) => format!("{n} primes in {}.{} s", ms / 1000, ms / 100 % 10), None => "Stopped".into() }.into());
+                    log(&format!("[ui] second thread: {n:?} after {ms} ms"));
+                }
+            }
+        });
+        let s = ui.global::<State>();
+        s.set_working(task.borrow().is_some());
+        s.set_work_result(if task.borrow().is_some() { "Counting primes" } else { "No thread" }.into());
+    });
 }
 
 #[no_mangle] pub extern "C" fn app_start() {
@@ -89,9 +137,11 @@ fn load_look(ui: &Main) {
         let Some(ui) = weak.upgrade() else { return };
         let l = ui.global::<Look>();
         let s = format!("{} {} {}", l.get_mode(), l.get_accent(), l.get_corners());
-        unsafe { host_save(s.as_ptr(), s.len() as u32) }
+        unit::save("look", s.as_bytes());
     });
+    text_and_work(&ui, &window);
     ui.show().unwrap();
+    window.dispatch_event(WindowEvent::WindowActiveChanged(true));
     *APP.0.borrow_mut() = Some(Rc::new(App { window, ui, speed: Default::default() }));
     log("[ui] ready");
 }
@@ -117,6 +167,9 @@ fn load_look(ui: &Main) {
         _ => a.window.dispatch_event(WindowEvent::PointerExited),
     }
 }
+
+/// Brings the news of second threads, also while the tile is closed.
+#[no_mangle] pub extern "C" fn app_poll() { unit::poll() }
 
 /// Moves timers and animations on.
 #[no_mangle] pub extern "C" fn app_tick() {
