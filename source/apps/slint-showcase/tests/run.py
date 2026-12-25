@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Runs the built package in sim/ihu-tile-sim.py, several scenes at a time, and app/qml/main.qml in the PC's Qt.
+
+  run.py package-folder/ output-folder/
+
+This shows that the program works against stand-ins for Qt and the HMI. It does not show that a car accepts it."""
+import os
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+os.environ.setdefault('QT_QUICK_BACKEND', 'software')
+pkg, out = Path(sys.argv[1]), Path(sys.argv[2])
+SIM = Path(__file__).resolve().parents[3] / 'sim/ihu-tile-sim.py'
+FULL = '--state 0.3,4 '
+TAB = {'controls': 85, 'motion': 234, 'gauges': 384, 'lists': 533, 'about': 683}
+tab = lambda t, name: f'--tap {t},{TAB[name]},860 '
+
+# name -> (simulator arguments, texts that must be in its output, texts that must not)
+SCENES = {
+    'tile': ('--shot 1.5,a.png --tap 2,540,760 --shot 4,b.png --state 0.3,3 --state 5,3 --state 6,2 --state 7,3 --shot 8,c.png --exit-after 8.5',
+             ['asking for full screen', 'state 4', 'hidden', "tile text 'Slint Showcase'"], []),
+    'controls': (FULL + '--shot 1.5,a.png --tap 2,150,180 --tap 3,85,560 --shot 4,b.png --drag 4.5,380,760,380,250 --tap 6,300,720 --shot 7,c.png --exit-after 7.5', [], []),
+    'motion': (FULL + tab(1, 'motion') + '--tap 2,380,480 --shot 2.7,a.png --shot 4,b.png --tap 4.5,135,670 --shot 6,c.png --exit-after 6.5', ['page 1'], []),
+    'gauges': (FULL + tab(1, 'gauges') + '--shot 2.5,a.png --tap 3,620,725 --shot 4.5,b.png --exit-after 5', [], []),
+    'lists': (FULL + tab(1, 'lists') + '--tap 2,300,210 --shot 3,a.png --tap 3.5,640,110 --drag 4,380,700,380,300 --shot 6,b.png --exit-after 6.5', [], []),
+    'about': (FULL + tab(1, 'about') + '--shot 4,a.png --exit-after 4.5', [], []),
+    'tile-a15': ('--cpu a15 --tap 2,540,760 --shot 4,b.png --exit-after 4.5', ['state 4'], []),
+    'gauges-a15': ('--cpu a15 ' + FULL + tab(1, 'gauges') + '--tap 3,620,725 --shot 4.5,b.png --exit-after 5', [], []),
+    'no-hmi': ('--without iviextension.dll --shot 1.5,a.png --exit-after 2', ['IVIExtension.dll: error', 'state 4', 'first frame'], []),
+    'no-gles': ('--without libglesv2.dll --exit-after 1.5', ['libGLESv2.dll: error'], []),
+}
+
+
+def scene(name):
+    args, want, never = SCENES[name]
+    d = out / name
+    (d / 'root/UH1').mkdir(parents=True)
+    args = re.sub(r'(?<=,)(\w+\.png)', lambda m: str(d / m[1]), args)
+    p = subprocess.run([str(SIM), str(pkg / 'showcase.exe'), '--root', str(d / 'root'), *args.split()],
+                       capture_output=True, text=True, timeout=60)
+    log = p.stdout + p.stderr
+    (d / 'log.txt').write_text(log)
+    bad = [ln for ln in log.splitlines() if 'PROBLEM' in ln or 'ERROR' in ln or 'NOT ' in ln]
+    bad += [f'exit code {p.returncode}'] * bool(p.returncode)
+    bad += [f'no {t!r} in the log' for t in want if t not in log] + [f'{t!r} in the log' for t in never if t in log]
+    shots = re.findall(r'\w+\.png', SCENES[name][0])
+    bad += [f'no {s}' for s in shots if not (d / s).exists()]
+    if not (d / 'root/UH1/SlintShowcase.log').exists():
+        bad.append('the log is not on the USB stick')
+    return bad
+
+
+def pictures():
+    from PIL import Image, ImageChops
+    px = lambda s, x, y: Image.open(out / s).convert('RGB').getpixel((x, y))
+    same = lambda a, b: not ImageChops.difference(Image.open(out / a).convert('RGB'), Image.open(out / b).convert('RGB')).getbbox()
+    bare, bad = px('tile/a.png', 2, 2), []
+    # nothing outside the place the HMI gave
+    for s, (x0, y0, x1, y1) in {'tile/a.png': (8, 320, 756, 896), 'controls/a.png': (10, 56, 758, 912)}.items():
+        im = Image.open(out / s).convert('RGB')
+        im.paste(bare, (x0, y0, x1, y1))
+        if len(im.getcolors(1 << 20)) != 1:
+            bad.append(f'{s}: something is drawn outside the place')
+    if px('tile/b.png', 300, 70) == bare: bad.append('tile/b.png: full screen is not filled')
+    if px('tile/c.png', 300, 900) != bare: bad.append('tile/c.png: remains of the full screen')
+    if sum(px('controls/a.png', 20, 65)) > 300 or sum(px('controls/b.png', 20, 65)) < 600: bad.append('the light colours do not come on')
+    for a, b in (('controls/b.png', 'controls/c.png'), ('motion/a.png', 'motion/b.png'), ('motion/b.png', 'motion/c.png'),
+                 ('gauges/a.png', 'gauges/b.png'), ('lists/a.png', 'lists/b.png')):
+        if same(a, b): bad.append(f'{a} and {b} are the same')
+    return bad
+
+
+def qml():
+    from PySide6.QtCore import QObject, QPoint, Qt, QUrl, Slot
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQuick import QQuickView
+    from PySide6.QtTest import QTest
+    app = QGuiApplication([])
+    view, got = QQuickView(), []
+
+    class Take(QObject):
+        @Slot(int, int, int)
+        def take(self, *a): got.append(a)
+    take = Take()
+    view.setSource(QUrl.fromLocalFile(str((pkg / 'qml/main.qml').resolve())))
+    root = view.rootObject()
+    if not root:
+        return ['main.qml does not load']
+    root.touched.connect(take.take)
+    for k, v in (('placeX', 10), ('placeY', 56), ('placeWidth', 748), ('placeHeight', 856)):
+        root.setProperty(k, v)
+    view.show()
+    app.processEvents()
+    QTest.mousePress(view, Qt.LeftButton, Qt.NoModifier, QPoint(100, 200))
+    QTest.mouseMove(view, QPoint(120, 260))
+    QTest.mouseRelease(view, Qt.LeftButton, Qt.NoModifier, QPoint(120, 260))
+    QTest.mouseClick(view, Qt.LeftButton, Qt.NoModifier, QPoint(100, 20))      # outside the place
+    kinds = [a[0] for a in got]
+    if got[:1] != [(1, 100, 200)] or got[-1:] != [(0, 120, 260)] or kinds.count(1) != 1:
+        return [f'touches from main.qml: {got}']
+    return []
+
+
+shutil.rmtree(out, ignore_errors=True)
+with ThreadPoolExecutor(4) as pool:
+    results = dict(zip(SCENES, pool.map(scene, SCENES)))
+results['qml'] = qml()
+results['pictures'] = pictures() if not any(results.values()) else ['not looked at']
+for name, bad in results.items():
+    print('PASS' if not bad else 'FAIL', name, *bad, sep='  ')
+sys.stdout.flush()
+os._exit(int(any(results.values())))

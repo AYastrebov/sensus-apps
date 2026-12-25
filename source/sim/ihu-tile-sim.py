@@ -1,0 +1,389 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["unicorn>=2.1", "glfw>=2.7"]
+# ///
+"""ihu-tile-sim - run a clang-built view program (a Qt host as in apps/slint-showcase) on a PC.
+
+ihu-sim.py with stand-ins for the unit's Qt 5.1 and IVIExtension.dll. The ARM program is the real one. The stand-ins
+check what real Qt would trip over: the hand-written meta-object, the vtable slot of timerEvent, connections to slots that
+exist, unanswered HMI signals, and OpenGL state that is not put back. QML is not loaded (only its signal is played).
+The grey band on the open tile is the unit's own banner.
+
+  ihu-tile-sim.py app.exe                                   window; F full screen, T tile, H hide
+  ihu-tile-sim.py app.exe --tap 2,380,600 --drag 4,384,800,384,400 --state 6,2 --shot 3,a.png --exit-after 8
+"""
+import importlib.util
+import struct
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location('ihu_sim', HERE / 'ihu-sim.py')
+S = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(S)
+import glfw  # noqa: E402
+
+PLACES = {2: (0, 0, 0, 0, 0, 0, 2), 3: (8, 320, 748, 576, 8, 499, 3), 4: (10, 56, 748, 856, 10, 56, 4)}
+QT, IVI = ('qt5core.dll', 'qt5gui.dll', 'qt5quick.dll', 'qt5qml.dll'), 'iviextension.dll'
+GL_SET = {'viewport': (0xBA2, 4), 'program': (0x8B8D, 1), 'array buffer': (0x8894, 1), 'texture unit': (0x84E0, 1),
+          'texture': (0x8069, 1), 'unpack alignment': (0xCF5, 1)}
+
+
+class TileSim(S.Sim):
+    def __init__(self, o):
+        self.package = f'\\HDD3\\Qt\\0x{o.id:08X}\\'
+        self.todo, self.links, self.beats, self.strings = S.deque(), {}, [], {}
+        self.place, self.visible, self.update_wanted = PLACES[2], False, False
+        self.waiting, self.problems, self.frames, self.props = [], [], 0, {}
+        self.states = sorted(o.state) if o.state else [(0.3, 3)]
+        self.drags = sorted(o.drag)
+        self.mods, self.down = {}, False
+        super().__init__(o)
+        self.next_stub = self.stub('sim', 'qt_next')
+        self.args = self.alloc(16)
+        self.loop = self.alloc(64)          # ARM: while ((r0 = next())) r0(args[0..3])
+        self.wr(self.loop, struct.pack('<12I', 0xE92D4010, 0xE59FC01C, 0xE12FFF3C, 0xE3500000, 0x08BD8010, 0xE1A04000,
+                                       0xE59FC00C, 0xE89C000F, 0xE12FFF34, 0xEAFFFFF6, self.next_stub, self.args))
+
+    def problem(self, s):
+        self.problems.append(s)
+        print('sim: PROBLEM', s)
+
+    # ---- which stand-in answers ----
+    def find(self, dll, name):
+        if name == 'qt_next':
+            return self.qt_next
+        if dll in QT or dll == IVI:
+            short = name.split('@@')[0].lstrip('?') if not name.startswith('??') else name[2:].split('@@')[0]
+            return getattr(self, 'q_' + short.replace('@', '_'), None)
+        return super().find(dll, name)
+
+    def load(self, d):
+        super().load(d)
+        self.super_meta = self.alloc(32)     # QObject::staticMetaObject is data: its import slot holds an address
+        for i, (dll, name) in enumerate(self.stubs):
+            if name.startswith('?staticMetaObject@'):
+                a = struct.pack('<I', S.STUBS + 4 * i)
+                p = self.buf.find(a, self.base)
+                self.w32(p, self.super_meta)
+
+    def GetModuleFileNameW(self, mod, out, n, *_):
+        s = self.package + 'app\\' + Path(self.o.exe).name
+        self.wr(out, (s + '\0').encode('utf-16-le'))
+        return len(s)
+
+    def LoadLibraryW(self, name, *_):
+        n = self.wstr(name).lower()
+        if n in self.o.without:
+            self.last_error = 126
+            return 0
+        self.mods[0x5000 + len(self.mods)] = n
+        return 0x5000 + len(self.mods) - 1
+
+    def GetProcAddressW(self, mod, name, *_):
+        dll, fn = self.mods[mod], self.wstr(name)
+        if not self.find(dll, fn):
+            self.problem(f'{dll} stand-in has no {fn}')
+            return 0
+        return self.stub(dll, fn)
+
+    def FindFirstFileW(self, pattern, fd, *_):
+        p = self.wstr(pattern)
+        if not p.startswith('\\') or '\\' in p[1:]:
+            raise S.SimError(f'FindFirstFileW({p})')
+        self.found = sorted(self.root.glob(p[1:]))
+        return self.handle(None) if self.FindNextFileW(0, fd) else S.INVALID
+
+    def FindNextFileW(self, h, fd, *_):
+        if not self.found:
+            return 0
+        self.wr(fd + 40, (self.found.pop(0).name + '\0').encode('utf-16-le'))
+        return 1
+
+    def FindClose(self, *_): return 1
+    def TerminateProcess(self, h, code, *_): raise S.GuestExit(code)
+
+    # ---- Qt5Core ----
+    def new_string(self, at, s):
+        d = self.alloc(2 * len(s) + 2)
+        self.wr(d, s.encode('utf-16-le'))
+        self.strings[d] = s
+        self.w32(at, d)
+
+    def string(self, at): return self.strings[self.r32(at)]
+    def q_fromWCharArray_QString(self, ret, s, n, *_):
+        self.new_string(ret, self.rd(s, 2 * n).decode('utf-16-le') if n else '')
+        return ret
+    def q_1QString(self, *_): return 0
+    def q_utf16_QString(self, s, *_): return self.r32(s)
+    def q_qInstallMessageHandler(self, *_): return 0
+    def q_fromLocalFile_QUrl(self, ret, s, *_): self.new_string(ret, self.string(s)); return ret
+    def q_1QUrl(self, *_): return 0
+    def q_0QObject(self, o, *_): return o
+    def q_1QObject(self, *_): return 0
+    def q_0QVariant(self, v, n, *_): self.w32(v, n); return v
+    def q_1QVariant(self, *_): return 0
+    def q_1Connection_QMetaObject(self, *_): return 0
+
+    def q_setProperty_QObject(self, o, name, v, *_):
+        self.props[self.cstr(name).decode()] = self.r32(v)
+        return 1
+
+    def slots(self, obj):
+        """reads the receiver's meta-object as Qt 5.1 does -> ({signature: index}, its metacall)"""
+        code = self.r32(self.r32(obj))                              # metaObject() is virtual function 0
+        meta = self.find_meta(code)
+        sup, strs, data, call = struct.unpack('<4I', self.rd(meta, 16))
+        if sup != self.super_meta:
+            self.problem('the meta-object has no parent')
+        def text(i):
+            ref, n, _, off = struct.unpack('<iiIi', self.rd(strs + 16 * i, 16))
+            s = self.rd(strs + 16 * i + off, n + 1)
+            if ref != -1 or s[-1:] != b'\0' or b'\0' in s[:-1]:
+                self.problem(f'string {i} of the meta-object is wrong: {s}')
+            return s[:-1].decode()
+        u = lambda i: self.r32(data + 4 * i)
+        if u(0) != 7:
+            self.problem(f'meta-object revision {u(0)}')
+        out = {}
+        for m in range(u(4)):
+            nm, argc, par, _, flags = (u(u(5) + 5 * m + k) for k in range(5))
+            out[f'{text(nm)}({",".join({2: "int"}[u(par + 1 + k)] for k in range(argc))})'] = m
+        return out, call
+
+    def find_meta(self, fn):
+        """metaObject() only returns a constant: read it from its code ([push, mov;] ldr r0, [pc, #n]; return)"""
+        a = fn & ~1
+        if self.rd(a, 2) == b'\x2d\xe9':
+            a += 6
+        op = struct.unpack('<H', self.rd(a, 2))[0]
+        if op >> 11 != 9:
+            raise S.SimError('metaObject() does not look as expected')
+        return self.r32(((a + 4) & ~3) + 4 * (op & 0xFF))
+
+    def q_connect_QObject(self, ret, sender, signal, recv, slot, how, *_):
+        sig, sl = self.cstr(signal).decode(), self.cstr(slot).decode()
+        slots, call = self.slots(recv)
+        known = ('2afterRendering()', '2frameSwapped()', '2notifyWillSetWidgetState()', '2notifyDidSetWidgetState()', '2touched(int,int,int)')
+        ok = sig in known and sl[:1] == '1' and sl[1:] in slots
+        if not ok:
+            self.problem(f'cannot connect {sig} to {sl}; slots: {list(slots)}')
+        else:
+            self.links[sig[1:].split('(')[0]] = (recv, call, slots[sl[1:]])
+        self.w32(ret, int(ok))
+        return ret
+
+    def q_startTimer_QObject(self, o, ms, *_):
+        self.beats.append([self.now() + ms / 1000, ms / 1000, o])
+        return len(self.beats)
+
+    # ---- Qt5Gui, Qt5Quick ----
+    def q_0QGuiApplication(self, o, argc, argv, *_):
+        a = [self.cstr(self.r32(self.r32(argv) * 0 + argv + 4 * i)).decode() for i in range(self.r32(argc))]
+        print('sim: Qt got', a)
+        if a[1:3] != self.o.args.split()[:2]:
+            self.problem('Qt did not get the launch and package IDs')
+        return o
+
+    def q_0QQuickView(self, o, *_): self.view = o; return o
+    def q_setResizeMode_QQuickView(self, *_): return 0
+    def q_resize_QWindow(self, *_): return 0
+    def q_0QColor(self, c, n, *_):
+        if n != 19: self.problem('the window is not see-through')
+        return c
+    def q_setColor_QQuickWindow(self, *_): return 0
+    def q_requestActivate_QWindow(self, *_): return 0
+    def q_update_QQuickWindow(self, *_): self.update_wanted = True; return 0
+
+    def q_setSource_QQuickView(self, v, url, *_):
+        p = self.string(url)
+        self.root_item = self.alloc(16) if (Path(self.o.exe).parent / 'qml' / p.rsplit('\\', 1)[-1]).exists() else 0
+        print('sim: QML', p, '' if self.root_item else 'NOT FOUND beside the exe')
+        return 0
+
+    def q_rootObject_QQuickView(self, *_): return self.root_item
+
+    def q_show_QWindow(self, *_):
+        if not self.win:
+            self.windows[1] = 0
+            self.eglCreateWindowSurface(0, 0, 1)
+            glfw.make_context_current(self.win)
+            glfw.swap_interval(0)
+            glfw.set_mouse_button_callback(self.win, self.on_button)
+            glfw.set_cursor_pos_callback(self.win, lambda *_: self.down and self.touch(2, *self.cursor()))
+            glfw.set_key_callback(self.win, self.on_key)
+        self.visible = self.update_wanted = True
+        return 0
+
+    def q_hide_QWindow(self, *_): self.visible = False; return 0
+    def q_exec_QGuiApplication(self, *_): self.call_guest(self.loop); return 0
+
+    # ---- IVIExtension ----
+    def q_0QIVIBuiltInSystemUI(self, o, *_): self.ui = o; return o
+
+    def q_getWidgetAttribute_QIVIBuiltInSystemUI(self, this, ret, *_):
+        if this != self.ui: self.problem('getWidgetAttribute: this and the result are swapped')
+        self.wr(ret, struct.pack('<7i', *self.place))
+        return ret
+
+    def answered(self, what):
+        if what in self.waiting: self.waiting.remove(what)
+        else: self.problem(f'{what} was answered without being asked')
+        return 0
+
+    def q_reportWillSetWidgetStateCompleted_QIVIBuiltInSystemUI(self, *_): return self.answered('will')
+    def q_reportDidSetWidgetStateCompleted_QIVIBuiltInSystemUI(self, *_): return self.answered('did')
+    def q_requestFullScreenView_QIVIBuiltInSystemUI(self, *_): self.set_state(4); return 0
+
+    def q_registerAppDescriptions_QIVIBuiltInSystemUI(self, this, name, spoken, icon, *_):
+        name, icon = self.string(name), self.string(icon)
+        print(f'sim: tile text {name!r}, picture {icon!r}')
+        if (self.place[6] == 2) != bool(name): self.problem('tile text given at the wrong time')
+        f = icon.rsplit('\\', 1)[-1]
+        if icon and not (Path(self.o.exe).parent / f).exists(): self.problem(f'{f} is not beside the exe')
+        return 0
+
+    # ---- events ----
+    def emit(self, signal, *ints):
+        if signal not in self.links:
+            return
+        recv, call, slot = self.links[signal]
+        a = self.alloc(4 + 8 * len(ints) + 4)
+        for i, v in enumerate(ints):
+            self.w32(a + 4 + 4 * i, a + 4 + 4 * len(ints) + 4 * i)
+            self.w32(a + 4 + 4 * len(ints) + 4 * i, v)
+        self.todo.append((call, recv, 0, slot, a))
+
+    def set_state(self, n):
+        if IVI in self.o.without: return
+        def change(): self.place = PLACES[n]; print(f'sim: HMI state {n}'); self.waiting.append('did')
+        self.waiting.append('will')
+        self.emit('notifyWillSetWidgetState')
+        self.todo.append(change)
+        self.emit('notifyDidSetWidgetState')
+        self.todo.append(lambda: self.waiting and self.problem(f'the HMI got no answer to {self.waiting}'))
+
+    def touch(self, kind, x, y):
+        x, y = int(x), int(y)
+        px, py, pw, ph = (self.props.get(k, 0) for k in ('placeX', 'placeY', 'placeWidth', 'placeHeight'))
+        if kind == 1:
+            self.down = self.visible and px <= x < px + pw and py <= y < py + ph
+            if not self.down: print(f'sim: touch at {x},{y} is outside the app')
+        if self.down: self.emit('touched', kind, x, y)
+        if kind == 0: self.down = False
+
+    def on_button(self, win, b, action, mods): self.touch(int(action == glfw.PRESS), *self.cursor())
+    def on_key(self, win, key, code, action, mods):
+        n = {glfw.KEY_F: 4, glfw.KEY_T: 3, glfw.KEY_H: 2}.get(key)
+        if n and action == glfw.PRESS: self.set_state(n)
+
+    def gl_state(self):
+        out = {}
+        for k, (e, n) in GL_SET.items():
+            v = (S.C.c_int * 4)(); self.gl.glGetIntegerv(e, v); out[k] = tuple(v[:n])
+        for k, e in (('blend', 0xBE2), ('scissor', 0xC11), ('depth', 0xB71)): out[k] = bool(self.gl.glIsEnabled(e))
+        v = S.C.c_int(); self.gl.glGetVertexAttribiv(0, 0x8622, S.C.byref(v)); out['attribute 0'] = v.value
+        return out
+
+    def frame_start(self):
+        g = self.gl
+        if not self.frames:
+            b = S.C.c_uint(); g.glGenBuffers(1, S.C.byref(b)); g.glBindBuffer(0x8892, b)
+            g.glEnable(0xBE2); g.glEnable(0xC11); g.glPixelStorei(0xCF5, 4); g.glActiveTexture(0x84C1)
+        g.glViewport(0, 0, S.W, S.H); g.glScissor(0, 0, S.W, S.H)
+        g.glClearColor(*[S.C.c_float(v) for v in (0.05, 0.06, 0.08, 1)]); g.glClear(0x4000)
+        self.before = self.gl_state()
+
+    def frame_end(self):
+        after = self.gl_state()
+        if after != self.before: self.problem(f'OpenGL state not put back: {self.before} -> {after}')
+        x, y, w, h, _, fy, st = self.place
+        if st == 3:
+            self.gl.glScissor(x, S.H - fy, w, fy - y)
+            self.gl.glClearColor(*[S.C.c_float(v) for v in (0.3, 0.32, 0.35, 1)]); self.gl.glClear(0x4000)
+        self.frames += 1
+        self.eglSwapBuffers()
+        self.emit('frameSwapped')
+
+    def qt_next(self, *_):
+        while True:
+            self.pump()
+            t = self.now()
+            while self.states and self.states[0][0] <= t: self.set_state(int(self.states.pop(0)[1]))
+            while self.drags and self.drags[0][0] <= t:
+                _, x0, y0, x1, y1 = self.drags.pop(0)
+                self.touch(1, x0, y0)
+                for i in range(1, 11): self.path_later(t + i * 0.025, x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10, i == 10)
+            while self.later and self.later[0][0] <= t:
+                _, x, y, last = self.later.pop(0)
+                self.touch(2, x, y)
+                if last: self.touch(0, x, y)
+            if self.todo:
+                e = self.todo.popleft()
+                if callable(e):
+                    e(); continue
+                self.wr(self.args, struct.pack('<4I', *e[1:]))
+                return e[0]
+            for b in self.beats:
+                if t >= b[0]:
+                    b[0] = t + b[1]
+                    self.wr(self.args, struct.pack('<4I', b[2], self.args, 0, 0))
+                    return self.r32(self.r32(b[2]) + 4 * 6)       # timerEvent: virtual function 6 of QObject
+            if self.visible and self.update_wanted:
+                self.update_wanted = False
+                self.todo.append(self.frame_start)
+                self.emit('afterRendering')
+                self.todo.append(self.frame_end)
+                continue
+            self.pump(0.002)
+
+    later = []
+    def path_later(self, *a): self.later = sorted(self.later + [a])
+
+    def mouse(self, msg, x, y):                                  # --tap
+        self.touch(1 if msg == S.WM_LBUTTONDOWN else 0, x, y)
+
+    def run(self):
+        rc = super().run()
+        print(f'sim: {self.frames} frames, {len(self.problems)} problems')
+        return rc or int(bool(self.problems))
+
+
+def main():
+    import argparse
+    nums = lambda n: lambda s: tuple(map(float, s.split(','))) if s.count(',') == n - 1 else 1 / 0
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('exe')
+    ap.add_argument('--id', type=lambda s: int(s, 0), default=0xB5)
+    ap.add_argument('--tap', action='append', default=[], type=nums(3), metavar='T,X,Y')
+    ap.add_argument('--drag', action='append', default=[], type=nums(5), metavar='T,X0,Y0,X1,Y1')
+    ap.add_argument('--state', action='append', default=[], type=nums(2), metavar='T,2|3|4', help='the HMI collapses the tile, opens it, or gives the full screen')
+    ap.add_argument('--shot', action='append', default=[], type=lambda s: (float(s.split(',', 1)[0]), s.split(',', 1)[1]), metavar='T,FILE.png')
+    ap.add_argument('--without', action='append', default=[], metavar='DLL', help='a DLL that cannot be loaded')
+    ap.add_argument('--exit-after', type=float)
+    ap.add_argument('--root', default=HERE / 'root')
+    ap.add_argument('--sdk', default=HERE.parent / 'OpenIHU/sdk')
+    ap.add_argument('--cpu', choices=('a9', 'a15'), default='a9', help='a9 is the IHU 3.0 and the stricter one, a15 the 3.2')
+    ap.add_argument('--trace', action='store_true')
+    o = ap.parse_args()
+    o.screen, o.args = (S.W, S.H), f'0x00000004 0x{o.id:08x} "" "" 0:3:1:0:0x0a:2'
+    (Path(o.root) / f'HDD3/Qt/0x{o.id:08X}').mkdir(parents=True, exist_ok=True)
+    try:
+        sim = TileSim(o)
+    except S.SimError as e:
+        sys.exit(f'sim: {e}')
+    real_alloc = sim.alloc
+    def first(n):                                                 # run() asks for the command line first: give it a real one
+        sim.alloc = real_alloc
+        p = real_alloc(2 * len(o.args) + 2)
+        sim.wr(p, o.args.encode('utf-16-le'))
+        return p
+    sim.alloc = first
+    rc = sim.run()
+    sys.stdout.flush(); sys.stderr.flush()
+    S.os._exit(rc & 0xFF)
+
+
+if __name__ == '__main__':
+    main()

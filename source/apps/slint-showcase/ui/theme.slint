@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { Palette } from "std-widgets.slint";
+
+export global Theme {
+    out property <brush> card: Palette.color-scheme == ColorScheme.light ? #ffffff : #181818;
+    out property <brush> page: Palette.background;
+    out property <brush> text: Palette.foreground;
+    out property <brush> dim: Palette.color-scheme == ColorScheme.light ? #625b71 : #b9b1c4;
+    out property <brush> accent: Palette.accent-background;
+    out property <brush> on-accent: Palette.accent-foreground;
+    out property <brush> track: Palette.color-scheme == ColorScheme.light ? #e2dbea : #4a494a;
+}
+
+export component Heading inherits Text {
+    color: Theme.dim;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+export component Card inherits Rectangle {
+    in property <string> title;
+    background: Theme.card;
+    border-radius: 14px;
+    VerticalLayout {
+        padding: 12px;
+        spacing: 8px;
+        if root.title != "": Heading { text: root.title; }
+        @children
+    }
+}

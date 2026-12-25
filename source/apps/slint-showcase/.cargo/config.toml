@@ -1,0 +1,7 @@
+[build]
+target = "armv7-ihu-ce7.json"
+rustflags = ["-Ctarget-cpu=cortex-a9", "-Ctarget-feature=+no-movt,+strict-align,-neon,-d32", "-Cno-vectorize-loops", "-Cno-vectorize-slp"]
+[unstable]
+json-target-spec = true
+build-std = ["core", "alloc", "compiler_builtins"]
+build-std-features = ["compiler-builtins-mem"]

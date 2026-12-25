@@ -1,0 +1,19 @@
+[package]
+name = "slint-showcase"
+version = "0.1.0-beta"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+[lib]
+name = "showcase"
+crate-type = ["staticlib"]
+[dependencies]
+slint = { version = "=1.19.1", default-features = false, features = ["compat-1-2", "unsafe-single-threaded", "libm", "renderer-software", "software-renderer-path"] }
+[build-dependencies]
+slint-build = "=1.19.1"
+[profile.release]
+panic = "abort"
+opt-level = 2
+lto = true
+codegen-units = 1
+[workspace]

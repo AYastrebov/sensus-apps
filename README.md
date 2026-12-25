@@ -1,0 +1,34 @@
+# AYastrebov's Sensus apps
+
+Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/SPAppstore), the app installer that runs on the unit.
+
+> [!CAUTION]
+> Unofficial software can damage a head unit, and nothing here comes with a warranty. **These apps have been tried in a PC simulator
+> only, not in a car yet.** Read [Homebrew's own warnings](https://github.com/aaayd/SPAppstore#readme) first, above all with an IHU 3.0 or 3.1.
+
+| App | Version | IHU | Source and licence |
+|---|---|---|---|
+| Slint Showcase | 0.1.0-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
+
+## Install
+
+In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`, **Add**. Then **Apps**, **Slint Showcase**, **Install**.
+
+## Slint Showcase
+
+A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust: controls, animations, gauges and lists, in dark and light
+colours. The gauges show made-up values. Use it while parked.
+
+![Controls, motion, gauges and the open tile, in the simulator](images/slint-showcase.png)
+
+If you try it in a car, please [say how it went](../../issues), with your IHU version. The app writes a log: with a USB stick plugged
+in while it is open, it is on the stick as `SlintShowcase.log`. The **About** page shows how fast the unit draws.
+
+## What is here
+
+| | |
+|---|---|
+| `spappstore.json`, `packages/` | what Homebrew reads; written by [`repo-tool.py`](https://github.com/aaayd/SPAppstore-SampleRepo) |
+| `source/` | all that is needed to build the apps, with the parts of the [OpenIHU SDK](https://github.com/x119/OpenIHU) (MIT) they use. [How to build](source/apps/slint-showcase/README.md#building) |
+
+Not affiliated with Volvo or SixtyFPS.

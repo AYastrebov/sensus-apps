@@ -1,0 +1,43 @@
+# Slint Showcase
+
+A demo of the [Slint](https://slint.dev) user interface toolkit on the Volvo Sensus centre display (IHU, Windows CE 7), written in
+Rust. It has pages for controls, animations, gauges and lists, dark and light colours, a small view for the open tile and
+a large one for the full screen. The **About** page shows how fast the unit draws.
+
+**Beta: tried in a PC simulator only, never in a car.** Use it while parked. The app does not read or change anything in the car. It
+writes a log to its own `data` folder and, if a USB stick is plugged in, to `SlintShowcase.log` on the stick.
+
+**IHU versions:** the way it starts follows apps that run on an IHU 3.2, so only that is listed. The program is built for the older
+processor of the IHU 3.0 as well, and is tested on both processors in the simulator. It has no background service, so the unit never
+starts it by itself.
+
+## How it works
+
+| | |
+|---|---|
+| `ui/`, `src/lib.rs` | the app: Slint with its software renderer, `no_std` Rust, drawing into a 16-bit picture |
+| `host/` | the program the unit starts: a see-through window of the unit's own Qt 5.1, the HMI's signals, and the picture as an OpenGL ES 2 texture. MIT; made to be reused with other apps |
+| `app/qml/main.qml` | passes touches on |
+| `app.conf` | name, package ID, versions |
+
+## Building
+
+On Linux, with clang, lld, llvm, make, Python 3 and rustup. In a copy of this source, build the SDK's import libraries first:
+
+```sh
+make -C OpenIHU/sdk libs
+cd apps/slint-showcase
+make            # build/pkg, the package
+make run        # in the simulator: click to touch; F full screen, T tile, H hide (needs uv)
+make test       # scripted runs
+make dist       # zips
+```
+
+For a release, raise `Version` and `VersionName` in `app.conf`, and `version` in `Cargo.toml`.
+
+## Licence
+
+[GPL 3.0](LICENSE), because Slint is used under it. Files marked `SPDX-License-Identifier: MIT` may also be used under the MIT licence.
+Everything else in the program: [THIRD-PARTY.md](THIRD-PARTY.md). What the HMI expects of an app was learnt from sls13n's
+[sensus-sdk](https://github.com/sls13n/sensus-sdk) and [sensus-capture](https://github.com/sls13n/sensus-capture) and from aaayd's
+[SensusDoom](https://github.com/aaayd/SensusDoom). Not affiliated with Volvo or SixtyFPS.

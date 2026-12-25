@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { Button, Palette } from "std-widgets.slint";
+import { Card, Heading, Theme } from "theme.slint";
+import { ControlsPage } from "controls.slint";
+import { MotionPage } from "motion.slint";
+import { Dial, GaugesPage } from "gauges.slint";
+import { ListsPage } from "lists.slint";
+import "fonts/Inter-Regular.ttf";
+import "fonts/Inter-Medium.ttf";
+import "fonts/Inter-SemiBold.ttf";
+
+component Fact inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+    Text { text: root.name; color: Theme.dim; horizontal-stretch: 1; }
+    Text { text: root.value; color: Theme.text; horizontal-alignment: right; }
+}
+
+component AboutPage inherits VerticalLayout {
+    in property <string> version;
+    in property <string> speed;
+    in property <string> worst;
+    in property <string> place;
+    padding: 12px;
+    spacing: 10px;
+    Card {
+        Text { text: "Slint Showcase " + root.version; color: Theme.text; font-size: 20px; font-weight: 600; }
+        Text {
+            wrap: word-wrap;
+            color: Theme.text;
+            text: "A demo of the Slint user interface toolkit, written in Rust. Try it while parked. It does not read or change anything in the car.";
+        }
+    }
+    Card {
+        title: "Drawing on this unit";
+        Fact { name: "Now"; value: root.speed; }
+        Fact { name: "Slowest frame"; value: root.worst; }
+        Fact { name: "Place on the screen"; value: root.place; }
+    }
+    Card {
+        title: "Licence";
+        Text {
+            wrap: word-wrap;
+            color: Theme.text;
+            font-size: 13px;
+            text: "GPL 3.0, without any warranty. The source code and the full licence are where you got this app. Uses Slint (GPL 3.0), OpenIHU (MIT) and the Inter font (OFL 1.1). Not affiliated with Volvo or SixtyFPS.";
+        }
+    }
+    Rectangle { vertical-stretch: 1; }
+}
+
+component NavItem inherits Rectangle {
+    in property <image> icon;
+    in property <string> name;
+    in property <bool> current;
+    callback chosen();
+    Rectangle {
+        y: 7px;
+        width: root.current ? 56px : 30px;
+        height: 30px;
+        border-radius: 15px;
+        background: root.current ? Theme.accent : transparent;
+        animate width { duration: 200ms; easing: ease-out; }
+        Image { source: root.icon; width: 22px; height: 22px; colorize: root.current ? Theme.on-accent : Theme.dim; }
+    }
+    Text { y: 41px; text: root.name; font-size: 12px; font-weight: 500; color: root.current ? Theme.text : Theme.dim; }
+    TouchArea { clicked => { root.chosen(); } }
+}
+
+export component Main inherits Window {
+    in property <bool> full: true;
+    in property <string> version;
+    in property <string> speed: "-";
+    in property <string> worst: "-";
+    in property <string> place: "-";
+    in property <[string]> rows;
+    out property <int> page: 0;
+    callback open-full();
+    callback add-row();
+    callback remove-row(int);
+    default-font-family: "Inter";
+    background: Theme.page;
+    init => { Palette.color-scheme = ColorScheme.dark; }
+
+    // the open tile on the home screen
+    if !root.full: HorizontalLayout {
+        padding: 16px;
+        spacing: 16px;
+        VerticalLayout {
+            alignment: center;
+            Dial { width: 150px; value: 0.5 + 0.4 * sin(360deg * floor(animation-tick() / 1.5s) * 0.23); unit: "demo"; thickness: 12px; }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 12px;
+            Text { text: "Slint Showcase"; color: Theme.text; font-size: 20px; font-weight: 600; }
+            Text { text: "Controls, motion, gauges and lists"; color: Theme.dim; wrap: word-wrap; }
+            Button { text: "Open full screen"; primary: true; clicked => { root.open-full(); } }
+        }
+    }
+
+    if root.full: VerticalLayout {
+        Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+            if root.page == 0: ControlsPage { width: 100%; height: 100%; }
+            if root.page == 1: MotionPage { width: 100%; height: 100%; }
+            if root.page == 2: GaugesPage { width: 100%; height: 100%; }
+            if root.page == 3: ListsPage {
+                width: 100%; height: 100%;
+                rows: root.rows;
+                add => { root.add-row(); }
+                remove(i) => { root.remove-row(i); }
+            }
+            if root.page == 4: AboutPage {
+                width: 100%; height: 100%;
+                version: root.version; speed: root.speed; worst: root.worst; place: root.place;
+            }
+        }
+        Rectangle {
+            height: 62px;
+            background: Theme.card;
+            HorizontalLayout {
+                NavItem { name: "Controls"; icon: @image-url("icons/controls.svg"); current: root.page == 0; chosen => { root.page = 0; } }
+                NavItem { name: "Motion"; icon: @image-url("icons/motion.svg"); current: root.page == 1; chosen => { root.page = 1; } }
+                NavItem { name: "Gauges"; icon: @image-url("icons/gauges.svg"); current: root.page == 2; chosen => { root.page = 2; } }
+                NavItem { name: "Lists"; icon: @image-url("icons/lists.svg"); current: root.page == 3; chosen => { root.page = 3; } }
+                NavItem { name: "About"; icon: @image-url("icons/about.svg"); current: root.page == 4; chosen => { root.page = 4; } }
+            }
+        }
+    }
+}
