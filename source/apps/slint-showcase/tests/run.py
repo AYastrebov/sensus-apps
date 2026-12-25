@@ -17,7 +17,7 @@ os.environ.setdefault('QT_QUICK_BACKEND', 'software')
 pkg, out = Path(sys.argv[1]), Path(sys.argv[2])
 SIM = Path(__file__).resolve().parents[3] / 'sim/ihu-tile-sim.py'
 FULL = '--state 0.3,4 '
-TAB = {'controls': 72, 'motion': 197, 'gauges': 322, 'lists': 446, 'theme': 571, 'about': 696}
+TAB = {'controls': 63, 'motion': 170, 'gauges': 277, 'lists': 384, 'theme': 491, 'car': 598, 'about': 705}
 tab = lambda t, name: f'--tap {t},{TAB[name]},860 '
 
 # name -> (simulator arguments, texts that must be in its output, texts that must not)
@@ -99,7 +99,7 @@ def theme():
     if saved != b'2 2 2': bad.append(f'saved {saved}')
     again, kept, b = run('again', tab(1, 'theme'), settings=b'2 2 2')
     bad += b
-    c = again.getpixel((571, 822))
+    c = again.getpixel((TAB['theme'], 822))
     if not c[2] > c[0] + 30: bad.append(f'the mark in the bar is not blue: {c}')
     if again.getpixel((14, 60)) != (0, 0, 0): bad.append('night is not black')
     junk = (None, b'', b'9 9 9', b'1 6 0', b'0 -1 0', b'1 2', b'\xff\xfe\x00' * 40, b'99999999999 0 0')      # the first: no file
@@ -187,6 +187,40 @@ def core():
     return bad
 
 
+def car():
+    """the Car page against the simulator's firewall, with the real sites behind it: needs the internet"""
+    GO, SHOW = '--tap 1.6,118,266 ', '--tap 1.6,130,556 '
+    both = lambda t: [f'raw.githubusercontent.com: {t}', f'api.open-meteo.com: {t}']
+    twice = GO + '--tap 1.9,118,266 '
+    jobs = {      # arguments, seconds, texts in the log, texts not in it
+        'online': (twice + '--shot 23.5,a.png', 24, [*both('Works'), 'asked for', 'given back'], []),
+        'hidden': (GO + '--state 2,2', 24, both('Works'), []),
+        'blocked': (GO + '--net blocked', 8, both('Blocked by the unit (10013)'), []),
+        'offline': (GO + '--net offline', 8, both('No connection: the address is not found'), []),
+        'wrong': (GO + '--net wrong', 24, ['api.open-meteo.com: Certificate refused (56)'], ['Works']),
+        'date': (GO + '--date 2020-01-01', 24, both("Certificate refused: the unit's date is 2020-01-01"), ['Works']),
+        'silent': (GO + '--net silent', 26, ['raw.githubusercontent.com: Too slow: stopped after 20 s', 'tries 2'], ['Works']),
+        'no-dll': (GO + '--without ws2.dll --without fwpuclnt.dll --without qtvictoriaif.dll', 4, both('The unit has no sockets'), ['Works']),
+        'gps': (SHOW + '--gps 55.60512,-13.00073 --shot 3.5,a.png --tap 3.7,130,556', 4.5, ['a position came', 'stopped after'], ['55.6', '13.0007']),
+        'gps-hidden': (SHOW + '--gps 55.60512,-13.00073 --state 3.5,3', 4.5, ['a position came', 'is not wanted'], []),
+        'gps-page': (SHOW + '--gps 55.60512,-13.00073 ' + tab(3.5, 'about'), 4.5, ['a position came', 'is not wanted'], []),
+        'gps-none': (SHOW + '--without qtvictoriaif.dll --shot 2.5,a.png', 3, ['QtVictoriaIF.dll: error'], ['a position came']),
+        'gps-junk': (SHOW + '--gps 200,500 --shot 3.5,a.png', 4, ['numbers came that are no position'], []),
+    }
+    def run(name):
+        args, end, want, never = jobs[name]
+        d = out / 'car' / name
+        (d / 'root').mkdir(parents=True)
+        args = re.sub(r'(?<=,)(\w+\.png)', lambda m: str(d / m[1]), args)
+        p = subprocess.run([str(SIM), str(pkg / 'showcase.exe'), '--root', str(d / 'root'), *f'{FULL}{tab(1, "car")}{args} --exit-after {end}'.split()], capture_output=True, text=True, timeout=60)
+        log = p.stdout + p.stderr
+        (d / 'log.txt').write_text(log)
+        bad = [ln for ln in log.splitlines() if 'PROBLEM' in ln or 'ERROR' in ln or 'panick' in ln] + [f'no {t!r}' for t in want if t not in log] + [f'{t!r} in the log' for t in never if t in log]
+        if 'given back' in log and log.count('given back') != 2 and name != 'silent': bad.append('the way out is not given back once for each site')
+        return [f'{name}: {b}' for b in bad]
+    with ThreadPoolExecutor(4) as pool: return [b for g in pool.map(run, jobs) for b in g]
+
+
 def pictures():
     from PIL import Image, ImageChops
     px = lambda s, x, y: Image.open(out / s).convert('RGB').getpixel((x, y))
@@ -264,6 +298,7 @@ with ThreadPoolExecutor(5) as pool:
     results = dict(zip(SCENES, pool.map(scene, SCENES)))
 with ThreadPoolExecutor(3) as pool:
     results |= zip(('crash', 'theme', 'core'), pool.map(lambda f: f(), (crash, theme, core)))
+results['car'] = car()
 results['qml'] = qml()
 results['pictures'] = pictures() if not any(results.values()) else ['not looked at']
 for name, bad in results.items():

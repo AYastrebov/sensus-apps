@@ -5,13 +5,13 @@
     {
       "id": "0x000000B5",
       "name": "Slint Showcase",
-      "version": "0.1.4-beta",
-      "versionCode": 5,
+      "version": "0.1.5-beta",
+      "versionCode": 6,
       "summary": "Beta. A demo of the Slint toolkit in Rust: controls, animations, gauges, lists and themes.",
       "author": "AYastrebov",
-      "url": "packages/0x000000B5-0.1.4-beta.zip",
-      "size": 1452970,
-      "sha256": "bf2fa0492dcf71461f5d3a5f1736c67a4053afeca5141764764d1b074c566551",
+      "url": "packages/0x000000B5-0.1.5-beta.zip",
+      "size": 1565460,
+      "sha256": "f913091dc1c554a8c8e130ad5ce21fe832d6c7b5fe1c23c4ed0449fa1b67d0f4",
       "ihu": [
         "3.2"
       ]

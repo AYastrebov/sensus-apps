@@ -8,7 +8,7 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.4-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.5-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.2-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
 
 ## Install
@@ -27,10 +27,10 @@ A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust
 | **Keyboard:** appears with a text field, has accented letters; the note is kept | **Number pad** for number fields | **Second thread:** slow work while the screen goes on moving |
 | ![Gauges page](images/showcase-gauges.png) | ![Lists page](images/showcase-lists.png) | ![About page](images/showcase-about.png) |
 | **Gauges:** a dial and bars, with made-up values | **Lists:** scroll, choose, add, remove | **About:** how fast the unit draws |
-| ![Night theme in blue](images/showcase-theme-night.png) | ![Light theme in orange](images/showcase-theme-light.png) | |
-| **Theme:** night, in blue | **Theme:** light, in orange | Dark, light and night, six colours, three kinds of corners; kept for the next start |
+| ![Night theme in blue](images/showcase-theme-night.png) | ![Light theme in orange](images/showcase-theme-light.png) | ![Car page](images/showcase-car.png) |
+| **Theme:** night, in blue | **Theme:** light, in orange | **Car:** tries the internet and the car's position, only when you press the buttons |
 
-All pictures are from the PC simulator, version 0.1.4-beta; the speed on the About page is the PC's.
+All pictures are from the PC simulator, version 0.1.5-beta; the speed on the About page is the PC's.
 
 ## Stopwatch
 

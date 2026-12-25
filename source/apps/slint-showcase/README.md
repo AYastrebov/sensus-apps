@@ -1,11 +1,14 @@
 # Slint Showcase
 
 A demo of the [Slint](https://slint.dev) user interface toolkit on the Volvo Sensus centre display (IHU, Windows CE 7), written in
-Rust. It has pages for controls (with an on-screen keyboard and work on a second thread), animations, gauges, lists and themes (dark, light and night, six colours, three kinds of corners), a small view for the open tile and
+Rust. It has pages for controls (with an on-screen keyboard and work on a second thread), animations, gauges, lists and themes (dark, light and night, six colours, three kinds of corners),
+a **Car** page that tries the internet connection and the car's position, a small view for the open tile and
 a large one for the full screen. The **About** page shows how fast the unit draws.
 
 **Beta.** Version 0.1.0 ran in one car: it installed, opened, drew its pages and took touches. Later versions have run in a PC
-simulator only. Use it while parked. The app does not read or change anything in the car. It
+simulator only. Use it while parked. The app does not change the car's settings. It goes online only when
+**Start** is pressed on the Car page: one download each from raw.githubusercontent.com and api.open-meteo.com (for a fixed place, Berlin), while a
+temporary rule opens the unit's firewall. The position is asked for with **Show**, and only shown: not sent, saved or logged. The app
 writes a log, the chosen theme and your note to its own `data` folder and, if a USB stick is plugged in, to `SlintShowcase.log` on the stick, with the log of the run before in
 `SlintShowcase-before.log`.
 
@@ -19,6 +22,7 @@ starts it by itself.
 |---|---|
 | `ui/`, `src/lib.rs` | the app: Slint with its software renderer, `no_std` Rust, drawing into a 16-bit picture |
 | `src/unit.rs` | second threads (`background`), and files that survive a power cut (`save`, `load`). MIT |
+| `src/net.rs`, `host/net/` | HTTPS and the position: asks the unit as aaayd's Homebrew and Weather do, with BearSSL for TLS 1.2. MIT. Not tried in a car. A build without the folder `host/net` leaves BearSSL out |
 | `ui/keyboard.slint` | keyboard and number pad, shown while a text field has the focus |
 | `host/` | the program the unit starts: a see-through window of the unit's own Qt 5.1, the HMI's signals, and the picture as an OpenGL ES 2 texture. MIT; made to be reused with other apps |
 | `app/qml/main.qml` | passes touches on |

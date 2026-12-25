@@ -18,6 +18,22 @@ include $(IHU_SDK)/sdk.mk
 IHU_CFLAGS := $(subst cortex-a15,cortex-a9,$(subst vfpv4-d16,vfpv3-d16,$(IHU_CFLAGS)))
 OBJ     := $(addprefix build/,host.o screen.o rt64.o start.o ihulib.o entry.o)
 
+# the internet and the position: only with the folder host/net
+ifneq ($(wildcard host/net),)
+BEARSSL := $(ROOT)/third_party/bearssl
+OBJ     += build/net.o build/roots.o
+TLS     := build/bearssl.lib
+# BearSSL gets its random numbers and the time from host/net/net.c
+TLS_CFLAGS := -isystem host/net/libc -I$(BEARSSL)/inc -DBR_USE_WIN32_RAND=0 -DBR_USE_WIN32_TIME=0
+build/%.o: host/net/%.c host/net/net.h host/host.h Makefile | build
+	$(CC) $(IHU_CFLAGS) $(TLS_CFLAGS) -c $< -o $@
+build/bearssl.lib: $(patsubst $(BEARSSL)/src/%.c,build/bearssl/%.o,$(shell find $(BEARSSL)/src -name '*.c'))
+	rm -f $@ && llvm-ar rcs $@ $^
+build/bearssl/%.o: $(BEARSSL)/src/%.c Makefile
+	@mkdir -p $(@D)
+	@$(CC) $(IHU_CFLAGS) $(TLS_CFLAGS) -I$(BEARSSL)/src -w -c $< -o $@
+endif
+
 pkg: $(EXE) app/qml/main.qml app.conf $(wildcard icons/*.png) LICENSE THIRD-PARTY.md
 	rm -rf $(PKG) && mkdir -p $(PKG)/qml
 	cp $(EXE) icons/*.png LICENSE THIRD-PARTY.md $(PKG)/
@@ -36,13 +52,13 @@ $(QT)/libihu_qt.a: host/qt.imports | build
 	python3 $(IHU_SDK)/tools/ihu-cxximports.py $< --lib $(QT) --tmp build/imports
 $(RUST): rustflags.py $(wildcard src/*.rs) $(wildcard ui/*.slint ui/icons/*.svg) Cargo.toml Cargo.lock build.rs armv7-ihu-ce7.json .cargo/config.toml
 	CARGO_ENCODED_RUSTFLAGS="$$(python3 rustflags.py)" cargo build --release
-$(EXE): $(OBJ) $(RUST) $(QT)/libihu_qt.a
+$(EXE): $(OBJ) $(RUST) $(QT)/libihu_qt.a $(TLS)
 	$(LD) /machine:arm /filealign:0x1000 /subsystem:windows /entry:ihu_arm_entry /nodefaultlib /base:0x10000 /Brepro \
-	  /merge:.rdata=.data /out:$@ $(OBJ) $(RUST) $(QT)/libihu_qt.a $(QT)/Qt5Core.lib $(QT)/Qt5Gui.lib $(QT)/Qt5Quick.lib \
+	  /merge:.rdata=.data /out:$@ $(OBJ) $(RUST) $(TLS) $(QT)/libihu_qt.a $(QT)/Qt5Core.lib $(QT)/Qt5Gui.lib $(QT)/Qt5Quick.lib \
 	  $(IHU_SDK)/lib/libihu_coredll.a $(IHU_SDK)/lib/coredll.lib
 	python3 $(IHU_SDK)/tools/ihu-cefix.py $@
 	python3 $(IHU_SDK)/tools/ihu-check.py $@
-	@llvm-objdump -d --triple=thumbv7-windows-msvc --mcpu=cortex-a15 $(OBJ) $(RUST) 2>/dev/null | \
+	@llvm-objdump -d --triple=thumbv7-windows-msvc --mcpu=cortex-a15 $(OBJ) $(RUST) $(TLS) 2>/dev/null | \
 	  awk '/^[0-9a-f]+ </ { data = /\.L(CPI|JTI)/ } !data && /[ \t](sdiv|udiv|vfn?m[as])[. \t]/ { print; bad = 1 } END { exit bad }' || \
 	  { echo "not for a Cortex-A9 (IHU 3.0)"; rm $@; exit 1; }
 run: pkg
@@ -55,7 +71,7 @@ shots: pkg
 THIRD-PARTY.md: Cargo.lock licences.py ; python3 licences.py
 # the source zip holds all that a build needs besides the Rust crates, which Cargo.lock names
 SRC := slint-showcase-$(VERSION)-source
-FILES := apps/slint-showcase tools/ihu-manifest.py sim/ihu-sim.py sim/ihu-tile-sim.py $(addprefix OpenIHU/sdk/,crt include spec tools runtime Makefile sdk.mk LICENSE)
+FILES := apps/slint-showcase $(if $(BEARSSL),third_party/bearssl) tools/ihu-manifest.py sim/ihu-sim.py sim/ihu-tile-sim.py $(addprefix OpenIHU/sdk/,crt include spec tools runtime Makefile sdk.mk LICENSE)
 dist: pkg
 	mkdir -p dist && rm -rf dist/$(SRC)* dist/slint-showcase-$(VERSION).zip
 	cd $(PKG) && zip -qrX $(CURDIR)/dist/slint-showcase-$(VERSION).zip .

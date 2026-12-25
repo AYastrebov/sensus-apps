@@ -54,7 +54,7 @@ for f in ('Makefile', 'Cargo.toml', 'Cargo.lock', 'build.rs', 'armv7-ihu-ce7.jso
           'LICENSE', '.gitignore', '.cargo/config.toml', 'app/qml/main.qml'):
     if f == 'LICENSE': shutil.copy(FROM / f, app / f)
     else: put(FROM / f, app / f)
-for f in (FROM / 'host').iterdir(): put(f, app / 'host' / f.name)
+for f in (f for f in (FROM / 'host').iterdir() if f.is_file()): put(f, app / 'host' / f.name)
 shutil.copytree(FROM / 'ui/fonts', app / 'ui/fonts')
 for f in ('src/unit.rs', 'ui/keyboard.slint', 'ui/icons/backspace.svg', 'ui/icons/shift.svg'): put(FROM / f, app / f)
 for f in (SKILL / 'assets').rglob('*'):

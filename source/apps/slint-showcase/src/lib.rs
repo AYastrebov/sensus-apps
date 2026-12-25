@@ -8,6 +8,7 @@ use core::{alloc::{GlobalAlloc, Layout}, cell::{Cell, RefCell}, time::Duration};
 use slint::platform::{software_renderer::{MinimalSoftwareWindow, RepaintBufferType, Rgb565Pixel}, Platform, PointerEventButton, WindowAdapter, WindowEvent};
 use slint::{LogicalPosition, Model, ModelRc, SharedString, VecModel};
 slint::include_modules!();
+mod net;
 mod unit;
 use unit::News;
 
@@ -119,6 +120,52 @@ fn text_and_work(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
     });
 }
 
+/// The Car page: goes online, or asks for the position, only when its buttons are pressed.
+fn car(ui: &Main) {
+    let sites: Rc<VecModel<Site>> = Rc::default();
+    let s = ui.global::<State>();
+    s.set_sites(ModelRc::from(sites.clone()));
+    let weak = ui.as_weak();
+    s.on_go_online(move || {
+        let Some(ui) = weak.upgrade() else { return };
+        if ui.global::<State>().get_online() { return }
+        ui.global::<State>().set_online(true);
+        sites.set_vec(net::SITES.iter().map(|t| Site { name: t.name.into(), result: "Waits for its turn".into(), ..Default::default() }).collect::<Vec<_>>());
+        let (weak, sites) = (weak.clone(), sites.clone());
+        net::test(move |i, step| {
+            let Some(mut row) = sites.row_data(i) else { return };
+            match step {
+                net::Step::Doing(what) => row.result = what.into(),
+                net::Step::Done { good, result, detail } => { row.state = if good { 1 } else { 2 }; row.result = result.into(); row.detail = detail.into() }
+            }
+            let last = row.state != 0 && i + 1 == sites.row_count();
+            sites.set_row_data(i, row);
+            if let (true, Some(ui)) = (last, weak.upgrade()) { ui.global::<State>().set_online(false) }
+        });
+    });
+    let weak = ui.as_weak();
+    s.on_gps_start(move || {
+        let Some(ui) = weak.upgrade() else { return };
+        let (s, ok) = (ui.global::<State>(), net::gps_on());
+        s.set_gps(ok);
+        s.set_position(if ok { "Waiting for the unit" } else { "This unit does not give it" }.into());
+        s.set_positions(0);
+    });
+    let weak = ui.as_weak();
+    s.on_gps_stop(move || {
+        let Some(ui) = weak.upgrade() else { return };
+        if ui.global::<State>().get_gps() { net::gps_off(); ui.global::<State>().set_gps(false) }
+    });
+}
+
+fn show_position(s: &State) {
+    if !s.get_gps() { return }
+    let seen = s.get_positions();
+    let Some((n, text)) = net::position(seen as u32) else { return };
+    s.set_positions(n as i32);
+    s.set_position(text.into());
+}
+
 #[no_mangle] pub extern "C" fn app_start() {
     let window = MinimalSoftwareWindow::new(RepaintBufferType::ReusedBuffer);
     slint::platform::set_platform(Box::new(Unit { window: window.clone(), start: now() })).unwrap();
@@ -145,6 +192,7 @@ fn text_and_work(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
         unit::later("look", s.into_bytes());
     });
     text_and_work(&ui, &window);
+    car(&ui);
     ui.show().unwrap();
     window.dispatch_event(WindowEvent::WindowActiveChanged(true));
     *APP.0.borrow_mut() = Some(Rc::new(App { window, ui, speed: Default::default(), touch: Cell::new(Touch::None) }));
@@ -184,7 +232,10 @@ fn text_and_work(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
 
 /// Brings the news of second threads, also while the tile is closed.
 #[no_mangle] pub extern "C" fn app_poll() { unit::poll() }
-#[no_mangle] pub extern "C" fn app_hidden() { unit::flush() }
+#[no_mangle] pub extern "C" fn app_hidden() {
+    unit::flush();
+    if let Some(a) = app() { a.ui.global::<State>().invoke_gps_stop() }
+}
 
 /// Moves timers and animations on.
 #[no_mangle] pub extern "C" fn app_tick() {
@@ -193,6 +244,7 @@ fn text_and_work(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
     let (keys, focused) = (a.ui.global::<Keys>(), a.ui.get_typing());
     if !focused || a.touch.get() == Touch::None { keys.set_open(focused) }
     slint::platform::update_timers_and_animations();
+    show_position(&a.ui.global::<State>());
     let t = now();
     let mut s = a.speed.borrow_mut();
     let page = if a.ui.get_full() { a.ui.get_page() } else { -1 };

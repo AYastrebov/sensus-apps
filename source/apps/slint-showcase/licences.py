@@ -12,6 +12,7 @@ out = ['# Slint Showcase: other people\'s work in it', '',
        'The app as a whole is under the GNU GPL 3.0, see LICENSE. It contains:', '',
        '- Slint, copyright SixtyFPS GmbH, used under the GPL 3.0. https://slint.dev',
        '- parts of the OpenIHU SDK, copyright 2026 X119 and OpenIHU contributors, MIT. https://github.com/x119/OpenIHU',
+       *(['- BearSSL, copyright 2016 Thomas Pornin, MIT. https://www.bearssl.org'] if Path('host/net').exists() else []),
        '- letters of the Inter font, copyright The Inter Project Authors, SIL Open Font License 1.1. https://rsms.me/inter',
        '- Rust\'s core and alloc libraries and compiler_builtins, MIT or Apache 2.0. https://github.com/rust-lang/rust',
        '- the Rust crates listed here, each from https://crates.io', '', '| Crate | Licence |', '|---|---|']
@@ -33,6 +34,7 @@ for c in crates:
         texts.setdefault(f.read_text(errors='replace').strip(), []).append(crate)
 sdk = Path(__file__).resolve().parents[2] / 'OpenIHU/sdk/LICENSE'
 texts[sdk.read_text().strip()] = ['OpenIHU SDK']
+if Path('host/net').exists(): texts[(Path(__file__).resolve().parents[2] / 'third_party/bearssl/LICENSE.txt').read_text().strip()] = ['BearSSL']
 texts[Path('ui/fonts/LICENSE.txt').read_text().strip()] = ['Inter']
 mit = 'Permission is hereby granted' + sdk.read_text().split('Permission is hereby granted', 1)[1].strip()
 out += ['', '## Crates that come without a licence text', '', 'Used under the MIT licence, whose text follows. Copyright their authors:', '', *bare, '', '```', mit, '```']

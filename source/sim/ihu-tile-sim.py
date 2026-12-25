@@ -15,6 +15,8 @@ the two take turns, a few milliseconds each. Qt, OpenGL and the HMI may be calle
   ihu-tile-sim.py app.exe --tap 2,380,600 --drag 4,384,800,384,400 --state 6,2 --shot 3,a.png --exit-after 8
 """
 import importlib.util
+import select
+import socket
 import struct
 import sys
 import threading
@@ -28,7 +30,8 @@ spec.loader.exec_module(S)
 import glfw  # noqa: E402
 
 PLACES = {2: (0, 0, 0, 0, 0, 0, 2), 3: (8, 320, 748, 576, 8, 499, 3), 4: (10, 56, 748, 856, 10, 56, 4)}
-QT, IVI = ('qt5core.dll', 'qt5gui.dll', 'qt5quick.dll', 'qt5qml.dll'), 'iviextension.dll'
+UNIT = ('ws2.dll', 'fwpuclnt.dll')
+QT, IVI, FRAMEWORK = ('qt5core.dll', 'qt5gui.dll', 'qt5quick.dll', 'qt5qml.dll'), 'iviextension.dll', 'qtvictoriaif.dll'
 GL_SET = {'viewport': (0xBA2, 4), 'program': (0x8B8D, 1), 'array buffer': (0x8894, 1), 'texture unit': (0x84E0, 1),
           'texture': (0x8069, 1), 'unpack alignment': (0xCF5, 1)}
 
@@ -44,6 +47,7 @@ class TileSim(S.Sim):
         self.signals = sorted(o.signal)
         self.holds = sorted(o.hold)
         self.mods, self.down = {}, False
+        self.asked, self.permits, self.hosts, self.socks, self.wsa, self.fixes = None, set(), {}, {}, 0, None
         self.turn, self.cpus, self.gui = threading.RLock(), [], threading.get_ident()
         super().__init__(o)
         self.next_stub = self.stub('sim', 'qt_next')
@@ -119,7 +123,8 @@ class TileSim(S.Sim):
     def find(self, dll, name):
         if name == 'qt_next':
             return self.qt_next
-        if dll in QT or dll == IVI:
+        if dll in UNIT: return getattr(self, 'n_' + name, None)
+        if dll in QT or dll in (IVI, FRAMEWORK):
             short = name.split('@@')[0].lstrip('?') if not name.startswith('??') else name[2:].split('@@')[0]
             return getattr(self, 'q_' + short.replace('@', '_'), None)
         return super().find(dll, name)
@@ -168,6 +173,99 @@ class TileSim(S.Sim):
 
     def FindClose(self, *_): return 1
     def TerminateProcess(self, h, code, *_): raise S.GuestExit(code)
+
+    # ---- the unit's network: WS2.dll, its firewall and the framework that opens it. Behind it is the PC's internet ----
+    def GetSystemTime(self, p, *_):
+        t = time.gmtime()
+        y, m, d = self.o.date or (t.tm_year, t.tm_mon, t.tm_mday)
+        self.wr(p, struct.pack('<8H', int(y), int(m), 0, int(d), t.tm_hour, t.tm_min, t.tm_sec, 0))
+
+    def CeGenRandom(self, n, p, *_): self.wr(p, S.os.urandom(n)); return 1
+
+    def q_GetInstance_QVICIFStreamCore(self, *_): return 0x7001
+    def q_SetOnEventCallback_QVICIFStreamCore(self, this, cb, *_): return 1
+    def q_SetOffEventCallback_QVICIFStreamCore(self, *_): return 1
+    def q_RequestStreamConnection_QVICIFStreamCore(self, this, url, kind, stream, empty, *_):
+        p, n = self.r32(url), self.r32(url + 4)
+        s = self.rd(p, n).decode()
+        if not (s.startswith('https://') and s.endswith(':443/')) or self.asked: self.problem(f'RequestStreamConnection({s!r}) after {self.asked!r}')
+        self.asked = s[8:-5]
+        print(f'sim: the way to {self.asked} is asked for')
+        return 1
+    def q_RequestStreamControl_QVICIFStreamCore(self, this, what, *_):
+        if what == 1: print(f'sim: the way to {self.asked} is given back'); self.asked = None
+        return 1
+
+    def n_FwpmEngineOpen0(self, server, authn, ident, session, out, *_):
+        if self.r32(session + 24) != 1: self.problem('the firewall rules would stay')
+        self.w32(out, 0x7100)
+        return 0
+    def n_FwpmEngineClose0(self, *_): self.permits.clear(); return 0
+    def n_FwpmSubLayerAdd0(self, *_): return 0
+    def n_FwpmFilterAdd0(self, engine, f, *_):
+        flags, n, conds, action = (self.r32(f + i) for i in (24, 80, 84, 88))
+        c = [self.rd(conds + 28 * i, 28) for i in range(n)]
+        if flags == 8 and action == 0x1002: self.permits.add(tuple(struct.unpack_from('<H', x, 24)[0] for x in c))
+        return 0
+
+    def away(self, f):
+        """a system call that waits: the other threads go on"""
+        self.turn.release()
+        try: return f()
+        finally: self.turn.acquire()
+
+    def n_WSAStartup(self, *_): return 0
+    def n_WSAGetLastError(self, *_): return self.wsa
+    def fail(self, e): self.wsa = e; return -1
+    def n_gethostbyname(self, name, *_):
+        host = self.cstr(name).decode()
+        try: ips = [] if self.o.net == 'offline' else self.away(lambda: socket.gethostbyname_ex('github.com' if self.o.net == 'wrong' else host)[2])
+        except OSError: ips = []
+        if not ips: self.wsa = 11001; return 0
+        for ip in ips: self.hosts[ip] = host
+        p = self.alloc(256)
+        at = [p + 128 + 4 * i for i in range(len(ips[:8]))]
+        for a, ip in zip(at, ips): self.wr(a, socket.inet_aton(ip))
+        self.wr(p, struct.pack('<IIhhI', name, 0, 2, 4, p + 16) + struct.pack(f'<{len(at) + 1}I', *at, 0))
+        return p
+    def n_socket(self, *_):
+        s = socket.socket(); s.setblocking(False)
+        self.socks[s.fileno()] = s
+        return s.fileno()
+    def n_ioctlsocket(self, *_): return 0
+    def n_connect(self, s, a, n, *_):
+        port, ip = struct.unpack('>H', self.rd(a + 2, 2))[0], socket.inet_ntoa(self.rd(a + 4, 4))
+        if self.o.net == 'blocked' or self.asked != self.hosts.get(ip) or (6, port) not in self.permits: return self.fail(10013)
+        if self.o.net == 'silent':
+            self.deaf = socket.create_server(('127.0.0.1', 0))
+            ip, port = self.deaf.getsockname()
+        self.socks[s].connect_ex((ip, port))
+        return self.fail(10035)
+    def n_select(self, _, r, w, x, t, *_a):
+        sets = [[self.r32(p + 4 + 4 * i) for i in range(self.r32(p))] if p else [] for p in (r, w, x)]
+        got = self.away(lambda: select.select(*sets, self.r32(t)))
+        for p, g in zip((r, w, x), got):
+            if p: self.wr(p, struct.pack(f'<{len(g) + 1}I', len(g), *g))
+        return sum(map(len, got))
+    def n_getsockopt(self, s, level, name, out, n, *_): self.w32(out, 10061 if self.socks[s].getsockopt(socket.SOL_SOCKET, socket.SO_ERROR) else 0); return 0
+    def n_send(self, s, p, n, *_):
+        try: return self.socks[s].send(self.rd(p, n))
+        except BlockingIOError: return self.fail(10035)
+        except OSError: return self.fail(10054)
+    def n_recv(self, s, p, n, *_):
+        try: b = self.socks[s].recv(n)
+        except BlockingIOError: return self.fail(10035)
+        except OSError: return self.fail(10054)
+        self.wr(p, b)
+        return len(b)
+    def n_closesocket(self, s, *_): self.socks.pop(s).close(); return 0
+
+    # ---- its position ----
+    def q_GetInstance_QVICIFLocation(self, *_): return 0x7002
+    def q_Initialize_QVICIFLocation(self, *_): return 0
+    def q_SetOnEventCallback_QVICIFLocation(self, this, cb, *_): self.fixes = [cb, self.now() + 1]; return 1
+    def q_SetOffEventCallback_QVICIFLocation(self, *_): self.fixes = None; return 1
+    def q_RequestGNSSData_QVICIFLocation(self, this, on, *_): print(f'sim: the position is {"wanted" if on else "not wanted"}'); return 1
 
     # ---- Qt5Core ----
     def new_string(self, at, s):
@@ -395,6 +493,11 @@ class TileSim(S.Sim):
                     e(); continue
                 self.wr(self.args, struct.pack('<4I', *e[1:]))
                 return e[0]
+            if self.fixes and self.o.gps and t >= self.fixes[1]:
+                self.fixes[1] = t + 1
+                lat, lon = (round(v * 3600000) & S.U32 for v in self.o.gps)
+                self.wr(self.args, struct.pack('<4I', self.fixes[0], lon, lat, 0))
+                return self.r32(self.r32(self.fixes[0]) + 4)
             for b in self.beats:
                 if t >= b[0]:
                     b[0] = t + b[1]
@@ -433,6 +536,10 @@ def main():
     ap.add_argument('--shot', action='append', default=[], type=lambda s: (float(s.split(',', 1)[0]), s.split(',', 1)[1]), metavar='T,FILE.png')
     ap.add_argument('--signal', action='append', default=[], type=lambda s: (float(s.split(',')[0]), s.split(',')[1]), metavar='T,NAME', help='a signal without arguments from main.qml')
     ap.add_argument('--without', action='append', default=[], metavar='DLL', help='a DLL that cannot be loaded')
+    ap.add_argument('--net', choices=('unit', 'blocked', 'offline', 'wrong', 'silent'), default='unit',
+                    help='unit: connections pass once the app has asked as the unit wants it. blocked: never. offline: no names. wrong: another server answers. silent: nothing comes back')
+    ap.add_argument('--date', type=lambda s: s.split('-'), metavar='YYYY-MM-DD', help="the unit's date")
+    ap.add_argument('--gps', type=nums(2), metavar='LAT,LON', help='the position, once a second; without it none ever comes')
     ap.add_argument('--exit-after', type=float)
     ap.add_argument('--root', default=HERE / 'root')
     ap.add_argument('--sdk', default=HERE.parent / 'OpenIHU/sdk')

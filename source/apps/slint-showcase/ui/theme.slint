@@ -32,6 +32,7 @@ export global Theme {
 }
 
 // What the user has set. The pages are made anew each time they are opened, so nothing of this can live in them.
+export struct Site { name: string, result: string, detail: string, state: int }     // state: 0 not done, 1 good, 2 bad
 export global State {
     in-out property <int> presses;
     in-out property <bool> toggled;
@@ -55,6 +56,15 @@ export global State {
     in-out property <string> work-result: "Everything goes on moving";
     callback save-note(string);
     callback work();
+    // the Car page; src/lib.rs
+    in-out property <[Site]> sites;
+    in-out property <bool> online;
+    in-out property <bool> gps;
+    in-out property <string> position: "Not asked for";
+    in-out property <int> positions;
+    callback go-online();
+    callback gps-start();
+    callback gps-stop();
 }
 
 // Slider's own groove cannot be seen on a dark card: this one lies under it
