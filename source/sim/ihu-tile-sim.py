@@ -38,6 +38,7 @@ class TileSim(S.Sim):
         self.waiting, self.problems, self.frames, self.props = [], [], 0, {}
         self.states = sorted(o.state) if o.state else [(0.3, 3)]
         self.drags = sorted(o.drag)
+        self.signals = sorted(o.signal)
         self.mods, self.down = {}, False
         super().__init__(o)
         self.next_stub = self.stub('sim', 'qt_next')
@@ -165,7 +166,7 @@ class TileSim(S.Sim):
     def q_connect_QObject(self, ret, sender, signal, recv, slot, how, *_):
         sig, sl = self.cstr(signal).decode(), self.cstr(slot).decode()
         slots, call = self.slots(recv)
-        known = ('2afterRendering()', '2frameSwapped()', '2notifyWillSetWidgetState()', '2notifyDidSetWidgetState()', '2touched(int,int,int)')
+        known = ('2afterRendering()', '2frameSwapped()', '2notifyWillSetWidgetState()', '2notifyDidSetWidgetState()', '2touched(int,int,int)', '2wantsFullScreen()')
         ok = sig in known and sl[:1] == '1' and sl[1:] in slots
         if not ok:
             self.problem(f'cannot connect {sig} to {sl}; slots: {list(slots)}')
@@ -311,6 +312,7 @@ class TileSim(S.Sim):
             self.pump()
             t = self.now()
             while self.states and self.states[0][0] <= t: self.set_state(int(self.states.pop(0)[1]))
+            while self.signals and self.signals[0][0] <= t: self.emit(self.signals.pop(0)[1])
             while self.drags and self.drags[0][0] <= t:
                 _, x0, y0, x1, y1 = self.drags.pop(0)
                 self.touch(1, x0, y0)
@@ -360,6 +362,7 @@ def main():
     ap.add_argument('--drag', action='append', default=[], type=nums(5), metavar='T,X0,Y0,X1,Y1')
     ap.add_argument('--state', action='append', default=[], type=nums(2), metavar='T,2|3|4', help='the HMI collapses the tile, opens it, or gives the full screen')
     ap.add_argument('--shot', action='append', default=[], type=lambda s: (float(s.split(',', 1)[0]), s.split(',', 1)[1]), metavar='T,FILE.png')
+    ap.add_argument('--signal', action='append', default=[], type=lambda s: (float(s.split(',')[0]), s.split(',')[1]), metavar='T,NAME', help='a signal without arguments from main.qml')
     ap.add_argument('--without', action='append', default=[], metavar='DLL', help='a DLL that cannot be loaded')
     ap.add_argument('--exit-after', type=float)
     ap.add_argument('--root', default=HERE / 'root')

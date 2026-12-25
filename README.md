@@ -9,10 +9,11 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
 | Slint Showcase | 0.1.0-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
+| Stopwatch | 0.1.0-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
 
 ## Install
 
-In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`, **Add**. Then **Apps**, **Slint Showcase**, **Install**.
+In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`, **Add**. Then **Apps**, choose one, **Install**.
 
 ## Slint Showcase
 
@@ -21,8 +22,18 @@ colours. The gauges show made-up values. Use it while parked.
 
 ![Controls, motion, gauges and the open tile, in the simulator](images/slint-showcase.png)
 
-If you try it in a car, please [say how it went](../../issues), with your IHU version. The app writes a log: with a USB stick plugged
-in while it is open, it is on the stick as `SlintShowcase.log`. The **About** page shows how fast the unit draws.
+The **About** page shows how fast the unit draws.
+
+## Stopwatch
+
+Start, stop, laps and reset. It goes on counting while its tile is closed.
+
+![The open tile and the full screen, in the simulator](images/stopwatch.png)
+
+## If you try one in a car
+
+Please [say how it went](../../issues), with your IHU version. The apps write a log: with a USB stick plugged in while the app is open, it
+is on the stick as `SlintShowcase.log` or `Stopwatch.log`.
 
 ## What is here
 

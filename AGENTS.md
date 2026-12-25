@@ -10,6 +10,8 @@ a `dev` branch, which Homebrew users can choose.
 - `source/`: the complete source of the published packages. The GPL requires it to match them, so both change in the same commit.
   It is exported from the maintainer's workspace: tell the maintainer about a change made here, or the next export overwrites it.
 - `source/apps/slint-showcase`: the app. `src/` and `ui/` are Rust and Slint, `host/` is the C++ Qt host, `app.conf` feeds the manifest.
+- `source/apps/stopwatch-tile`: a QML app. `qml/` is all of it; its `host/` is the showcase's without the drawing. **The smaller start for a new
+  app.** It takes `qt51.h`, `qt.imports` and `rt64.c` from `slint-showcase/host`, so a change there needs both apps' tests.
 - `source/OpenIHU/sdk`: other people's code (x119/OpenIHU, MIT). Keep it unmodified.
 
 ## Build and test
@@ -19,8 +21,9 @@ Linux with clang, lld, llvm, make, rustup and uv. `rust-toolchain.toml` pins the
 ```sh
 make -C source/OpenIHU/sdk libs            # once per clone
 make -C source/apps/slint-showcase test    # builds, then 12 scripted runs; expect 12 PASS lines
+make -C source/apps/stopwatch-tile test    # expect 4 PASS lines
 make -C source/apps/slint-showcase run     # by hand in the simulator
-make -C source/apps/slint-showcase dist    # package and source zips in dist/
+make -C source/apps/slint-showcase dist    # package zip in dist/; the stopwatch has it too
 ```
 
 `make usb` needs a packer that is not in this repository.
@@ -33,7 +36,7 @@ launcher, or speed on a unit. Say "simulator only" until somebody reports a run 
 - Build for the Cortex-A9 of the IHU 3.0: it has no `sdiv`, `udiv` or `vfma`, and a program that uses them crashes there. The Makefile
   sets the flags and checks the result; the tests run on both an A9 and an A15.
 - Leave out a background service (`ServiceProcessName`): the unit starts it at every boot, so a crash in it can restart the unit endlessly.
-- `PackageID` (`0x000000B5`) identifies the app: keep it for ever. A new app needs its own, from `0x50` to `0xFF`.
+- `PackageID` identifies an app: keep it for ever. Taken here: `0xB5` Slint Showcase, `0xB6` Stopwatch. A new app needs its own, from `0x50` to `0xFF`.
 - `IHU` in `app.conf` lists only versions with evidence. Now 3.2: other apps that start the same way run there.
 - Imports must exist on the unit. `ihu-check.py` runs in the build; when it fails, fix the import, not the check.
 - `host/qt51.h` declares Qt 5.1.0 by hand. Check any addition against the 5.1.0 source: a wrong virtual order crashes only on the unit.
@@ -43,14 +46,14 @@ launcher, or speed on a unit. Say "simulator only" until somebody reports a run 
 `repo-tool.py` comes from [SPAppstore-SampleRepo](https://github.com/aaayd/SPAppstore-SampleRepo). Its licence is noncommercial: run it
 from outside this repository and do not commit it.
 
-1. Raise `Version` (a whole number; no update is offered without it) and `VersionName` in `app.conf`, and `version` in `Cargo.toml`.
+1. Raise `Version` (a whole number; no update is offered without it) and `VersionName` in `app.conf`, and for the showcase `version` in `Cargo.toml`.
 2. `make test`, then `make dist`.
 3. `python3 repo-tool.py add . <package zip>`, then `python3 repo-tool.py check .`: it must end in "all good".
-4. Make `source/` match the source zip, and update the version, IHU column and picture in `README.md`.
+4. Make `source/` match what the package was built from, and update the version, IHU column and picture in `README.md`.
 5. Commit and push, then `python3 repo-tool.py check AYastrebov/sensus-apps`, which downloads what units get. GitHub may serve the old
    files for up to 5 minutes.
 
 ## Licences
 
-The app is GPL-3.0-only, because it uses Slint under the GPL; `host/` is MIT. SensusDoom (GPL-2.0) and SPAppstore (noncommercial) may be
+The showcase is GPL-3.0-only, because it uses Slint under the GPL; its `host/` and the stopwatch are MIT, so keep GPL code out of them. SensusDoom (GPL-2.0) and SPAppstore (noncommercial) may be
 read for facts, but their code cannot be copied in. After changing dependencies, `licences.py` rewrites `THIRD-PARTY.md`.

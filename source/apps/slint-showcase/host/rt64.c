@@ -1,4 +1,5 @@
-/* __rt_udiv64: MSVC ARM helper. In: r0:r1 divisor, r2:r3 dividend. Out: r0:r1 quotient, r2:r3 remainder. */
+/* SPDX-License-Identifier: MIT
+ * __rt_udiv64: MSVC ARM helper. In: r0:r1 divisor, r2:r3 dividend. Out: r0:r1 quotient, r2:r3 remainder. */
 typedef unsigned long long u64; typedef long long s64;
 u64 shim_udivmod(u64 n, u64 d, u64 *rem)
 {

@@ -15,6 +15,20 @@
       "ihu": [
         "3.2"
       ]
+    },
+    {
+      "id": "0x000000B6",
+      "name": "Stopwatch",
+      "version": "0.1.0-beta",
+      "versionCode": 1,
+      "summary": "Beta, not yet tried in a car. A stopwatch with lap times. It keeps counting while the tile is closed.",
+      "author": "AYastrebov",
+      "url": "packages/0x000000B6-0.1.0-beta.zip",
+      "size": 27266,
+      "sha256": "2f806f1018427d34766dbc9acc7a2f6f207c6300c76d822b9b7cd05d2325f1a6",
+      "ihu": [
+        "3.2"
+      ]
     }
   ]
 }
