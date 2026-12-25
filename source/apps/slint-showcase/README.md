@@ -22,7 +22,7 @@ starts it by itself.
 |---|---|
 | `ui/`, `src/lib.rs` | the app: Slint with its software renderer, `no_std` Rust, drawing into a 16-bit picture |
 | `src/unit.rs` | second threads (`background`), and files that survive a power cut (`save`, `load`). MIT |
-| `src/net.rs`, `host/net/` | HTTPS and the position: asks the unit as aaayd's Homebrew and Weather do, with BearSSL for TLS 1.2. MIT. Not tried in a car. A build without the folder `host/net` leaves BearSSL out |
+| `src/net.rs`, `src/http.rs`, `host/net/` | HTTPS and the position: asks the unit as aaayd's Homebrew and Weather do, with BearSSL for TLS 1.2. MIT. Not tried in a car. A build without the folder `host/net` leaves BearSSL out |
 | `ui/keyboard.slint` | keyboard and number pad, shown while a text field has the focus |
 | `host/` | the program the unit starts: a see-through window of the unit's own Qt 5.1, the HMI's signals, and the picture as an OpenGL ES 2 texture. MIT; made to be reused with other apps |
 | `app/qml/main.qml` | passes touches on |
@@ -37,8 +37,8 @@ make -C OpenIHU/sdk libs
 cd apps/slint-showcase
 make            # build/pkg, the package
 make run        # in the simulator: click to touch; F full screen, T tile, H hide (needs uv)
-make test       # scripted runs (needs uv)
-make shots      # build/shots, a picture of every page (needs uv)
+make test       # scripted runs, about 3 minutes (needs uv and the internet)
+make shots      # build/shots, a picture of every page (needs uv and the internet)
 make dist       # zips
 ```
 

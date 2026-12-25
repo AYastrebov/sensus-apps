@@ -45,6 +45,8 @@ any other version until somebody reports a run in a car, with the IHU version.
 - `IHU` in `app.conf` lists only versions with evidence. Now 3.2: other apps that start the same way run there.
 - Icons need a margin (62 of 84 pixels, 60 of 80, 126 of 176), or they cover the name in the car's menu. The top 179 pixels of the open
   tile get no touches: the app draws its logo and title there.
+- Going online and the position: only when the user presses a button. Never log a position, since testers pass their logs on. Say in `README.md` which
+  hosts an app talks to and what it does to the firewall.
 - Imports must exist on the unit. `ihu-check.py` runs in the build; when it fails, fix the import, not the check.
 - `host/qt51.h` declares Qt 5.1.0 by hand. Check any addition against the 5.1.0 source: a wrong virtual order crashes only on the unit.
 

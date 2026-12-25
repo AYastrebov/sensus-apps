@@ -49,7 +49,10 @@ scrolls above the keyboard. The app is GPL-3.0.
 - **Text:** `ui/keyboard.slint` appears while a `LineEdit` has the focus. The field sets `Keys.numbers` when it gets the focus, saves in
   `edited` and calls `clear-focus()` in `accepted`; place it in the upper half, or scroll it there.
 - **Other system calls:** bind `#[link_name = "ihu_x_<name>"]`: the plain name gives an exe that the unit refuses.
-- **No `std`:** use `core`, `alloc` and `no_std` crates. Threads and files come from `unit.rs`; there are no sockets yet.
+- **No `std`:** use `core`, `alloc` and `no_std` crates. Threads and files come from `unit.rs`.
+- **Internet and position:** not in a new app, because no car has shown yet that this code gets out. The showcase tries both on its Car page. To use
+  it, copy `host/net/`, `src/net.rs` and `src/http.rs` from `apps/slint-showcase` (the Makefile then builds BearSSL in), add
+  `mod http;` and `mod net;` to `src/lib.rs`, put the app's own name in the two places in `net.c`, and see `car()` in the showcase's `src/lib.rs`. Go online only when the user asks for it, and never log a position. The simulator plays the unit's firewall: `--net`, `--gps`.
 - **The open tile** is 748x576 at 8,320. Its top 179 pixels, `banner`, get no touches: put the logo and title there. Full screen is 748x856 at 10,56.
 - **Drawing** is on the CPU. Nothing should move while nothing changes: the `idle` test holds the tile to that.
 - A panic is logged and ends the app. The log goes to a USB stick as `NAME.log`, the one of the run before as `NAME-before.log`.
