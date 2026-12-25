@@ -4,11 +4,11 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 
 > [!CAUTION]
 > Unofficial software can damage a head unit, and nothing here comes with a warranty. **These are betas: Slint Showcase 0.1.0
-> has run in one car, everything later and the Stopwatch in a PC simulator only.** Read [Homebrew's own warnings](https://github.com/aaayd/SPAppstore#readme) first, above all with an IHU 3.0 or 3.1.
+> has run in one car with an IHU 3.2, everything later and the Stopwatch in a PC simulator only.** Read [Homebrew's own warnings](https://github.com/aaayd/SPAppstore#readme) first, above all with an IHU 3.0 or 3.1.
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.6-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.7-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.3-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
 
 ## Install
@@ -50,14 +50,14 @@ A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust
 | ![Blocked connection](images/showcase-blocked.png) | | |
 | **Car:** what it says when the unit lets nothing out | | |
 
-All pictures are from the PC simulator, version 0.1.6-beta; the speed on the About page is the PC's.
+All pictures are from the PC simulator, version 0.1.7-beta; the speed on the About page is the PC's.
 
 **What the Car page does.** Nothing until you press a button. **Start** downloads one small file each from `raw.githubusercontent.com` and
 `api.open-meteo.com`, over the car's connection. For that it opens the unit's firewall (TCP 443, UDP 53) for itself or, if the unit does not accept
 that, for all programs, until the test of that site ends. **Show** asks the unit for the car's position. It is only shown: not sent, not saved, not in the log.
-**Listen** hears from the car whether it drives; while it does, the other pages are locked, until you stop it.
+**Listen** hears from the car whether it drives; while it does, the other pages are locked, until you stop it or close the app.
 **Read** shows whether the unit is set to day or night, and its language, which it gives as a number. On the Theme page, **Day and night like the car**
-follows the unit from then on.
+follows the unit from then on. Should that ever end the app, it is off at the next start.
 
 The internet and the position are asked for the way the Weather app does it, which works in a car. The showcase's own calls, the driving state and the unit's settings have run in the simulator only:
 a report helps, also when something fails.

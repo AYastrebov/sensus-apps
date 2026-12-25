@@ -26,7 +26,7 @@ export component CarPage inherits Page {
     Card {
         title: "Driving";
         Status { name: "The car's messages"; text: State.drive-text; state: State.drive-state; }
-        Note { text: "While the car says that it drives, the other pages are locked, until you stop this."; }
+        Note { text: "While the car says that it drives, the other pages are locked, until you stop this or close the app."; }
         HorizontalLayout {
             alignment: start;
             Button { text: State.listening ? "Stop listening" : "Listen"; primary: !State.listening; clicked => { State.listen(); } }

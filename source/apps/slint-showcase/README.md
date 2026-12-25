@@ -5,12 +5,12 @@ Rust. It has pages for controls (with an on-screen keyboard and work on a second
 a **Car** page that tries the internet connection, the car's position, whether it drives, and the unit's settings, a small view for the open tile and
 a large one for the full screen. The **About** page shows how fast the unit draws.
 
-**Beta.** Version 0.1.0 ran in one car: it installed, opened, drew its pages and took touches. Later versions have run in a PC
+**Beta.** Version 0.1.0 ran in one car, with an IHU 3.2: it installed, opened, drew its pages and took touches. Later versions have run in a PC
 simulator only. Use it while parked. The app does not change the car's settings. It goes online only when
 **Start** is pressed on the Car page: one download each from raw.githubusercontent.com and api.open-meteo.com (for a fixed place, Berlin), while a
 temporary rule opens the unit's firewall (TCP 443 and UDP 53) for this program or, if the unit does not accept that, for all programs on it. The position is asked for with **Show**, and only shown: not sent, saved or logged.
-**Listen** hears whether the car drives, and locks the other pages meanwhile.
-**Read** shows the unit's day or night setting and the number of its language; **Day and night like the car** on the Theme page follows the first. The app
+**Listen** hears whether the car drives, and locks the other pages meanwhile, until you stop it or close the app.
+**Read** shows the unit's day or night setting and the number of its language; **Day and night like the car** on the Theme page follows the first; should the question ever end the app, the switch is off at the next start. The app
 writes a log, the chosen theme and your note to its own `data` folder and, if a USB stick is plugged in, to `SlintShowcase.log` on the stick, with the log of the run before in
 `SlintShowcase-before.log`.
 

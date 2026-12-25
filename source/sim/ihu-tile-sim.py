@@ -18,6 +18,7 @@ the two take turns, a few milliseconds each. Qt, OpenGL and the HMI may be calle
 """
 import importlib.util
 import json
+import os
 import select
 import socket
 import struct
@@ -296,7 +297,9 @@ class TileSim(S.Sim):
         if cb: self.todo.append((self.r32(self.r32(cb) + 4 * entry), cb, a, b, 0))
     def q_0APS_UserDataSetting(self, this, *_): self.wr(this, b'\xaa' * 256); return this
     def q_1APS_UserDataSetting(self, *_): return 0
-    def q_GetNightMode_APS_UserDataSetting(self, *_): return 0xAB00 | (self.car('night') or self.car('dusk') and self.now() > 3)     # only the low byte counts
+    def q_GetNightMode_APS_UserDataSetting(self, *_):
+        if self.car('dies'): print('sim: the night setting ends the app', flush=True); os._exit(0)
+        return 0xAB00 | (self.car('night') or self.car('dusk') and self.now() > 3)     # only the low byte counts
 
     def q_GetInstance_QVICIFHUInfo(self, *_): return 0x7003
     def q_AddEventCallback_QVICIFHUInfo(self, this, cb, *_):
@@ -830,8 +833,8 @@ def main():
                     'message: Qt has something to say. thread: there is no second one. random: no random numbers')
     ap.add_argument('--date', type=lambda s: s.split('-'), metavar='YYYY-MM-DD', help="the unit's date")
     ap.add_argument('--gps-refuses', choices=('callback', 'request'), help='the unit takes only the other half of the wish for the position')
-    ap.add_argument('--car', action='append', default=[], choices=('drives', 'deaf', 'night', 'dusk', 'no-leave', 'busy', 'no-sound', 'stuck', 'dumb', 'no-text'),
-                    help='drives: the car says so. deaf: it takes no listener. night, dusk: from the start, after 3 s. no-leave, busy: the second sound output is refused, at once or later. '
+    ap.add_argument('--car', action='append', default=[], choices=('drives', 'deaf', 'night', 'dusk', 'dies', 'no-leave', 'busy', 'no-sound', 'stuck', 'dumb', 'no-text'),
+                    help='drives: the car says so. deaf: it takes no listener. night, dusk: from the start, after 3 s. dies: the night setting ends the app. no-leave, busy: the second sound output is refused, at once or later. '
                     'no-sound: none opens. stuck: it never ends. dumb: no speech. no-text: speech starts and takes no text')
     ap.add_argument('--gps', type=nums(2), metavar='LAT,LON', help='the position, once a second; without it none ever comes')
     ap.add_argument('--uptime', type=float, default=600, help='seconds the unit has been on when the app starts')

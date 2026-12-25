@@ -28,7 +28,7 @@ Linux with clang, lld, llvm, make, rustup and uv; ImageMagick for icons. `rust-t
 
 ```sh
 make -C source/OpenIHU/sdk libs            # once per clone
-make -C source/apps/slint-showcase test    # builds, then scripted runs; must end in "86 of 86 passed", in about 3 min; needs internet; ONLY=gps for a part
+make -C source/apps/slint-showcase test    # builds, then scripted runs; must end in "91 of 91 passed", in about 3 min; needs internet; ONLY=gps for a part
 make -C source/apps/stopwatch-tile test    # expect 6 PASS lines
 python3 source/tools/test.py               # after a change to ihu-manifest.py, new-app.py or icons.py
 source/sim/ihu_cover.py source/apps/slint-showcase    # which lines no test runs, about 7 min
@@ -39,7 +39,7 @@ make -C source/apps/slint-showcase dist    # package zip in dist/; the stopwatch
 `make usb` needs a packer that is not in this repository.
 
 The simulator runs the real ARM program against stand-ins for Qt and the HMI. A pass says nothing about installing, starting from the
-launcher, or speed on a unit. So far Showcase 0.1.0 has run in one car. Say "simulator only" of
+launcher, or speed on a unit. So far Showcase 0.1.0 has run in one car, with an IHU 3.2. Say "simulator only" of
 any other version until somebody reports a run in a car, with the IHU version.
 
 ## Rules that keep a unit working
@@ -54,7 +54,7 @@ any other version until somebody reports a run in a car, with the IHU version.
 - `IHU` in `app.conf` lists only versions with evidence. Now 3.2: other apps that start the same way run there.
 - Icons need a margin (62 of 84 pixels, 60 of 80, 126 of 176), or they cover the name in the car's menu. The top 179 pixels of the open
   tile get no touches: the app draws its logo and title there.
-- Car data: the showcase has the position, the driving state, the unit's night setting and its language. Add others (car signals) only once a car has shown that the call works. Going online and the position: only when the user presses a button. Never log a position, since testers pass their logs on. Say in `README.md` which
+- Car data: the showcase has the position, the driving state, the unit's night setting and its language. Add others (car signals) only once a car has shown that the call works. Going online and the position: only when the user presses a button. A call of the unit that an app makes by itself after a start needs a mark on the disk around it, as in `src/car.rs`: if it ends the app, the next start must leave it out. Never log a position, since testers pass their logs on. Say in `README.md` which
   hosts an app talks to and what it does to the firewall.
 - Imports must exist on the unit. `ihu-check.py` runs in the build; when it fails, fix the import, not the check.
 - `host/qt51.h` declares Qt 5.1.0 by hand. Check any addition against the 5.1.0 source: a wrong virtual order crashes only on the unit.

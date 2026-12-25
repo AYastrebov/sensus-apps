@@ -35,7 +35,10 @@ impl shell::Hooks for AppHooks {
         show_position(&ui.global::<State>());
         if let Some(f) = &*FOLLOW.0.borrow() { car::tick(ui, f) }
     }
-    fn hidden(ui: &Main) { ui.global::<State>().invoke_gps_stop() }
+    fn hidden(ui: &Main) {
+        ui.global::<State>().invoke_gps_stop();
+        if let Some(f) = &*FOLLOW.0.borrow() { car::hidden(ui, f) }
+    }
     fn placed(ui: &Main, x: i32, y: i32, w: u32, h: u32) { ui.set_place(format!("{w} x {h} at {x}, {y}").into()) }
     fn speed(ui: &Main, last: Option<shell::Second>) {
         let (speed, worst) = match last {

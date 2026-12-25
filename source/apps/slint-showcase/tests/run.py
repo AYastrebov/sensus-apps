@@ -35,6 +35,7 @@ WRONG = re.compile('PROBLEM|ERROR|NOT |panick|Traceback')
 def record(n, text): return b'IHU1' + struct.pack('<III', n, len(text), zlib.crc32(struct.pack('<II', n, len(text)) + text)) + text
 def text(b): return b[16:] if b[:4] == b'IHU1' and record(struct.unpack('<I', b[4:8])[0], b[16:]) == b else None
 def saved(d, name): return {f.name: text(f.read_bytes()) for f in (d / 'root' / DATA).glob(name + '.[ab]')}
+def newest_of(d, name): return max(((struct.unpack('<I', f.read_bytes()[4:8])[0], text(f.read_bytes())) for f in (d / 'root' / DATA).glob(name + '.[ab]')), default=(0, None))[1]
 def app_log(d):
     """what a tester would pass on: without the lines that tell the simulator what is on the screen"""
     return '\n'.join(ln for ln in (d / 'root' / DATA / 'view.log').read_text(errors='replace').splitlines() if '[see]' not in ln)
@@ -109,7 +110,7 @@ USE = {
     'thread: hidden': (['full', 'tap Start', 'hide', 'wait 9', 'full', 'expect 33860 primes'],),
     'thread: none to be had': (['full', 'tap Start', 'expect No thread', 'expect Start', 'tap Car', 'tap Start', 'expect GitHub', 'expect Open-Meteo', 'expect No thread', 'tap Start', 'expect No thread'], {}, ('--fail', 'thread')),
     # the position; the log goes to other people, so never there
-    'gps: shown': (['full', 'tap Car', 'tap Show', 'expect 55.60512° N, 13.00073° W', 'look', 'tap Stop', 'expect Show'], {}, ('--gps', '55.60512,-13.00073'),
+    'gps: shown': (['full', 'tap Car', 'tap Show', 'expect 55.60512° N, 13.00073° W', 'wait 0.5', 'look', 'tap Stop', 'expect Show'], {}, ('--gps', '55.60512,-13.00073'),
                    lambda d: 'a position came' in app_log(d) and not re.search(r'55\.6|13\.0', app_log(d)) or 'the log has the position, or no word of one'),
     'gps: south and east': (['full', 'tap Car', 'tap Show', 'expect 33.00005° S, 0.50000° E'], {}, ('--gps', '-33.00005,0.5')),
     'gps: junk': (['full', 'tap Car', 'tap Show', 'expect The numbers are no position'], {}, ('--gps', '200,500')),
@@ -117,11 +118,14 @@ USE = {
     **{f'gps: {half} refused': (['full', 'tap Car', 'tap Show', 'expect This unit does not give it', 'wait 1.5', 'expect-not 55.6'], {}, ('--gps', '55.6,13', '--gps-refuses', half)) for half in ('callback', 'request')},
     'gps: ends with the page': (['full', 'tap Car', 'tap Show', 'expect 55.6', 'tap About', 'tap Car', 'expect Show'], {}, ('--gps', '55.6,13')),
     'gps: ends when the app is hidden': (['full', 'tap Car', 'tap Show', 'expect 55.6', 'hide', 'wait 1'], {}, ('--gps', '55.6,13')),
-    'night: like the car': (['full', 'tap Theme', 'tap Day and night like the car', 'expect The car says: day', 'expect-not Dark', 'look day', 'wait 2.5', 'expect The car says: night', 'look night', 'tap Day and night like the car', 'expect Dark', 'look own'],
+    'night: like the car': (['full', 'tap Theme', 'tap Day and night like the car', 'expect The car says: day', 'expect-not Dark', 'look day', 'wait 10', 'expect The car says: night', 'look night', 'tap Day and night like the car', 'expect Dark', 'look own'],
                             {}, ('--car', 'dusk'), lambda d: [picture(d / f'{n}.png').getpixel((14, 60))[0] for n in ('day', 'night', 'own')] == [239, 0, 41] or [picture(d / f'{n}.png').getpixel((14, 60)) for n in ('day', 'night', 'own')]),
     'night: kept, with the own look': (['full', 'tap Theme', 'expect The car says: night', 'tap Day and night like the car', 'expect Light'], {'follow.a': record(1, b'1 1'), 'look.a': record(1, b'2 0 0')}, ('--car', 'night'),
                                        lambda d: b'0 1' in saved(d, 'follow').values() and b'1 0 0' in saved(d, 'look').values() or (saved(d, 'follow'), saved(d, 'look'))),
     'night: saved once it works': (['full', 'tap Theme', 'tap Day and night like the car', 'wait 1.2', 'expect-on Day and night like the car'], {}, (), lambda d: saved(d, 'follow') == {'follow.a': b'1 0'} or saved(d, 'follow')),
+    'night: the mark goes when all is well': (['full', 'tap Theme', 'wait 6', 'expect-on Day and night like the car'], {'follow.a': record(1, b'1 0')}, (), lambda d: newest_of(d, 'asking') == b'0' or saved(d, 'asking')),
+    'night: the mark goes when the app is hidden': (['full', 'hide', 'wait 0.3'], {'follow.a': record(1, b'1 0')}, (), lambda d: newest_of(d, 'asking') == b'0' or saved(d, 'asking')),
+    'night: a full disk': (['full', 'tap Theme', 'tap Day and night like the car', 'expect The disk is full', 'expect-off Day and night like the car'], {}, ('--fail', 'disk'), lambda d: 'asks for the night setting' not in (d / 'log.txt').read_text() or 'it asked without a mark'),
     'night: not there': (['full', 'tap Theme', 'tap Day and night like the car', 'expect This unit does not tell', 'expect-off Day and night like the car', 'expect Dark', 'look', 'wait 1'], {}, ('--without', 'appsettinglib.dll'),
                          lambda d: saved(d, 'follow') == {} or saved(d, 'follow')),
     'night: a damaged choice': (['full', 'tap Theme', 'expect-off Day and night like the car', 'expect Dark'], {'follow.a': record(1, b'1 7')}),
@@ -130,13 +134,14 @@ USE = {
     'driving: locks the other pages': (['full', 'tap Note', 'tap Done', 'tap Car', *DOWN, 'tap Listen', 'expect Restricted: the car drives (speed level 3)', 'look', 'tap Controls', 'expect Not while driving', 'expect-not Pressed 0', 'look locked',
                                         'tap Car', *DOWN, 'tap Stop listening', 'expect Listen', 'tap Controls', 'expect A number'], {}, ('--car', 'drives')),
     'driving: free': (['full', 'tap Car', *DOWN, 'tap Listen', 'expect Free to use everything (speed level 0)', 'tap Controls', 'expect Pressed 0'],),
+    'driving: ends when the app is hidden': (['full', 'tap Car', *DOWN, 'tap Listen', 'expect Restricted: the car drives (speed level 3)', 'hide', 'wait 1', 'full', 'tap Controls', 'expect Pressed 0', 'tap Car', *DOWN, 'expect Listen'], {}, ('--car', 'drives')),
     **{f'driving: {n}': (['full', 'tap Car', *DOWN, 'tap Listen', 'expect This unit does not tell', 'tap Controls', 'expect Pressed 0'], {}, args) for n, args in {'refused': ('--car', 'deaf'), 'not there': ('--without', 'qtvictoriaif.dll')}.items()},
     'unit: read': (['full', 'tap Car', *DOWN, 'expect Not asked for', 'tap Read', 'expect Night', 'expect Number 4', 'look'], {}, ('--car', 'night')),
     'unit: day': (['full', 'tap Car', *DOWN, 'tap Read', 'expect Day', 'expect Number 4'],),
     'unit: does not tell': (['full', 'tap Car', *DOWN, 'tap Read', 'expect This unit does not tell', 'expect-not Number', 'look'], {}, ('--without', 'appsettinglib.dll', '--without', 'qtvictoriaif.dll')),
 }
 # what the simulator must have heard
-HEARD = {'driving: locks the other pages': ['nobody listens for driving'],
+HEARD = {'driving: ends when the app is hidden': ['nobody listens for driving'], 'night: a full disk': ['not written: error 112'], 'driving: locks the other pages': ['nobody listens for driving'],
          'gps: shown': ['nobody waits', 'is not wanted'], 'gps: callback refused': ['nobody waits', 'is not wanted'], 'gps: request refused': ['nobody waits', 'is not wanted'],
          'gps: ends with the page': ['nobody waits', 'is not wanted'], 'gps: ends with the full screen': ['nobody waits', 'is not wanted'], 'gps: ends when the app is hidden': ['nobody waits', 'is not wanted'],
          'note: a full disk': ['not written: error 112'],
@@ -302,6 +307,17 @@ CAR = {      # simulator arguments, seconds, texts in the log, texts not in it
 }
 
 
+def deadly():
+    """a night setting that ends the app must not do so at every start"""
+    d = folder('deadly night', {'follow.a': record(1, b'1 0'), 'look.a': record(1, b'0 0 0')})
+    run = lambda n, steps, *args: ihu_look.run(APP, steps, d / n, keep=d / 'root', args=args)[0]
+    first = run('first', ['full', 'tap Theme', 'look'], '--car', 'dies')
+    again = run('again', ['full', 'tap Theme', 'expect-off Day and night like the car', 'expect Turned off: the app ended', 'expect Dark', 'look', 'wait 1'], '--car', 'dies')
+    later = run('later', ['full', 'tap Theme', 'expect-off Day and night like the car', 'expect-not Turned off', 'tap Day and night like the car', 'expect The car says: day'])
+    bad = ['the simulator did not end the app'] * ('ends the app' not in first) + ['it asks again at the next start'] * ('ends the app' in again)
+    return bad + [f'{n}: {ln}' for n, log in (('again', again), ('later', later)) for ln in log.splitlines() if WRONG.search(ln)]
+
+
 def letters():
     """Only characters written in a .slint file are in the app: any other that the Rust side shows is a gap on the screen."""
     here = Path(__file__).resolve().parents[1]
@@ -360,7 +376,7 @@ def qml():
 shutil.rmtree(out, ignore_errors=True)
 out.mkdir(parents=True)
 JOBS = {**{n: lambda n=n: use(n) for n in USE}, **{n: lambda n=n: drawn(n) for n in DRAWN}, **{n: lambda n=n: timed(n) for n in TIMED},
-        'damaged look': damaged, 'trouble': lambda: ihu_trouble.check(pkg, out / 'trouble'), 'loop': lambda: ihu_loop.check(pkg, out / 'loop'),
+        'damaged look': damaged, 'night: a question that ends the app': deadly, 'trouble': lambda: ihu_trouble.check(pkg, out / 'trouble'), 'loop': lambda: ihu_loop.check(pkg, out / 'loop'),
         'files and threads by themselves': lambda: ihu_look.rust(APP / 'tests/unit.rs', out / 'unit-test'), 'web answers by themselves': lambda: ihu_look.rust(APP / 'src/http.rs', out / 'http-test'),
         'division by itself': division}
 def tried(f):
