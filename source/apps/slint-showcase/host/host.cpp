@@ -201,7 +201,7 @@ private:
     shown = visible;
     ihu_log(shown ? L"[host] shown" : L"[host] hidden");
     undrawn = 0;
-    if (!shown) { view->as<QWindow>()->hide(); return; }
+    if (!shown) { view->as<QWindow>()->hide(); app_hidden(); return; }
     app_tick();
     screen_refresh();
     view->as<QWindow>()->show();

@@ -6,6 +6,7 @@ use core::{cell::{Cell, RefCell, UnsafeCell}, ffi::c_void, sync::atomic::{Atomic
 extern "C" {
     fn host_write(name: *const u16, bytes: *const u8, n: u32) -> i32;
     fn host_read(name: *const u16, bytes: *mut u8, n: u32) -> i32;
+    #[link_name = "ihu_x_GetTickCount"] fn GetTickCount() -> u32;
     fn host_thread(work: unsafe extern "C" fn(*mut c_void) -> u32, arg: *mut c_void) -> i32;
 }
 
@@ -63,8 +64,10 @@ pub fn background<T: Send + 'static, W: FnOnce(&Line) -> T + Send + 'static>(wor
     Some(Task(stop))
 }
 
-/// Brings the news. The host calls it on every beat.
+/// Brings the news, and saves what `later` holds. The host calls it on every beat.
 pub fn poll() {
+    let t = unsafe { GetTickCount() };
+    save_waiting(|w| t.wrapping_sub(w.since) >= 700);
     let mut jobs = JOBS.0.take();
     jobs.retain_mut(|j| j());
     let mut new = JOBS.0.borrow_mut(); // what the news started
@@ -127,3 +130,22 @@ pub fn save(name: &str, bytes: &[u8]) -> bool {
     let to = path(&format!("{name}.{}", if a > b { 'b' } else { 'a' }));
     unsafe { host_write(to.as_ptr(), file.as_ptr(), file.len() as u32) == 1 }
 }
+
+struct Waiting { name: &'static str, bytes: Vec<u8>, since: u32 }
+struct Queue(RefCell<Vec<Waiting>>);
+unsafe impl Sync for Queue {} // the GUI thread only
+static LATER: Queue = Queue(RefCell::new(Vec::new()));
+
+/// Saves 0.7 s after the last change, for what changes with every key or tap: the disk is slow. GUI thread only.
+pub fn later(name: &'static str, bytes: Vec<u8>) {
+    let mut q = LATER.0.borrow_mut();
+    q.retain(|w| w.name != name);
+    q.push(Waiting { name, bytes, since: unsafe { GetTickCount() } });
+}
+
+fn save_waiting(due: impl Fn(&Waiting) -> bool) {
+    LATER.0.borrow_mut().retain(|w| !due(w) || { save(w.name, &w.bytes); false }); // the host logs a failure
+}
+
+/// Saves at once what `later` holds. The host has this done when the app leaves the screen: the unit may end it then.
+pub fn flush() { save_waiting(|_| true) }

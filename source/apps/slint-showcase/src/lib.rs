@@ -4,7 +4,7 @@
 #![no_std]
 extern crate alloc;
 use alloc::{boxed::Box, format, rc::Rc, vec::Vec};
-use core::{alloc::{GlobalAlloc, Layout}, cell::RefCell, time::Duration};
+use core::{alloc::{GlobalAlloc, Layout}, cell::{Cell, RefCell}, time::Duration};
 use slint::platform::{software_renderer::{MinimalSoftwareWindow, RepaintBufferType, Rgb565Pixel}, Platform, PointerEventButton, WindowAdapter, WindowEvent};
 use slint::{LogicalPosition, Model, ModelRc, SharedString, VecModel};
 slint::include_modules!();
@@ -48,7 +48,10 @@ impl Platform for Unit {
 
 #[derive(Default)]
 struct Speed { since: u32, frames: u32, spent: u32, worst: u32, logged: u32, all: u32, all_spent: u32, all_worst: u32, page: i32, settled: bool }
-struct App { window: Rc<MinimalSoftwareWindow>, ui: Main, speed: RefCell<Speed> }
+struct App { window: Rc<MinimalSoftwareWindow>, ui: Main, speed: RefCell<Speed>, touch: Cell<Touch> }
+/// A finger that rests is never quite still. Until it has gone this many pixels it has not moved: else a tap in a text selects some of it.
+const STILL: i32 = 12;
+#[derive(Clone, Copy, PartialEq)] enum Touch { None, Still(i32, i32), Moving }
 struct Slot(RefCell<Option<Rc<App>>>);
 unsafe impl Sync for Slot {} // one thread only, see above
 static APP: Slot = Slot(RefCell::new(None));
@@ -85,13 +88,14 @@ fn text_and_work(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
     });
     let s = ui.global::<State>();
     if let Some(t) = unit::load("note").and_then(|b| alloc::string::String::from_utf8(b).ok()) { s.set_note(t.into()) }
-    s.on_save_note(|t| { if !unit::save("note", t.as_bytes()) { log("[ui] the note is not saved") } });
+    s.on_save_note(|t| unit::later("note", t.as_bytes().to_vec()));
 
     let task: Rc<RefCell<Option<unit::Task>>> = Rc::default();
     let weak = ui.as_weak();
     s.on_work(move || {
         let Some(ui) = weak.upgrade() else { return };
-        if let Some(t) = task.borrow_mut().take() { t.stop(); return }
+        // the task stays here until its thread has ended: a second tap must not start another one beside it
+        if let Some(t) = &*task.borrow() { t.stop(); ui.global::<State>().set_stopping(true); return }
         let (done, weak, start) = (task.clone(), weak.clone(), now());
         *task.borrow_mut() = unit::background(|line| primes(400_000, line), move |news| {
             let Some(ui) = weak.upgrade() else { return };
@@ -102,6 +106,7 @@ fn text_and_work(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
                     done.borrow_mut().take();
                     let ms = now().wrapping_sub(start);
                     s.set_working(false);
+                    s.set_stopping(false);
                     s.set_work_done(if n.is_some() { 1. } else { 0. });
                     s.set_work_result(match n { Some(n) => format!("{n} primes in {}.{} s", ms / 1000, ms / 100 % 10), None => "Stopped".into() }.into());
                     log(&format!("[ui] second thread: {n:?} after {ms} ms"));
@@ -122,7 +127,7 @@ fn text_and_work(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
     ui.set_version(env!("CARGO_PKG_VERSION").into());
     let rows: Rc<VecModel<SharedString>> = Rc::new((1..=40).map(|i| format!("Row {i}").into()).collect::<Vec<_>>().into());
     ui.set_rows(ModelRc::from(rows.clone()));
-    let next = core::cell::Cell::new(41);
+    let next = Cell::new(41);
     let r = rows.clone();
     ui.on_add_row(move || { r.insert(0, format!("Row {}, new", next.get()).into()); next.set(next.get() + 1) });
     ui.on_remove_row(move |i| if i >= 0 && (i as usize) < rows.row_count() { rows.remove(i as usize); });
@@ -137,12 +142,12 @@ fn text_and_work(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
         let Some(ui) = weak.upgrade() else { return };
         let l = ui.global::<Look>();
         let s = format!("{} {} {}", l.get_mode(), l.get_accent(), l.get_corners());
-        unit::save("look", s.as_bytes());
+        unit::later("look", s.into_bytes());
     });
     text_and_work(&ui, &window);
     ui.show().unwrap();
     window.dispatch_event(WindowEvent::WindowActiveChanged(true));
-    *APP.0.borrow_mut() = Some(Rc::new(App { window, ui, speed: Default::default() }));
+    *APP.0.borrow_mut() = Some(Rc::new(App { window, ui, speed: Default::default(), touch: Cell::new(Touch::None) }));
     log("[ui] ready");
 }
 
@@ -159,6 +164,15 @@ fn text_and_work(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
 /// kind: 0 released, 1 pressed, 2 moved, 3 taken away; x and y in pixels within the place.
 #[no_mangle] pub extern "C" fn app_touch(kind: i32, x: i32, y: i32) {
     let Some(a) = app() else { return };
+    match (kind, a.touch.get()) {
+        (1, _) => a.touch.set(Touch::Still(x, y)),
+        (2, Touch::Still(x0, y0)) if (x - x0).abs().max((y - y0).abs()) < STILL => return,
+        (2, _) => a.touch.set(Touch::Moving),
+        _ => {}
+    }
+    // a still finger is released where it was pressed
+    let (x, y) = match a.touch.get() { Touch::Still(x0, y0) => (x0, y0), _ => (x, y) };
+    if kind != 1 && kind != 2 { a.touch.set(Touch::None) }
     let (position, button) = (LogicalPosition::new(x as f32 / SCALE, y as f32 / SCALE), PointerEventButton::Left);
     match kind {
         1 => { a.window.dispatch_event(WindowEvent::PointerMoved { position }); a.window.dispatch_event(WindowEvent::PointerPressed { position, button }) }
@@ -170,11 +184,15 @@ fn text_and_work(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
 
 /// Brings the news of second threads, also while the tile is closed.
 #[no_mangle] pub extern "C" fn app_poll() { unit::poll() }
+#[no_mangle] pub extern "C" fn app_hidden() { unit::flush() }
 
 /// Moves timers and animations on.
 #[no_mangle] pub extern "C" fn app_tick() {
-    slint::platform::update_timers_and_animations();
     let Some(a) = app() else { return };
+    // the keyboard moves the page, so it waits until the finger is off the screen
+    let (keys, focused) = (a.ui.global::<Keys>(), a.ui.get_typing());
+    if !focused || a.touch.get() == Touch::None { keys.set_open(focused) }
+    slint::platform::update_timers_and_animations();
     let t = now();
     let mut s = a.speed.borrow_mut();
     let page = if a.ui.get_full() { a.ui.get_page() } else { -1 };

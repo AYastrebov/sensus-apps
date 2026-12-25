@@ -20,6 +20,7 @@ void app_place(int x, int y, unsigned w, unsigned h, int full, int banner);
 void app_touch(int kind, int x, int y);
 void app_tick(void);        /* while the app is on the screen */
 void app_poll(void);        /* always */
+void app_hidden(void);      /* it has left the screen */
 int app_draw(unsigned short *pixels, unsigned stride, unsigned lines, int *from, int *to);
 #ifdef __cplusplus
 }

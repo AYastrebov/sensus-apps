@@ -15,7 +15,8 @@ export global Theme {
 export global State {
     in-out property <int> taps;
     in-out property <string> name;
-    callback save();                        // src/lib.rs
+    callback save-taps(int);                // src/lib.rs
+    callback save-name(string);
 }
 
 export component Card inherits Rectangle {

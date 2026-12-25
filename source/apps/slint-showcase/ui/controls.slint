@@ -19,7 +19,7 @@ export component ControlsPage inherits Flickable {
     content-height: column.preferred-height;
     // the keyboard takes the lower half: the card with the fields is the last one
     changed height => {
-        if TextInputInterface.text-input-focused { self.content-y = min(0px, self.height - self.content-height); }
+        if Keys.open { self.content-y = min(0px, self.height - self.content-height); }
         else { self.content-y = min(0px, max(self.content-y, self.height - self.content-height)); }     // no gap when it goes
     }
     column := VerticalLayout {
@@ -85,7 +85,7 @@ export component ControlsPage inherits Flickable {
             title: "Work on a second thread";
             HorizontalLayout {
                 spacing: 12px;
-                Button { text: State.working ? "Stop" : "Start"; primary: !State.working; clicked => { State.work(); } }
+                Button { text: State.stopping ? "Stopping" : State.working ? "Stop" : "Start"; primary: !State.working; enabled: !State.stopping; clicked => { State.work(); } }
                 VerticalLayout {
                     alignment: center;
                     horizontal-stretch: 1;
@@ -99,7 +99,8 @@ export component ControlsPage inherits Flickable {
             title: "A note, kept for the next start";
             LineEdit {
                 text <=> State.note;
-                changed has-focus => { if self.has-focus { Keys.numbers = false; } else { State.save-note(self.text); } }
+                changed has-focus => { if self.has-focus { Keys.numbers = false; } }
+                edited(t) => { State.save-note(t); }
                 accepted => { self.clear-focus(); }
             }
             Heading { text: "A number"; }

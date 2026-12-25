@@ -4,7 +4,7 @@
 #![no_std]
 extern crate alloc;
 use alloc::{boxed::Box, format, rc::Rc, vec::Vec, string::String};
-use core::{alloc::{GlobalAlloc, Layout}, cell::RefCell, time::Duration};
+use core::{alloc::{GlobalAlloc, Layout}, cell::{Cell, RefCell}, time::Duration};
 use slint::platform::{software_renderer::{MinimalSoftwareWindow, RepaintBufferType, Rgb565Pixel}, Platform, PointerEventButton, WindowAdapter, WindowEvent};
 use slint::LogicalPosition;
 slint::include_modules!();
@@ -47,7 +47,10 @@ impl Platform for Unit {
 
 #[derive(Default)]
 struct Speed { since: u32, frames: u32, spent: u32, worst: u32 }
-struct App { window: Rc<MinimalSoftwareWindow>, ui: Main, speed: RefCell<Speed> }
+struct App { window: Rc<MinimalSoftwareWindow>, ui: Main, speed: RefCell<Speed>, touch: Cell<Touch> }
+/// A finger that rests is never quite still. Until it has gone this many pixels it has not moved: else a tap in a text selects some of it.
+const STILL: i32 = 12;
+#[derive(Clone, Copy, PartialEq)] enum Touch { None, Still(i32, i32), Moving }
 struct Slot(RefCell<Option<Rc<App>>>);
 unsafe impl Sync for Slot {} // one thread only, see above
 static APP: Slot = Slot(RefCell::new(None));
@@ -69,12 +72,8 @@ fn load_state(ui: &Main) {
     ui.set_version(env!("CARGO_PKG_VERSION").into());
     ui.on_open_full(|| unsafe { host_full_screen() });
     load_state(&ui);
-    let weak = ui.as_weak();
-    ui.global::<State>().on_save(move || {
-        let Some(ui) = weak.upgrade() else { return };
-        let s = ui.global::<State>();
-        if !(unit::save("taps", format!("{}", s.get_taps()).as_bytes()) && unit::save("name", s.get_name().as_bytes())) { log("[ui] not saved") }
-    });
+    ui.global::<State>().on_save_taps(|n| unit::later("taps", format!("{n}").into_bytes()));
+    ui.global::<State>().on_save_name(|t| unit::later("name", t.as_bytes().to_vec()));
     let w = window.clone();
     ui.global::<Keys>().on_press(move |text| {
         w.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
@@ -82,7 +81,7 @@ fn load_state(ui: &Main) {
     });
     ui.show().unwrap();
     window.dispatch_event(WindowEvent::WindowActiveChanged(true));
-    *APP.0.borrow_mut() = Some(Rc::new(App { window, ui, speed: Default::default() }));
+    *APP.0.borrow_mut() = Some(Rc::new(App { window, ui, speed: Default::default(), touch: Cell::new(Touch::None) }));
     log("[ui] ready");
 }
 
@@ -99,6 +98,15 @@ fn load_state(ui: &Main) {
 /// kind: 0 released, 1 pressed, 2 moved, 3 taken away; x and y in pixels within the place.
 #[no_mangle] pub extern "C" fn app_touch(kind: i32, x: i32, y: i32) {
     let Some(a) = app() else { return };
+    match (kind, a.touch.get()) {
+        (1, _) => a.touch.set(Touch::Still(x, y)),
+        (2, Touch::Still(x0, y0)) if (x - x0).abs().max((y - y0).abs()) < STILL => return,
+        (2, _) => a.touch.set(Touch::Moving),
+        _ => {}
+    }
+    // a still finger is released where it was pressed
+    let (x, y) = match a.touch.get() { Touch::Still(x0, y0) => (x0, y0), _ => (x, y) };
+    if kind != 1 && kind != 2 { a.touch.set(Touch::None) }
     let (position, button) = (LogicalPosition::new(x as f32 / SCALE, y as f32 / SCALE), PointerEventButton::Left);
     match kind {
         1 => { a.window.dispatch_event(WindowEvent::PointerMoved { position }); a.window.dispatch_event(WindowEvent::PointerPressed { position, button }) }
@@ -110,11 +118,15 @@ fn load_state(ui: &Main) {
 
 /// Brings the news of second threads, also while the tile is closed.
 #[no_mangle] pub extern "C" fn app_poll() { unit::poll() }
+#[no_mangle] pub extern "C" fn app_hidden() { unit::flush() }
 
 /// Moves timers and animations on.
 #[no_mangle] pub extern "C" fn app_tick() {
-    slint::platform::update_timers_and_animations();
     let Some(a) = app() else { return };
+    // the keyboard moves the page, so it waits until the finger is off the screen
+    let (keys, focused) = (a.ui.global::<Keys>(), a.ui.get_typing());
+    if !focused || a.touch.get() == Touch::None { keys.set_open(focused) }
+    slint::platform::update_timers_and_animations();
     let t = now();
     let mut s = a.speed.borrow_mut();
     if t.wrapping_sub(s.since) >= 5000 {

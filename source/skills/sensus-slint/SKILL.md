@@ -41,11 +41,13 @@ scrolls above the keyboard. The app is GPL-3.0.
 - **Host to Rust:** the `app_*` functions in `host/host.h`. All run on Qt's GUI thread. Only `screen_draw`, which
   uploads the finished pixels, runs where Qt renders, so keep app code out of it.
 - **Files:** `unit::save(name, bytes)` and `unit::load(name)` in `src/unit.rs` survive updates and a power cut. Check what you load: an older
-  version of the app may have written it.
+  version of the app may have written it. For what changes with every key or tap use `unit::later`, which writes once, a moment after the last
+  change or when the app leaves the screen.
 - **Slow work:** `unit::background(work, news)` runs `work` on a second thread and brings progress and result back to the GUI thread. Slint
-  objects stay on the GUI thread; `apps/slint-showcase/src/lib.rs` has an example with a Stop button.
-- **Text:** `ui/keyboard.slint` appears while a `LineEdit` has the focus. The field sets `Keys.numbers` when it gets the focus and calls
-  `clear-focus()` in `accepted`; place it in the upper half, or scroll it there.
+  objects stay on the GUI thread; `apps/slint-showcase/src/lib.rs` has an example with a Stop button. Keep the `Task`
+  until `News::Done`, or a second tap starts the work twice.
+- **Text:** `ui/keyboard.slint` appears while a `LineEdit` has the focus. The field sets `Keys.numbers` when it gets the focus, saves in
+  `edited` and calls `clear-focus()` in `accepted`; place it in the upper half, or scroll it there.
 - **Other system calls:** bind `#[link_name = "ihu_x_<name>"]`: the plain name gives an exe that the unit refuses.
 - **No `std`:** use `core`, `alloc` and `no_std` crates. Threads and files come from `unit.rs`; there are no sockets yet.
 - **The open tile** is 748x576 at 8,320. Its top 179 pixels, `banner`, get no touches: put the logo and title there. Full screen is 748x856 at 10,56.

@@ -4,6 +4,7 @@ import { Theme } from "theme.slint";
 // src/lib.rs types what press() gets into the field that has the focus. A field sets `numbers` when it gets the focus.
 export global Keys {
     in-out property <bool> numbers;
+    in-out property <bool> open;            // src/lib.rs: a field has the focus, and the finger is off the screen
     callback press(string);
 }
 
@@ -29,7 +30,11 @@ component Cap inherits Rectangle {
         Text { text: root.text; color: touch.pressed || root.lit ? Theme.on-accent : Theme.text; font-size: 18px; font-weight: 500; }
         Image { source: root.icon; width: 22px; height: 22px; colorize: touch.pressed || root.lit ? Theme.on-accent : Theme.text; }
     }
-    touch := TouchArea { clicked => { if !root.again { root.press(); } root.again = false; } }
+    touch := TouchArea {
+        // a finger that slides off the key ends without `clicked`
+        pointer-event(e) => { if e.kind == PointerEventKind.down { root.again = false; } }
+        clicked => { if !root.again { root.press(); } root.again = false; }
+    }
     Timer { interval: root.again ? 90ms : 450ms; running: root.repeats && touch.pressed; triggered => { root.again = true; root.press(); } }
 }
 
@@ -39,7 +44,7 @@ component Row inherits HorizontalLayout {
     for k in root.keys: Cap { text: k; press => { root.press(k); } }
 }
 
-// Stands where the app's bottom bar is while TextInputInterface.text-input-focused. Enter reaches the field as `accepted`.
+// Stands where the app's bottom bar is while Keys.open. Enter reaches the field as `accepted`.
 // Only letters that are written somewhere in the .slint files can be drawn: a new language is a new line of keys here.
 export component Keyboard inherits Rectangle {
     property <int> page;                    // 0 letters, 1 signs, 2 more letters

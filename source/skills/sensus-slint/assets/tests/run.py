@@ -26,6 +26,8 @@ SCENES = {
     'tap': (FULL + '--shot 1.2,a.png --tap 1.6,655,165 --shot 2.6,b.png --exit-after 3', [], None),
     'kept': (FULL + '--shot 1.5,a.png --exit-after 2', [], b'IHU1' + struct.pack('<III', 1, 1, zlib.crc32(struct.pack('<II', 1, 1) + b'1')) + b'1'),
     'junk': (FULL + '--shot 1.5,a.png --exit-after 2', [], b'IHU1' + b'\xff' * 30),
+    # five quick taps, and the tile is closed at once: all count, and the disk is used once
+    'quick': (FULL + ' '.join(f'--tap {1.5 + i / 10},655,165' for i in range(5)) + ' --state 2.1,2 --exit-after 2.5', [], None),
     'type': (FULL + '--tap 1.2,380,380 --shot 2,a.png --tap 2.2,458,704 --tap 2.5,567,623 --tap 2.8,684,865 --shot 3.5,b.png --exit-after 4', [], None),
     'a15': ('--cpu a15 --tap 1.5,380,755 --exit-after 3', ['state 4'], None),
     'no-hmi': ('--without iviextension.dll --exit-after 2', ['IVIExtension.dll: error', 'state 4', 'first frame'], None),
@@ -51,6 +53,9 @@ def scene(name):
     bad += [f'no {t!r} in the log' for t in want if t not in log]
     bad += [f'no {s}' for s in re.findall(r'\w+\.png', SCENES[name][0]) if not (d / s).exists()]
     bad += [f'{f} is not on the USB stick' for f in ('@LOG@.log', '@LOG@-before.log') if not (d / 'root/UH1' / f).exists()]
+    if name == 'quick':
+        got = [f.read_bytes() for f in data.iterdir() if f.stem in ('taps', 'name')]
+        if len(got) != 1 or got[0][16:] != b'5' or got[0][4] != 1: bad.append(f'five taps were saved as {got}')
     if name == 'type' and not any(f.read_bytes()[16:] == b'hi' for f in data.glob('name.*')): bad.append('the typed name is not saved')
     if name == 'idle':
         fps = [1000 * int(m[1]) / int(m[2]) for m in re.finditer(r'(\d+) frames in (\d+) ms', log)][1:]

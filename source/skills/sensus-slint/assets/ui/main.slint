@@ -11,13 +11,14 @@ export { Keys, State }
 component Counter inherits HorizontalLayout {
     spacing: 12px;
     Text { text: State.taps; color: Theme.text; font-size: 44px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
-    VerticalLayout { alignment: center; Button { text: "Tap"; primary: true; clicked => { State.taps += 1; State.save(); } } }
+    VerticalLayout { alignment: center; Button { text: "Tap"; primary: true; clicked => { State.taps += 1; State.save-taps(State.taps); } } }
 }
 
 export component Main inherits Window {
     in property <bool> full: true;
     in property <length> banner;            // the part of the open tile that gets no touches
     in property <string> version;
+    out property <bool> typing: TextInputInterface.text-input-focused;
     callback open-full();
     default-font-family: "Inter";
     background: Theme.page;
@@ -51,11 +52,12 @@ export component Main inherits Window {
             title: "A name";
             LineEdit {
                 text <=> State.name;
-                changed has-focus => { if self.has-focus { Keys.numbers = false; } else { State.save(); } }
+                changed has-focus => { if self.has-focus { Keys.numbers = false; } }
+                edited(t) => { State.save-name(t); }
                 accepted => { self.clear-focus(); }
             }
         }
         Card { title: "@NAME@ " + root.version; Text { text: "Edit ui/main.slint."; color: Theme.text; } }
     }
-    if root.full && TextInputInterface.text-input-focused: Keyboard { y: root.height - self.height; width: 100%; }
+    if root.full && Keys.open: Keyboard { y: root.height - self.height; width: 100%; }
 }

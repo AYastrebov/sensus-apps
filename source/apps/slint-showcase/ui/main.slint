@@ -107,6 +107,7 @@ export component Main inherits Window {
     in property <string> place: "-";
     in property <[string]> rows;
     out property <int> page: 0;
+    out property <bool> typing: TextInputInterface.text-input-focused;
     property <int> step;
     callback open-full();
     callback add-row();
@@ -162,8 +163,8 @@ export component Main inherits Window {
                 version: root.version; speed: root.speed; worst: root.worst; place: root.place;
             }
         }
-        if TextInputInterface.text-input-focused: Keyboard { }
-        if !TextInputInterface.text-input-focused: Rectangle {
+        if Keys.open: Keyboard { }
+        if !Keys.open: Rectangle {
             height: 62px;
             background: Theme.card;
             HorizontalLayout {

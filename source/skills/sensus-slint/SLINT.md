@@ -19,5 +19,9 @@ Found with the PC simulator, unless marked **car**. File names are those of `app
 - Only characters written somewhere in the `.slint` files (and ASCII) can be drawn. The keys of `ui/keyboard.slint` bring in the accented
   letters; text from a file or the network may hold others. Every letter costs space, in each font size used.
 - Children under `if` do not count for their parent's height: give such a parent a `height` of its own, or it takes half the page.
+- A page that moves under a resting finger selects text in a field, and the next key replaces it: let the keyboard come after the release
+  (`Keys.open`). `app_touch` also holds back moves of less than 12 pixels.
+- `TouchArea` sends no `clicked` when the finger slides off: reset what a press started in `pointer-event`.
+- A `changed` handler goes with its page: do not save there.
 - A Material `Button` pads its icon by 24px a side: below a width of 66px the icon is off its centre.
 - `TextInputInterface.text-input-focused` stays true when the field goes with its page: set it to false there.

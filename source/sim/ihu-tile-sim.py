@@ -42,6 +42,7 @@ class TileSim(S.Sim):
         self.states = sorted(o.state) if o.state else [(0.3, 3)]
         self.drags = sorted(o.drag)
         self.signals = sorted(o.signal)
+        self.holds = sorted(o.hold)
         self.mods, self.down = {}, False
         self.turn, self.cpus, self.gui = threading.RLock(), [], threading.get_ident()
         super().__init__(o)
@@ -379,6 +380,11 @@ class TileSim(S.Sim):
                 _, x0, y0, x1, y1 = self.drags.pop(0)
                 self.touch(1, x0, y0)
                 for i in range(1, 11): self.path_later(t + i * 0.025, x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10, i == 10)
+            while self.holds and self.holds[0][0] <= t:
+                _, x0, y0, x1, y1, s = self.holds.pop(0)
+                self.touch(1, x0, y0)
+                self.path_later(t + s, x1, y1, False)
+                self.path_later(t + s + 0.05, x1, y1, True)
             while self.later and self.later[0][0] <= t:
                 _, x, y, last = self.later.pop(0)
                 self.touch(2, x, y)
@@ -422,6 +428,7 @@ def main():
     ap.add_argument('--id', type=lambda s: int(s, 0), default=0xB5)
     ap.add_argument('--tap', action='append', default=[], type=nums(3), metavar='T,X,Y')
     ap.add_argument('--drag', action='append', default=[], type=nums(5), metavar='T,X0,Y0,X1,Y1')
+    ap.add_argument('--hold', action='append', default=[], type=nums(6), metavar='T,X0,Y0,X1,Y1,SECONDS', help='press, wait, slide to the second place, release')
     ap.add_argument('--state', action='append', default=[], type=nums(2), metavar='T,2|3|4', help='the HMI collapses the tile, opens it, or gives the full screen')
     ap.add_argument('--shot', action='append', default=[], type=lambda s: (float(s.split(',', 1)[0]), s.split(',', 1)[1]), metavar='T,FILE.png')
     ap.add_argument('--signal', action='append', default=[], type=lambda s: (float(s.split(',')[0]), s.split(',')[1]), metavar='T,NAME', help='a signal without arguments from main.qml')

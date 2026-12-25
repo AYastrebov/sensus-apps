@@ -136,6 +136,7 @@ def core():
         return {f.name: text(f.read_bytes()) for f in data.glob('note.*')}, log, bad
     def type_(t, *keys): return ' '.join(f'--tap {t + 0.25 * i:.2f},{KEYS[k][0]},{KEYS[k][1]}' for i, k in enumerate(keys)) + ' '
     old, new = record(6, b'older'), record(7, b'newer')
+    new_long = record(7, b'Dinner at seven')
     jobs = {
         'type': (NOTE.format(2.3) + '--shot 2.9,a.png ' + type_(3, 'shift', 'h', 'i', 'i', 'back', 'more', 'h') + '--shot 5,b.png ' + type_(5.1, 'done') + '--shot 5.8,c.png', {}, 6.2),
         'number': (NUMBER.format(2.3) + type_(3, '5', '5') + '--shot 3.8,a.png ' + type_(4, 'ok') + '--shot 4.7,b.png', {}, 5),
@@ -146,6 +147,14 @@ def core():
         'cut-save': (NOTE.format(2.3) + type_(3, 'h', 'done'), {'note.a': new, 'note.b': record(8, b'lost by the cut')[:-4]}, 4.2),
         'junk': ('--shot 3,a.png', {'note.a': b'IHU1' + b'\xff' * 40, 'note.b': record(3, b'\xff\xfe')}, 3.3),
         'none': ('--shot 3,a.png', {}, 3.3),
+        # without Done: to the open tile, and out of sight just before the end
+        'left': (NOTE.format(2.3) + type_(3, 'h', 'i') + '--state 3.4,3', {}, 5),
+        'gone': (NOTE.format(2.3) + type_(3, 'h', 'i') + '--state 3.4,2', {}, 3.7),
+        # a finger that rests in the text and moves a little must not select anything
+        'rest': ('--hold 2.3,130,560,133,563,0.4 ' + type_(3.4, 'h', 'done'), {'note.a': new_long}, 5),
+        # backspace held, left sideways, then tapped once
+        'slide': (NOTE.format(2.3) + f'--hold 3,{KEYS["back"][0]},{KEYS["back"][1]},400,300,0.8 ' + type_(5, 'back'), {'note.a': new_long}, 6.5),
+        'twice': ('--tap 2.3,107,378 --tap 2.9,107,378 --tap 2.9,107,378', {}, 4.5),
         'work': ('--tap 2.3,107,378 --shot 2.7,a.png --shot 2.9,b.png', {}, 14),
         'stop': ('--tap 2.3,107,378 --tap 2.9,107,378 --shot 3.8,a.png', {}, 4.2),
         'hidden': ('--tap 2.3,107,378 --state 2.6,2', {}, 14),
@@ -157,6 +166,14 @@ def core():
     want = {'type': {'note.a': 'Hió'.encode()}, 'cut-save': {'note.a': b'newer', 'note.b': b'newerh'}}
     for n, w in want.items():
         if got[n][0] != w: bad.append(f'{n}: saved {got[n][0]}')
+    last = lambda n: max((b for b in got[n][0].values() if b is not None), key=lambda b: b != b'Dinner at seven', default=None)
+    for n in ('left', 'gone'):
+        if last(n) != b'hi': bad.append(f'{n}: the note is lost: {got[n][0]}')
+    t = last('rest') or b''
+    if t.replace(b'h', b'', 1) != b'Dinner at seven': bad.append(f'rest: typing took text away: {t}')
+    a, b = sorted(len(x or b'') for x in (*got['slide'][0].values(), b'')[:2])
+    if not (0 < b < 15 and b - a == 1): bad.append(f"slide: the tap on backspace is lost: {got['slide'][0]}")
+    if got['twice'][1].count('a second thread starts') != 1 or 'second thread: None' not in got['twice'][1]: bad.append('twice: a second tap on Stop starts new work')
     if not same('tile/a.png', 'none/a.png', 10, 800, 758, 912): bad.append('tile: the keyboard stays without a field')
     if not same('type/c.png', 'none/a.png', 10, 800, 758, 912) or not same('type/c.png', 'none/a.png', 10, 56, 758, 460): bad.append('type: the page is not back in its place')
     if same('number/a.png', 'number/b.png'): bad.append('number: the keyboard stays')
