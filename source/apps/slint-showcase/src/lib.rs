@@ -8,6 +8,7 @@ use core::{alloc::{GlobalAlloc, Layout}, cell::{Cell, RefCell}, time::Duration};
 use slint::platform::{software_renderer::{MinimalSoftwareWindow, RepaintBufferType, Rgb565Pixel}, Platform, PointerEventButton, WindowAdapter, WindowEvent};
 use slint::{LogicalPosition, Model, ModelRc, SharedString, VecModel};
 slint::include_modules!();
+mod http;
 mod net;
 mod unit;
 use unit::News;

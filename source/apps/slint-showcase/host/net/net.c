@@ -70,7 +70,7 @@ int net_answer(void) { return __atomic_load_n(&answer, __ATOMIC_ACQUIRE); }
 typedef struct { unsigned a; unsigned short b, c; BYTE d[8]; } Guid;
 typedef struct { const wchar_t *name, *description; } Display;
 typedef struct { unsigned size; BYTE *data; } Blob;
-typedef struct { int type; union { unsigned char u8; unsigned short u16; unsigned u32; u64 *u64p; }; } Value;
+typedef struct { int type; union { unsigned char u8; unsigned short u16; unsigned u32; u64 *u64p; Blob *blob; }; } Value;
 typedef struct { Guid key; Display display; unsigned flags, wait; DWORD process; void *sid; wchar_t *user; BOOL kernel; } Session;
 typedef struct { Guid key; Display display; unsigned short flags; Guid *provider; Blob data; unsigned short weight; } SubLayer;
 typedef struct { Guid field; int match; Value value; } Condition;
@@ -82,11 +82,12 @@ _Static_assert(sizeof(Session) == 48 && sizeof(SubLayer) == 44 && sizeof(Conditi
 
 static HANDLE engine;
 static DWORD (*engine_close)(HANDLE);
-int net_firewall(void)
+int net_firewall(int all)
 {
   static const Guid layer = { 0xc38d57d1, 0x05a7, 0x4c33, { 0x90, 0x4f, 0x7f, 0xbc, 0xee, 0xe6, 0x0e, 0x82 } };   /* ALE_AUTH_CONNECT_V4 */
   static const Guid protocol = { 0x3971ef2b, 0x623e, 0x4f9a, { 0x8c, 0xb1, 0x6e, 0x79, 0xb8, 0x06, 0xb9, 0xa7 } };
   static const Guid port = { 0xc35a604d, 0xd22b, 0x4e1a, { 0x91, 0xb4, 0x68, 0xf6, 0x74, 0xee, 0x67, 0x4b } };
+  static const Guid program = { 0xd78e1e87, 0x8644, 0x4ea5, { 0x94, 0x37, 0xd8, 0x09, 0xec, 0xef, 0xc9, 0x71 } };  /* ALE_APP_ID */
   static const Guid ours = { 0x5e1a7b52, 0x90c4, 0x4d0e, { 0xa3, 0x1f, 0x6b, 0x28, 0xd4, 0x77, 0x0c, 0xb5 } };
   static const struct { unsigned char protocol; unsigned short port; } let[2] = { { 6, 443 }, { 17, 53 } };
   static u64 most = ~0ull;
@@ -97,19 +98,32 @@ int net_firewall(void)
   *(void **)&sublayer = proc(m, L"FwpmSubLayerAdd0");
   *(void **)&add = proc(m, L"FwpmFilterAdd0");
   if (!open || !engine_close || !sublayer || !add) return -1;
+  Blob *id = 0;
+  void (*release)(void **) = 0;
+  if (!all) {
+    wchar_t path[300];
+    DWORD (*app_id)(const wchar_t *, Blob **);
+    *(void **)&app_id = proc(m, L"FwpmGetAppIdFromFileName0");
+    *(void **)&release = proc(m, L"FwpmFreeMemory0");
+    if (!app_id || !release || !GetModuleFileNameW(0, path, 300)) return -1;
+    int bad = (int)app_id(path, &id);
+    if (bad || !id) { ihu_log(L"[net] firewall: no name for this program, 0x%x", bad); return bad ? bad : -1; }
+  }
   Display name = { L"Slint Showcase", L"Internet test" };
   Session s = { .display = name, .flags = 1 };           /* dynamic: the rules go with the handle, also after a crash */
   SubLayer l = { .key = ours, .display = name, .weight = 0xffff };
   int e = (int)open(0, 10, 0, &s, &engine);
-  if (e) { engine = 0; ihu_log(L"[net] firewall: cannot be opened, 0x%x", e); return e; }
-  e = (int)sublayer(engine, &l, 0);
+  if (e) { engine = 0; ihu_log(L"[net] firewall: cannot be opened, 0x%x", e); }
+  else e = (int)sublayer(engine, &l, 0);
   for (int i = 0; i < 2 && !e; i++) {
-    Condition c[2] = { { protocol, 0, { .type = 1, .u8 = let[i].protocol } }, { port, 0, { .type = 2, .u16 = let[i].port } } };
-    Filter f = { .display = name, .flags = 8, .layer = layer, .sublayer = ours, .weight = { .type = 4, .u64p = &most }, .n = 2, .conditions = c, .action = { .type = 0x1002 } };
-    u64 id = 0;
-    e = (int)add(engine, &f, 0, &id);
+    Condition c[3] = { { protocol, 0, { .type = 1, .u8 = let[i].protocol } }, { port, 0, { .type = 2, .u16 = let[i].port } },
+                       { program, 0, { .type = 12, .blob = id } } };
+    Filter f = { .display = name, .flags = 8, .layer = layer, .sublayer = ours, .weight = { .type = 4, .u64p = &most }, .n = all ? 2 : 3, .conditions = c, .action = { .type = 0x1002 } };
+    u64 number = 0;
+    e = (int)add(engine, &f, 0, &number);
   }
-  ihu_log(L"[net] firewall: 0x%x", e);
+  if (id) release((void **)&id);
+  ihu_log(L"[net] firewall for %s: 0x%x", all ? L"all programs" : L"this program", e);
   if (e) net_firewall_end();
   return e;
 }
@@ -150,15 +164,40 @@ static int ready(unsigned s, int writing, int seconds)
   int n = ws.select(0, writing ? 0 : &a, writing ? &a : 0, &bad, &t);
   return n <= 0 ? n : bad.n ? -1 : 1;
 }
+/* gethostbyname may take minutes to say that there is no connection, so it has a thread that can be left behind */
+typedef struct { char host[128]; unsigned all[8]; int found, error; volatile int state; } Lookup;      /* state: 0 at work, 1 done, 2 left behind */
+static DWORD look_up(void *p)
+{
+  Lookup *l = p;
+  Host *h = ws.lookup(l->host);
+  if (!h || h->length != 4) { l->error = ws.error(); if (!l->error) l->error = 11001; }
+  else while (l->found < 8 && h->list[l->found]) { memcpy(&l->all[l->found], h->list[l->found], 4); l->found++; }
+  if (__atomic_exchange_n(&l->state, 1, __ATOMIC_ACQ_REL) == 2) ihu_free(l);
+  return 0;
+}
+/* 0, or minus the error */
+static int addresses(const char *host, unsigned *all, int *found)
+{
+  Lookup *l = ihu_alloc(sizeof *l);                      /* zeroed */
+  if (!l || strlen(host) >= sizeof l->host) return -11001;
+  memcpy(l->host, host, strlen(host));
+  if (!host_thread(look_up, l)) { ihu_free(l); return -NET_NO_NAMES; }
+  for (DWORD start = GetTickCount(); !__atomic_load_n(&l->state, __ATOMIC_ACQUIRE); Sleep(20))
+    if (GetTickCount() - start > 10000 && !__atomic_exchange_n(&l->state, 2, __ATOMIC_ACQ_REL)) { ihu_log(L"[net] the lookup does not end"); return -NET_NO_NAMES; }
+  int e = l->error;
+  *found = l->found;
+  memcpy(all, l->all, sizeof l->all);
+  ihu_free(l);
+  return -e;
+}
 int net_connect(const char *host, NetRoute *r)
 {
   r->address = 0; r->found = r->tried = 0;
-  if (!sockets()) return -1;
-  Host *h = ws.lookup(host);
-  if (!h || h->length != 4) { int e = ws.error(); return -(e ? e : 11001); }
+  if (!sockets()) return -NET_NO_SOCKETS;
   unsigned all[8];
-  while (r->found < 8 && h->list[r->found]) { memcpy(&all[r->found], h->list[r->found], 4); r->found++; }
-  int e = 11001;
+  int e = addresses(host, all, &r->found);
+  if (e) return e;
+  e = 11001;
   for (int i = 0; i < r->found; i++) {                   /* the firewall may refuse one and let another through */
     unsigned s = ws.socket(2, 1, 6), yes = 1;
     if (s == ~0u) return -ws.error();
@@ -256,7 +295,6 @@ int net_fetch(int socket, const char *host, const char *path, unsigned seconds, 
     }
     e = br_ssl_engine_last_error(&s->c.eng);
     if (w.late) e = NET_TIMEOUT;
-    else if (e == BR_ERR_IO && *got) e = 0;              /* closed without a goodbye; src/net.rs checks the length */
     ihu_free(s);
   } else if (!e) e = NET_NO_RANDOM;
   ws.close((unsigned)socket);
@@ -298,7 +336,10 @@ int gps_start(void)
   loc.init(o);
   int on = loc.on(o, &loc_callback) & 0xff, asked = loc.request(o, 1) & 0xff;
   ihu_log(L"[gps] asked: %d %d", on, asked);
-  return on && asked;
+  if (on && asked) return 1;
+  loc.request(o, 0);                                     /* half of it may be running */
+  loc.off(o);
+  return 0;
 }
 void gps_stop(void)
 {

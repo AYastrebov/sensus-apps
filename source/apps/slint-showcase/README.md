@@ -8,7 +8,7 @@ a large one for the full screen. The **About** page shows how fast the unit draw
 **Beta.** Version 0.1.0 ran in one car: it installed, opened, drew its pages and took touches. Later versions have run in a PC
 simulator only. Use it while parked. The app does not change the car's settings. It goes online only when
 **Start** is pressed on the Car page: one download each from raw.githubusercontent.com and api.open-meteo.com (for a fixed place, Berlin), while a
-temporary rule opens the unit's firewall. The position is asked for with **Show**, and only shown: not sent, saved or logged. The app
+temporary rule opens the unit's firewall (TCP 443 and UDP 53) for this program or, if the unit does not accept that, for all programs on it. The position is asked for with **Show**, and only shown: not sent, saved or logged. The app
 writes a log, the chosen theme and your note to its own `data` folder and, if a USB stick is plugged in, to `SlintShowcase.log` on the stick, with the log of the run before in
 `SlintShowcase-before.log`.
 

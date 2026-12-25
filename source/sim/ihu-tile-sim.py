@@ -205,8 +205,16 @@ class TileSim(S.Sim):
     def n_FwpmFilterAdd0(self, engine, f, *_):
         flags, n, conds, action = (self.r32(f + i) for i in (24, 80, 84, 88))
         c = [self.rd(conds + 28 * i, 28) for i in range(n)]
-        if flags == 8 and action == 0x1002: self.permits.add(tuple(struct.unpack_from('<H', x, 24)[0] for x in c))
+        if n == 3 and self.o.net == 'wide': return 0
+        if n == 3 and struct.unpack_from('<I', c[2], 20)[0] != 12: self.problem('the program in the rule is no blob')
+        if flags == 8 and action == 0x1002: self.permits.add(tuple(struct.unpack_from('<H', x, 24)[0] for x in c[:2]))
+        print(f'sim: a rule for {"one program" if n == 3 else "all programs"}')
         return 0
+    def n_FwpmGetAppIdFromFileName0(self, path, out, *_):
+        if not self.wstr(path).endswith('.exe'): self.problem(f'a rule for {self.wstr(path)!r}')
+        p = self.alloc(16); self.wr(p, struct.pack('<2I4s', 4, p + 8, b'app\0')); self.w32(out, p)
+        return 0
+    def n_FwpmFreeMemory0(self, pp, *_): self.w32(pp, 0); return 0
 
     def away(self, f):
         """a system call that waits: the other threads go on"""
@@ -219,6 +227,7 @@ class TileSim(S.Sim):
     def fail(self, e): self.wsa = e; return -1
     def n_gethostbyname(self, name, *_):
         host = self.cstr(name).decode()
+        if self.o.net == 'slow': self.away(lambda: time.sleep(60))
         try: ips = [] if self.o.net == 'offline' else self.away(lambda: socket.gethostbyname_ex('github.com' if self.o.net == 'wrong' else host)[2])
         except OSError: ips = []
         if not ips: self.wsa = 11001; return 0
@@ -229,7 +238,7 @@ class TileSim(S.Sim):
         self.wr(p, struct.pack('<IIhhI', name, 0, 2, 4, p + 16) + struct.pack(f'<{len(at) + 1}I', *at, 0))
         return p
     def n_socket(self, *_):
-        s = socket.socket(); s.setblocking(False)
+        s = socket.socket(); s.setblocking(False); self.parts = 0
         self.socks[s.fileno()] = s
         return s.fileno()
     def n_ioctlsocket(self, *_): return 0
@@ -256,6 +265,9 @@ class TileSim(S.Sim):
         try: b = self.socks[s].recv(n)
         except BlockingIOError: return self.fail(10035)
         except OSError: return self.fail(10054)
+        if self.o.net == 'cut' and n == 5 and b[:1] == b'\x17':          # the head of a TLS record with data
+            self.parts += 1
+            if self.parts > 1: return self.fail(10054)
         self.wr(p, b)
         return len(b)
     def n_closesocket(self, s, *_): self.socks.pop(s).close(); return 0
@@ -263,9 +275,9 @@ class TileSim(S.Sim):
     # ---- its position ----
     def q_GetInstance_QVICIFLocation(self, *_): return 0x7002
     def q_Initialize_QVICIFLocation(self, *_): return 0
-    def q_SetOnEventCallback_QVICIFLocation(self, this, cb, *_): self.fixes = [cb, self.now() + 1]; return 1
-    def q_SetOffEventCallback_QVICIFLocation(self, *_): self.fixes = None; return 1
-    def q_RequestGNSSData_QVICIFLocation(self, this, on, *_): print(f'sim: the position is {"wanted" if on else "not wanted"}'); return 1
+    def q_SetOnEventCallback_QVICIFLocation(self, this, cb, *_): self.fixes = [cb, self.now() + 1]; return int(self.o.gps_refuses != 'callback')
+    def q_SetOffEventCallback_QVICIFLocation(self, *_): self.fixes = None; print('sim: nobody waits for the position'); return 1
+    def q_RequestGNSSData_QVICIFLocation(self, this, on, *_): print(f'sim: the position is {"wanted" if on else "not wanted"}'); return int(self.o.gps_refuses != 'request')
 
     # ---- Qt5Core ----
     def new_string(self, at, s):
@@ -536,9 +548,11 @@ def main():
     ap.add_argument('--shot', action='append', default=[], type=lambda s: (float(s.split(',', 1)[0]), s.split(',', 1)[1]), metavar='T,FILE.png')
     ap.add_argument('--signal', action='append', default=[], type=lambda s: (float(s.split(',')[0]), s.split(',')[1]), metavar='T,NAME', help='a signal without arguments from main.qml')
     ap.add_argument('--without', action='append', default=[], metavar='DLL', help='a DLL that cannot be loaded')
-    ap.add_argument('--net', choices=('unit', 'blocked', 'offline', 'wrong', 'silent'), default='unit',
-                    help='unit: connections pass once the app has asked as the unit wants it. blocked: never. offline: no names. wrong: another server answers. silent: nothing comes back')
+    ap.add_argument('--net', choices=('unit', 'blocked', 'offline', 'wrong', 'silent', 'wide', 'slow', 'cut'), default='unit',
+                    help='unit: connections pass once the app has asked as the unit wants it. blocked: never. offline: no names. wrong: another server answers. silent: nothing comes back. '
+                    'wide: a firewall rule for one program does not count. slow: names take a minute. cut: the line breaks after the first part of the answer')
     ap.add_argument('--date', type=lambda s: s.split('-'), metavar='YYYY-MM-DD', help="the unit's date")
+    ap.add_argument('--gps-refuses', choices=('callback', 'request'), help='the unit takes only the other half of the wish for the position')
     ap.add_argument('--gps', type=nums(2), metavar='LAT,LON', help='the position, once a second; without it none ever comes')
     ap.add_argument('--exit-after', type=float)
     ap.add_argument('--root', default=HERE / 'root')

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! The internet and the position, tried out. host/net/net.c does the work with the unit; the log says how far each step came.
 //! The position itself is never logged: testers send their logs to others.
-use crate::{log, now, unit::{background, News}};
+use crate::{http, log, now, unit::{background, News}};
 use alloc::{ffi::CString, format, rc::Rc, string::{String, ToString}, vec};
 use core::ffi::c_char;
 
@@ -10,7 +10,7 @@ extern "C" {
     fn net_ask(host: *const c_char) -> i32;
     fn net_give_back();
     fn net_answer() -> i32;
-    fn net_firewall() -> i32;
+    fn net_firewall(all: i32) -> i32;
     fn net_firewall_end();
     fn net_connect(host: *const c_char, r: *mut Route) -> i32;
     fn net_fetch(socket: i32, host: *const c_char, path: *const c_char, seconds: u32, buf: *mut u8, n: u32, got: *mut u32) -> i32;
@@ -32,7 +32,9 @@ pub enum Step { Doing(&'static str), Done { good: bool, result: String, detail: 
 const DOING: [&str; 4] = ["Asks the unit", "Opens the firewall", "Connects", "Downloads"];
 
 const TOO_SLOW: i32 = 1003;
-struct Outcome { tries: u32, answer: Option<i32>, firewall: i32, route: Route, socket: i32, tls: i32, text: String, bytes: u32, ms: u32 }
+const REFUSED: i32 = 10013;
+const CLOSED: i32 = 31; // without TLS's goodbye
+struct Outcome { tries: u32, answer: Option<i32>, all: bool, firewall: i32, route: Route, socket: i32, tls: i32, text: String, bytes: u32, ms: u32 }
 
 /// Tries the sites one after the other. `tell` runs on the GUI thread, for the last time with `Done` of the last site.
 pub fn test(tell: impl Fn(usize, Step) + 'static) { one(0, Rc::new(tell)) }
@@ -51,7 +53,7 @@ fn one(i: usize, tell: Rc<dyn Fn(usize, Step)>) {
             let (good, result) = judge(t, &o);
             let detail = format!("Permission: {}, firewall: {}, address {} of {}, {}.{} s", match o.answer {
                 None if asked => "no answer".into(), None => "not asked".into(), Some(0) => "yes".into(), Some(n) => format!("no ({n})") },
-                if o.firewall == 0 { "open".into() } else { format!("error {:x}", o.firewall) }, o.route.tried, o.route.found, o.ms / 1000, o.ms / 100 % 10);
+                if o.firewall == 0 { if o.all { "open for all".into() } else { "open for this app".into() } } else { format!("error {:x}", o.firewall) }, o.route.tried, o.route.found, o.ms / 1000, o.ms / 100 % 10);
             log(&format!("[net] {}: {result}. {detail}. socket {}, tls {}, {} bytes, tries {}", t.host, o.socket, o.tls, o.bytes, o.tries));
             news(i, Step::Done { good, result, detail });
             one(i + 1, news.clone());
@@ -67,7 +69,7 @@ fn one(i: usize, tell: Rc<dyn Fn(usize, Step)>) {
 /// On the second thread.
 fn fetch(t: &Target, asked: bool, step: impl Fn(u32)) -> Outcome {
     let start = now();
-    let mut o = Outcome { tries: 0, answer: None, firewall: 0, route: Route::default(), socket: 0, tls: 0, text: String::new(), bytes: 0, ms: 0 };
+    let mut o = Outcome { tries: 0, answer: None, all: false, firewall: 0, route: Route::default(), socket: 0, tls: 0, text: String::new(), bytes: 0, ms: 0 };
     let (host, path) = (CString::new(t.host).unwrap(), CString::new(t.path).unwrap());
     unsafe {
         // in the one car that is known the unit opened the way without ever calling back
@@ -76,12 +78,20 @@ fn fetch(t: &Target, asked: bool, step: impl Fn(u32)) -> Outcome {
             o.answer = Some(net_answer()).filter(|a| *a != -1);
         }
         step(1);
-        o.firewall = net_firewall();
+        o.firewall = net_firewall(0);
+        if o.firewall != 0 { o.all = true; o.firewall = net_firewall(1) }
         // sites leave a connection without any answer now and then (Open-Meteo: 12 of 80, from a PC); the next one is answered
         for seconds in [8, 12] {
             step(2);
             o.tries += 1;
             o.socket = net_connect(host.as_ptr(), &mut o.route);
+            if o.socket == -REFUSED && !o.all {
+                // the unit does not go by the rule for this program alone: for all of them, then, until the end of this site
+                net_firewall_end();
+                o.all = true;
+                o.firewall = net_firewall(1);
+                o.socket = net_connect(host.as_ptr(), &mut o.route);
+            }
             if o.socket < 0 { break }
             step(3);
             let mut b = vec![0u8; 32 << 10];
@@ -100,7 +110,8 @@ fn judge(t: &Target, o: &Outcome) -> (bool, String) {
     if o.socket < 0 {
         return (false, match -o.socket {
             1 => "The unit has no sockets for apps".into(),
-            10013 => "Blocked by the unit (10013)".into(),
+            2 => "No connection: the address lookup got no answer in 10 s".into(),
+            REFUSED => "Blocked by the unit (10013)".into(),
             e @ (11001..=11004) => format!("No connection: the address is not found ({e})"),
             e => format!("No connection ({e})"),
         });
@@ -109,6 +120,7 @@ fn judge(t: &Target, o: &Outcome) -> (bool, String) {
     unsafe { net_clock(date.as_mut_ptr()) };
     match o.tls {
         0 => {}
+        CLOSED if o.bytes > 0 => {}
         // BearSSL: the certificate is not valid at this time
         54 => return (false, format!("Certificate refused: the unit's date is {}-{:02}-{:02}", date[0], date[1], date[3])),
         1001 => return (false, "The unit gives no random numbers".into()),
@@ -117,11 +129,9 @@ fn judge(t: &Target, o: &Outcome) -> (bool, String) {
         e @ 32..=63 => return (false, format!("Certificate refused ({e})")),
         e => return (false, format!("Encryption failed ({e})")),
     }
-    let status = o.text.strip_prefix("HTTP/1.1 ").and_then(|s| s.get(..3)).unwrap_or("none");
-    let body = o.text.split_once("\r\n\r\n").map_or("", |x| x.1);
+    let http::Answer { status, body, whole } = http::read(&o.text, o.tls == 0);
     if status != "200" { return (false, format!("The site answers {status}")) }
-    let whole = o.text.lines().filter_map(|l| l.split_once(": ")).find(|(k, _)| k.eq_ignore_ascii_case("content-length")).and_then(|(_, v)| v.parse::<usize>().ok());
-    if body.is_empty() || whole.is_some_and(|n| n > body.len()) { return (false, "The download was cut off".into()) }
+    if !whole { return (false, "The download was cut off".into()) }
     let degrees = body.split_once("\"current\":").and_then(|x| x.1.split_once("\"temperature_2m\":")).and_then(|x| x.1.split(['}', ',']).next());
     (true, match degrees { Some(d) => format!("Works: {d} °C in Berlin now"), None => format!("Works: {} bytes from {}", body.len(), t.host) })
 }

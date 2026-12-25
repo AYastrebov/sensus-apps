@@ -24,7 +24,7 @@ Linux with clang, lld, llvm, make, rustup and uv; ImageMagick for icons. `rust-t
 
 ```sh
 make -C source/OpenIHU/sdk libs            # once per clone
-make -C source/apps/slint-showcase test    # builds, then scripted runs; expect 21 PASS lines, in about 2 min; needs internet
+make -C source/apps/slint-showcase test    # builds, then scripted runs; expect 22 PASS lines, in about 3 min; needs internet
 make -C source/apps/stopwatch-tile test    # expect 4 PASS lines
 make -C source/apps/slint-showcase run     # by hand in the simulator
 make -C source/apps/slint-showcase dist    # package zip in dist/; the stopwatch has it too

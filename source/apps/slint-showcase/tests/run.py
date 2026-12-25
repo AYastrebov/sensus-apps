@@ -193,13 +193,18 @@ def car():
     both = lambda t: [f'raw.githubusercontent.com: {t}', f'api.open-meteo.com: {t}']
     twice = GO + '--tap 1.9,118,266 '
     jobs = {      # arguments, seconds, texts in the log, texts not in it
-        'online': (twice + '--shot 23.5,a.png', 24, [*both('Works'), 'asked for', 'given back'], []),
+        'online': (twice + '--shot 23.5,a.png', 24, [*both('Works'), 'asked for', 'given back', 'open for this app'], ['all programs']),
         'hidden': (GO + '--state 2,2', 24, both('Works'), []),
         'blocked': (GO + '--net blocked', 8, both('Blocked by the unit (10013)'), []),
         'offline': (GO + '--net offline', 8, both('No connection: the address is not found'), []),
         'wrong': (GO + '--net wrong', 24, ['api.open-meteo.com: Certificate refused (56)'], ['Works']),
         'date': (GO + '--date 2020-01-01', 24, both("Certificate refused: the unit's date is 2020-01-01"), ['Works']),
         'silent': (GO + '--net silent', 26, ['raw.githubusercontent.com: Too slow: stopped after 20 s', 'tries 2'], ['Works']),
+        'wide': (GO + '--net wide', 24, [*both('Works'), 'open for all'], []),
+        'slow': (GO + '--net slow', 26, both('No connection: the address lookup got no answer in 10 s'), []),
+        'cut': (GO + '--net cut', 24, ['raw.githubusercontent.com: The download was cut off'], ['raw.githubusercontent.com: Works']),
+        'gps-half1': (SHOW + '--gps-refuses callback --gps 55.6,13', 3, ['is not wanted', 'nobody waits'], ['a position came']),
+        'gps-half2': (SHOW + '--gps-refuses request --gps 55.6,13', 3, ['is not wanted', 'nobody waits'], ['a position came']),
         'no-dll': (GO + '--without ws2.dll --without fwpuclnt.dll --without qtvictoriaif.dll', 4, both('The unit has no sockets'), ['Works']),
         'gps': (SHOW + '--gps 55.60512,-13.00073 --shot 3.5,a.png --tap 3.7,130,556', 4.5, ['a position came', 'stopped after'], ['55.6', '13.0007']),
         'gps-hidden': (SHOW + '--gps 55.60512,-13.00073 --state 3.5,3', 4.5, ['a position came', 'is not wanted'], []),
@@ -219,6 +224,14 @@ def car():
         if 'given back' in log and log.count('given back') != 2 and name != 'silent': bad.append('the way out is not given back once for each site')
         return [f'{name}: {b}' for b in bad]
     with ThreadPoolExecutor(4) as pool: return [b for g in pool.map(run, jobs) for b in g]
+
+
+def http():
+    """src/http.rs by itself: answers cut at every place"""
+    exe = out / 'http-test'
+    p = subprocess.run(['rustc', '--edition', '2021', '--test', 'src/http.rs', '-o', str(exe.resolve())], cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+    p = p if p.returncode else subprocess.run([str(exe.resolve())], capture_output=True, text=True)
+    return [(p.stdout + p.stderr)[-600:]] if p.returncode else []
 
 
 def pictures():
@@ -299,6 +312,7 @@ with ThreadPoolExecutor(5) as pool:
 with ThreadPoolExecutor(3) as pool:
     results |= zip(('crash', 'theme', 'core'), pool.map(lambda f: f(), (crash, theme, core)))
 results['car'] = car()
+results['http'] = http()
 results['qml'] = qml()
 results['pictures'] = pictures() if not any(results.values()) else ['not looked at']
 for name, bad in results.items():

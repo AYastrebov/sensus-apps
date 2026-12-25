@@ -10,11 +10,13 @@ int net_ask(const char *host);          /* 1 if the unit took the request */
 void net_give_back(void);
 /* Any thread. */
 int net_answer(void);                   /* -1 none yet, 0 granted, else the unit's refusal */
-int net_firewall(void);                 /* 0, or an error; holds until net_firewall_end */
+int net_firewall(int all);              /* lets this program out, or all of them. 0, or an error; holds until net_firewall_end */
 void net_firewall_end(void);
 typedef struct { unsigned address; int found, tried; } NetRoute;
-int net_connect(const char *host, NetRoute *r);      /* a socket, or minus the Winsock error */
-/* GET. The answer with its head goes to buf. 0, or an error of BearSSL (bearssl_ssl.h, bearssl_x509.h), or NET_... */
+int net_connect(const char *host, NetRoute *r);      /* a socket, or minus: the Winsock error, or NET_NO_... */
+enum { NET_NO_SOCKETS = 1, NET_NO_NAMES };             /* no names: the lookup took more than ten seconds */
+/* GET. The answer with its head goes to buf. BR_ERR_IO (31) with some bytes: the line was closed without TLS's goodbye, so check
+ * that all is there. 0, or an error of BearSSL (bearssl_ssl.h, bearssl_x509.h), or NET_... */
 enum { NET_NO_RANDOM = 1001, NET_NO_CLOCK, NET_TIMEOUT };
 int net_fetch(int socket, const char *host, const char *path, unsigned seconds, char *buf, unsigned n, unsigned *got);
 int net_clock(unsigned short *t);       /* the unit's UTC: year, month, weekday, day, hour, minute, second, ms */
