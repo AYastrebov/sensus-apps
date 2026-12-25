@@ -74,7 +74,7 @@ def qml():
         app.processEvents()
 
     def place(x, y, w, h, full):
-        for k, v in zip(('placeX', 'placeY', 'placeWidth', 'placeHeight', 'full'), (x, y, w, h, full)):
+        for k, v in zip(('placeX', 'placeY', 'placeWidth', 'placeHeight', 'full', 'banner'), (x, y, w, h, full, 0 if full else 179)):
             root.setProperty(k, v)
         app.processEvents()
 
@@ -99,7 +99,9 @@ def qml():
     im = shot('tile-idle')
     expect('picture size', (im.width(), im.height()), (768, 1024))
     expect('inside the tile', im.pixelColor(12, 890).name(), '#181818')
-    for x, y in ((4, 600), (300, 490), (300, 900)):
+    expect('the banner', im.pixelColor(12, 325).name(), '#181818')
+    if not any(im.pixelColor(x, 430).lightness() > 200 for x in range(150, 400)): bad.append('no title in the banner')
+    for x, y in ((4, 600), (300, 315), (300, 900)):
         expect(f'outside the tile at {x},{y}', im.pixelColor(x, y).name(), '#4060a0')
     tap('fullScreen')
     expect('asked for full screen', len(asked), 1)

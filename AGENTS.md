@@ -29,7 +29,8 @@ make -C source/apps/slint-showcase dist    # package zip in dist/; the stopwatch
 `make usb` needs a packer that is not in this repository.
 
 The simulator runs the real ARM program against stand-ins for Qt and the HMI. A pass says nothing about installing, starting from the
-launcher, or speed on a unit. Say "simulator only" until somebody reports a run in a car, with the IHU version.
+launcher, or speed on a unit. So far Showcase 0.1.0 has run in one car. Say "simulator only" of
+any other version until somebody reports a run in a car, with the IHU version.
 
 ## Rules that keep a unit working
 
@@ -38,6 +39,8 @@ launcher, or speed on a unit. Say "simulator only" until somebody reports a run 
 - Leave out a background service (`ServiceProcessName`): the unit starts it at every boot, so a crash in it can restart the unit endlessly.
 - `PackageID` identifies an app: keep it for ever. Taken here: `0xB5` Slint Showcase, `0xB6` Stopwatch. A new app needs its own, from `0x50` to `0xFF`.
 - `IHU` in `app.conf` lists only versions with evidence. Now 3.2: other apps that start the same way run there.
+- Icons need a margin (62 of 84 pixels, 60 of 80, 126 of 176), or they cover the name in the car's menu. The top 179 pixels of the open
+  tile get no touches: the app draws its logo and title there.
 - Imports must exist on the unit. `ihu-check.py` runs in the build; when it fails, fix the import, not the check.
 - `host/qt51.h` declares Qt 5.1.0 by hand. Check any addition against the 5.1.0 source: a wrong virtual order crashes only on the unit.
 

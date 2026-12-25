@@ -79,6 +79,7 @@ component NavItem inherits Rectangle {
 
 export component Main inherits Window {
     in property <bool> full: true;
+    in property <length> banner;            // the part of the open tile that gets no touches
     in property <string> version;
     in property <string> speed: "-";
     in property <string> worst: "-";
@@ -94,7 +95,16 @@ export component Main inherits Window {
     init => { Palette.color-scheme = ColorScheme.dark; }
 
     // the open tile on the home screen
+    if !root.full && root.banner > 0: Rectangle {
+        y: 0;
+        height: root.banner;
+        Image { x: 16px; y: parent.height - 62px; width: 54px; height: 54px; source: @image-url("icons/logo.svg"); }
+        Text { x: 84px; y: parent.height - 62px; text: "Slint Showcase"; color: Theme.text; font-size: 24px; font-weight: 600; }
+        Text { x: 84px; y: parent.height - 28px; text: "A user interface demo in Rust"; color: Theme.dim; font-size: 13px; }
+    }
     if !root.full: HorizontalLayout {
+        y: root.banner;
+        height: root.height - root.banner;
         Timer { interval: 1.5s; triggered => { root.step += 1; } }
         padding: 16px;
         spacing: 16px;
@@ -105,7 +115,6 @@ export component Main inherits Window {
         VerticalLayout {
             alignment: center;
             spacing: 12px;
-            Text { text: "Slint Showcase"; color: Theme.text; font-size: 20px; font-weight: 600; }
             Text { text: "Controls, motion, gauges and lists"; color: Theme.dim; wrap: word-wrap; }
             Button { text: "Open full screen"; primary: true; clicked => { root.open-full(); } }
         }

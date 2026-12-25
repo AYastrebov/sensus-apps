@@ -189,13 +189,15 @@ private:
       ihu_log(L"[host] place %d,%d %d x %d, free from %d,%d, state %u", l.x, l.y, l.w, l.h, l.free_x, l.free_y, l.state);
       if (visible) {
         place = l;
-        if (l.state == TILE && l.free_y > l.y && l.free_y < l.y + l.h) { place.y = l.free_y; place.h = l.y + l.h - l.free_y; }
+        int banner = 0;                                  /* there the unit takes the touches: room for a title */
+        if (l.state == TILE && l.free_y > l.y && l.free_y < l.y + l.h) { banner = l.free_y - l.y; place.y += banner; place.h -= banner; }
         if (place.w > SCREEN_W) place.w = SCREEN_W;
         if (place.h > SCREEN_H) place.h = SCREEN_H;
         set("placeX", place.x);
         set("placeY", place.y);
         set("placeWidth", place.w);
         set("placeHeight", place.h);
+        set("banner", banner);
         set("full", l.state == FULL);
       }
     }

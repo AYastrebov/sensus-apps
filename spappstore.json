@@ -5,13 +5,13 @@
     {
       "id": "0x000000B5",
       "name": "Slint Showcase",
-      "version": "0.1.1-beta",
-      "versionCode": 2,
-      "summary": "Beta, not yet tried in a car. A demo of the Slint toolkit in Rust: controls, animations, gauges and lists.",
+      "version": "0.1.2-beta",
+      "versionCode": 3,
+      "summary": "Beta. A demo of the Slint toolkit in Rust: controls, animations, gauges and lists.",
       "author": "AYastrebov",
-      "url": "packages/0x000000B5-0.1.1-beta.zip",
-      "size": 977588,
-      "sha256": "44c4e738a32e47937d98855ea933a5474734cc84fa564733c334399829edc0f2",
+      "url": "packages/0x000000B5-0.1.2-beta.zip",
+      "size": 1038652,
+      "sha256": "98ff0929ec3f0fbd7a09096088dc17b88d4beb34fc98daf65735ac3c11befee9",
       "ihu": [
         "3.2"
       ]
@@ -19,13 +19,13 @@
     {
       "id": "0x000000B6",
       "name": "Stopwatch",
-      "version": "0.1.1-beta",
-      "versionCode": 2,
+      "version": "0.1.2-beta",
+      "versionCode": 3,
       "summary": "Beta, not yet tried in a car. A stopwatch with lap times. It keeps counting while the tile is closed.",
       "author": "AYastrebov",
-      "url": "packages/0x000000B6-0.1.1-beta.zip",
-      "size": 27363,
-      "sha256": "b1540199780e495fdcb1dd6ba96fecf30b4313cb25a1e01b5274a703522161bc",
+      "url": "packages/0x000000B6-0.1.2-beta.zip",
+      "size": 29986,
+      "sha256": "0505835e07b7a1cafd043b9ded413b3267bc5d1a5bfbb27ffcdb91e506ff97c3",
       "ihu": [
         "3.2"
       ]

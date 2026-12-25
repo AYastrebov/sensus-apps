@@ -8,7 +8,7 @@
 ihu-sim.py with stand-ins for the unit's Qt 5.1 and IVIExtension.dll. The ARM program is the real one. The stand-ins
 check what real Qt would trip over: the hand-written meta-object, the vtable slot of timerEvent, connections to slots that
 exist, unanswered HMI signals, and OpenGL state that is not put back. QML is not loaded (only its signal is played).
-The grey band on the open tile is the unit's own banner.
+On the open tile the unit takes the touches above the free part, as here.
 
   ihu-tile-sim.py app.exe                                   window; F full screen, T tile, H hide
   ihu-tile-sim.py app.exe --tap 2,380,600 --drag 4,384,800,384,400 --state 6,2 --shot 3,a.png --exit-after 8
@@ -270,7 +270,10 @@ class TileSim(S.Sim):
         px, py, pw, ph = (self.props.get(k, 0) for k in ('placeX', 'placeY', 'placeWidth', 'placeHeight'))
         if kind == 1:
             self.down = self.visible and px <= x < px + pw and py <= y < py + ph
-            if not self.down: print(f'sim: touch at {x},{y} is outside the app')
+            if self.down and self.place[6] == 3 and y < self.place[5]:
+                self.down = False
+                print(f"sim: touch at {x},{y} is in the unit's banner")
+            elif not self.down: print(f'sim: touch at {x},{y} is outside the app')
         if self.down: self.emit('touched', kind, x, y)
         if kind == 0: self.down = False
 
@@ -299,10 +302,6 @@ class TileSim(S.Sim):
     def frame_end(self):
         after = self.gl_state()
         if after != self.before: self.problem(f'OpenGL state not put back: {self.before} -> {after}')
-        x, y, w, h, _, fy, st = self.place
-        if st == 3:
-            self.gl.glScissor(x, S.H - fy, w, fy - y)
-            self.gl.glClearColor(*[S.C.c_float(v) for v in (0.3, 0.32, 0.35, 1)]); self.gl.glClear(0x4000)
         self.frames += 1
         self.eglSwapBuffers()
         self.emit('frameSwapped')

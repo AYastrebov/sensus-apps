@@ -187,10 +187,11 @@ private:
       ihu_log(L"[host] place %d,%d %d x %d, free from %d,%d, state %u", l.x, l.y, l.w, l.h, l.free_x, l.free_y, l.state);
       if (visible) {
         place = l;
-        if (l.state == TILE && l.free_y > l.y && l.free_y < l.y + l.h) { place.y = l.free_y; place.h = l.y + l.h - l.free_y; }
+        /* over the top of the open tile the unit takes the touches: room for a title, nothing to press */
+        int banner = l.state == TILE && l.free_y > l.y && l.free_y < l.y + l.h ? l.free_y - l.y : 0;
         if (place.w > SCREEN_W) place.w = SCREEN_W;
         if (place.h > SCREEN_H) place.h = SCREEN_H;
-        app_place(place.x, place.y, place.w, place.h, l.state == FULL);
+        app_place(place.x, place.y, place.w, place.h, l.state == FULL, banner);
         screen_place(place.x, place.y, place.w, place.h);
         touch_area();
       }

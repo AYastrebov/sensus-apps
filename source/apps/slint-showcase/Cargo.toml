@@ -1,6 +1,6 @@
 [package]
 name = "slint-showcase"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 edition = "2021"
 license = "GPL-3.0-only"
 publish = false

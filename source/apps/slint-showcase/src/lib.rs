@@ -70,10 +70,11 @@ fn app() -> Option<Rc<App>> { APP.0.borrow().clone() }
     log("[ui] ready");
 }
 
-/// The place the app has on the screen, in pixels.
-#[no_mangle] pub extern "C" fn app_place(x: i32, y: i32, w: u32, h: u32, full: i32) {
+/// The place the app has on the screen, in pixels. Its first `banner` lines get no touches.
+#[no_mangle] pub extern "C" fn app_place(x: i32, y: i32, w: u32, h: u32, full: i32, banner: i32) {
     let Some(a) = app() else { return };
     a.ui.set_full(full != 0);
+    a.ui.set_banner(banner as f32 / SCALE);
     a.ui.set_place(format!("{w} x {h} at {x}, {y}").into());
     a.window.set_size(slint::PhysicalSize::new(w, h));
     a.window.request_redraw();

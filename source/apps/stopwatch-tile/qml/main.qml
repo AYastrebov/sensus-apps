@@ -13,6 +13,7 @@ Item {
     property int placeY: 0
     property int placeWidth: 0
     property int placeHeight: 0
+    property int banner: 0                  // the height above the place where the unit takes the touches
     property int full: 0
     property int tick: 0                    // milliseconds, wraps around: use differences only
     signal wantsFullScreen()
@@ -49,6 +50,25 @@ Item {
     }
 
     ListModel { id: laps }
+
+    Rectangle {
+        x: root.placeX; y: root.placeY - root.banner
+        width: root.placeWidth; height: root.banner
+        visible: root.banner > 0
+        color: "#181818"
+        Image { id: logo; x: 28; anchors.bottom: parent.bottom; anchors.bottomMargin: 14; source: "logo.png" }
+        Column {
+            anchors.left: logo.right
+            anchors.leftMargin: 20
+            anchors.verticalCenter: logo.verticalCenter
+            Text { text: "Stopwatch"; color: "#ffffff"; font.pixelSize: 44 }
+            Text {
+                text: root.running ? "Running" : root.elapsed > 0 ? "Stopped" : "Ready"
+                color: "#a0a0a0"
+                font.pixelSize: 24
+            }
+        }
+    }
 
     Rectangle {
         x: root.placeX; y: root.placeY

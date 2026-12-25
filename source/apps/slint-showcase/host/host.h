@@ -12,7 +12,7 @@ int screen_refresh(void);
 void screen_draw(void);
 /* the app, src/lib.rs */
 void app_start(void);
-void app_place(int x, int y, unsigned w, unsigned h, int full);
+void app_place(int x, int y, unsigned w, unsigned h, int full, int banner);
 void app_touch(int kind, int x, int y);
 void app_tick(void);
 int app_draw(unsigned short *pixels, unsigned stride, unsigned lines, int *from, int *to);

@@ -3,13 +3,13 @@
 Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/SPAppstore), the app installer that runs on the unit.
 
 > [!CAUTION]
-> Unofficial software can damage a head unit, and nothing here comes with a warranty. **These apps have been tried in a PC simulator
-> only, not in a car yet.** Read [Homebrew's own warnings](https://github.com/aaayd/SPAppstore#readme) first, above all with an IHU 3.0 or 3.1.
+> Unofficial software can damage a head unit, and nothing here comes with a warranty. **These are betas: Slint Showcase 0.1.0
+> has run in one car, everything later and the Stopwatch in a PC simulator only.** Read [Homebrew's own warnings](https://github.com/aaayd/SPAppstore#readme) first, above all with an IHU 3.0 or 3.1.
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.1-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
-| Stopwatch | 0.1.1-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.2-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
+| Stopwatch | 0.1.2-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
 
 ## Install
 

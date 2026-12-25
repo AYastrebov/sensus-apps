@@ -22,7 +22,7 @@ tab = lambda t, name: f'--tap {t},{TAB[name]},860 '
 
 # name -> (simulator arguments, texts that must be in its output, texts that must not)
 SCENES = {
-    'tile': ('--shot 1.5,a.png --tap 2,540,760 --shot 4,b.png --state 0.3,3 --state 5,3 --state 6,2 --state 7,3 --shot 8,c.png --exit-after 8.5',
+    'tile': ('--shot 1.5,a.png --tap 2,540,722 --shot 4,b.png --state 0.3,3 --state 5,3 --state 6,2 --state 7,3 --shot 8,c.png --exit-after 8.5',
              ['asking for full screen', 'state 4', 'hidden', "tile text 'Slint Showcase'"], []),
     'controls': (FULL + '--shot 1.5,a.png --tap 2,150,180 --tap 3,85,560 --shot 4,b.png --drag 4.5,380,760,380,250 --tap 6,300,720 --shot 7,c.png --exit-after 7.5', [], []),
     'motion': (FULL + tab(1, 'motion') + '--tap 2,380,480 --shot 2.7,a.png --shot 4,b.png --tap 4.5,135,670 --shot 6,c.png --exit-after 6.5', ['page 1'], []),
@@ -38,7 +38,7 @@ SCENES = {
                '--shot 7,e.png --tap 7.3,135,670 --shot 7.45,f.png --exit-after 8', [], []),
     'bars': (FULL + tab(1, 'gauges') + '--tap 2,620,725 --shot 3.5,a.png --tap 4,130,725 --shot 4.15,b.png --shot 6,c.png --exit-after 6.5', [], []),
     'idle': ('--state 0.3,3 --exit-after 11', [], []),
-    'tile-a15': ('--cpu a15 --tap 2,540,760 --shot 4,b.png --exit-after 4.5', ['state 4'], []),
+    'tile-a15': ('--cpu a15 --tap 2,540,722 --shot 4,b.png --exit-after 4.5', ['state 4'], []),
     'gauges-a15': ('--cpu a15 ' + FULL + tab(1, 'gauges') + '--tap 3,620,725 --shot 4.5,b.png --exit-after 5', [], []),
     'no-hmi': ('--without iviextension.dll --shot 1.5,a.png --exit-after 2', ['IVIExtension.dll: error', 'state 4', 'first frame'], []),
     'no-gles': ('--without libglesv2.dll --exit-after 1.5', ['libGLESv2.dll: error'], []),
@@ -109,6 +109,7 @@ def pictures():
     if not alike('chosen/b.png', 'chosen/c.png', 40, 260, 400, 410) or not alike('chosen/z.png', 'chosen/c.png', 40, 430, 400, 480): bad.append('chosen/c.png: the wrong row was removed')
     # the second new row is at the top, the first one below it
     if ImageChops.difference(part('chosen/c.png', 40, 260, 150, 320), part('chosen/e.png', 40, 344, 150, 404)).getbbox(): bad.append('chosen/e.png: the new row is not at the top')
+    if not any(min(px('tile/a.png', x, y)) > 190 for x in range(160, 400) for y in range(395, 440)): bad.append('tile/a.png: no title in the banner')
     light = lambda c: min(c) > 150 and max(c) - min(c) < 25
     if sum(any(light(px('gauges/a.png', x, y)) for x in range(130, 290)) for y in range(200, 360)) < 45: bad.append('gauges/a.png: the number in the dial is too small')
     for s in 'abcd':
