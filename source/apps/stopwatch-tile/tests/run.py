@@ -32,6 +32,8 @@ def scene(name):
     args, want = SCENES[name]
     root = out / name / 'root'
     (root / 'UH1').mkdir(parents=True)
+    (root / 'HDD3/Qt/0x000000B6/data').mkdir(parents=True)
+    (root / 'HDD3/Qt/0x000000B6/data/view.log').write_bytes('the run before'.encode('utf-16-le'))
     p = subprocess.run([str(SIM), str(pkg / 'stopwatch.exe'), '--id', '0xB6', '--root', str(root), *args.split()],
                        capture_output=True, text=True, timeout=60)
     log = p.stdout + p.stderr
@@ -40,6 +42,9 @@ def scene(name):
     bad += [f'no {t!r} in the log' for t in want if t not in log]
     if not (root / 'UH1/Stopwatch.log').exists():
         bad.append('the log is not on the USB stick')
+    f = root / 'UH1/Stopwatch-before.log'
+    if not f.exists() or f.read_bytes() != 'the run before'.encode('utf-16-le'):
+        bad.append('the log of the run before is lost')
     return bad
 
 

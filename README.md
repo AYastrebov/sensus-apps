@@ -8,8 +8,8 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.0-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
-| Stopwatch | 0.1.0-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.1-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
+| Stopwatch | 0.1.1-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
 
 ## Install
 
@@ -33,7 +33,7 @@ Start, stop, laps and reset. It goes on counting while its tile is closed.
 ## If you try one in a car
 
 Please [say how it went](../../issues), with your IHU version. The apps write a log: with a USB stick plugged in while the app is open, it
-is on the stick as `SlintShowcase.log` or `Stopwatch.log`.
+is on the stick as `SlintShowcase.log` or `Stopwatch.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
 
 ## What is here
 

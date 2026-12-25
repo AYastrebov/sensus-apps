@@ -8,7 +8,7 @@ memory of; the time is then lost.
 
 The app is `qml/`: QtQuick 2.0 for the unit's Qt 5.1. `host/host.cpp` is the program the unit starts; it opens the window, answers the
 HMI, and gives the QML its place on the screen and a clock. It shares some files with `../slint-showcase/host`. With a USB stick plugged in while
-the app is open, its log is on the stick as `Stopwatch.log`.
+the app is open, its log is on the stick as `Stopwatch.log`, and that of the run before as `Stopwatch-before.log`.
 
 ## Building
 

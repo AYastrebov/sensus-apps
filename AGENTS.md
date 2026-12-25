@@ -20,7 +20,7 @@ Linux with clang, lld, llvm, make, rustup and uv. `rust-toolchain.toml` pins the
 
 ```sh
 make -C source/OpenIHU/sdk libs            # once per clone
-make -C source/apps/slint-showcase test    # builds, then 12 scripted runs; expect 12 PASS lines
+make -C source/apps/slint-showcase test    # builds, then scripted runs; expect 18 PASS lines
 make -C source/apps/stopwatch-tile test    # expect 4 PASS lines
 make -C source/apps/slint-showcase run     # by hand in the simulator
 make -C source/apps/slint-showcase dist    # package zip in dist/; the stopwatch has it too

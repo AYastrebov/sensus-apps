@@ -1,9 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { Button, CheckBox, ComboBox, Palette, ProgressIndicator, RadioGroup, Slider, SpinBox, Spinner, Switch } from "std-widgets.slint";
-import { Card, Theme } from "theme.slint";
+import { Button, CheckBox, ComboBox, Palette, ProgressIndicator, RadioGroup, Spinner, Switch } from "std-widgets.slint";
+import { Card, Level, State, Theme } from "theme.slint";
+
+// SpinBox has arrows too small for a finger, and a text field that needs a keyboard
+component Stepper inherits HorizontalLayout {
+    in property <int> minimum;
+    in property <int> maximum;
+    in-out property <int> value;
+    spacing: 4px;
+    Button { width: 48px; icon: @image-url("icons/minus.svg"); colorize-icon: true; enabled: root.value > root.minimum; clicked => { root.value -= 1; } }
+    Text { horizontal-stretch: 1; min-width: 30px; text: root.value; color: Theme.text; font-size: 16px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
+    Button { width: 48px; icon: @image-url("icons/plus.svg"); colorize-icon: true; enabled: root.value < root.maximum; clicked => { root.value += 1; } }
+}
 
 export component ControlsPage inherits Flickable {
-    property <int> presses;
+    content-y <=> State.controls-y;
     content-height: column.preferred-height;
     column := VerticalLayout {
         width: root.width;
@@ -13,8 +24,8 @@ export component ControlsPage inherits Flickable {
             title: "Buttons";
             HorizontalLayout {
                 spacing: 8px;
-                Button { text: "Pressed " + root.presses; primary: true; clicked => { root.presses += 1; } }
-                Button { text: "Toggle"; checkable: true; }
+                Button { text: "Pressed " + State.presses; primary: true; clicked => { State.presses += 1; } }
+                Button { text: "Toggle"; checkable: true; checked <=> State.toggled; }
                 Button { text: "Disabled"; enabled: false; }
             }
         }
@@ -22,13 +33,13 @@ export component ControlsPage inherits Flickable {
             title: "Values";
             HorizontalLayout {
                 spacing: 12px;
-                level := Slider { minimum: 0; maximum: 100; value: 40; }
-                Text { width: 44px; text: round(level.value) + "%"; color: Theme.text; vertical-alignment: center; horizontal-alignment: right; }
+                Level { maximum: 100; value <=> State.level; }
+                Text { width: 44px; text: round(State.level) + "%"; color: Theme.text; vertical-alignment: center; horizontal-alignment: right; }
             }
             HorizontalLayout {
                 spacing: 12px;
-                VerticalLayout { alignment: center; horizontal-stretch: 1; ProgressIndicator { progress: level.value / 100; } }
-                VerticalLayout { alignment: center; Spinner { width: 36px; height: 36px; progress: level.value / 100; } }
+                VerticalLayout { alignment: center; horizontal-stretch: 1; ProgressIndicator { progress: State.level / 100; } }
+                VerticalLayout { alignment: center; Spinner { width: 36px; height: 36px; progress: State.level / 100; } }
                 VerticalLayout { alignment: center; Spinner { width: 36px; height: 36px; indeterminate: true; } }
             }
         }
@@ -44,14 +55,15 @@ export component ControlsPage inherits Flickable {
                         checked: Palette.color-scheme != ColorScheme.light;
                         toggled => { Palette.color-scheme = self.checked ? ColorScheme.dark : ColorScheme.light; }
                     }
-                    CheckBox { text: "Check box"; checked: true; }
+                    CheckBox { text: "Check box"; checked <=> State.checked; }
                     CheckBox { text: "Disabled"; enabled: false; }
                 }
                 RadioGroup {
+                    selected(name) => { State.mode = name; }
                     horizontal-stretch: 1;
-                    RadioButton { text: "Eco"; }
-                    RadioButton { text: "Comfort"; checked: true; }
-                    RadioButton { text: "Dynamic"; }
+                    RadioButton { text: "Eco"; checked: State.mode == "Eco"; }
+                    RadioButton { text: "Comfort"; checked: State.mode == "Comfort"; }
+                    RadioButton { text: "Dynamic"; checked: State.mode == "Dynamic"; }
                 }
             }
         }
@@ -59,8 +71,8 @@ export component ControlsPage inherits Flickable {
             title: "Pickers";
             HorizontalLayout {
                 spacing: 8px;
-                ComboBox { horizontal-stretch: 1; model: ["Göteborg", "Torslanda", "Ghent", "Chengdu"]; }
-                SpinBox { horizontal-stretch: 1; minimum: 16; maximum: 28; value: 21; }
+                ComboBox { horizontal-stretch: 1; model: ["Göteborg", "Torslanda", "Ghent", "Chengdu"]; current-index <=> State.city; }
+                Stepper { horizontal-stretch: 1; minimum: 16; maximum: 28; value <=> State.degrees; }
             }
         }
     }

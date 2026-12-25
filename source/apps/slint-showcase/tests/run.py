@@ -28,7 +28,16 @@ SCENES = {
     'motion': (FULL + tab(1, 'motion') + '--tap 2,380,480 --shot 2.7,a.png --shot 4,b.png --tap 4.5,135,670 --shot 6,c.png --exit-after 6.5', ['page 1'], []),
     'gauges': (FULL + tab(1, 'gauges') + '--shot 2.5,a.png --tap 3,620,725 --shot 4.5,b.png --exit-after 5', [], []),
     'lists': (FULL + tab(1, 'lists') + '--tap 2,300,210 --shot 3,a.png --tap 3.5,640,110 --drag 4,380,700,380,300 --shot 6,b.png --exit-after 6.5', [], []),
-    'about': (FULL + tab(1, 'about') + '--shot 4,a.png --exit-after 4.5', [], []),
+    'about': (FULL + tab(1, 'about') + '--shot 4,a.png --exit-after 11', [], []),
+    # the page keeps what was set, also when another page or the open tile was shown in between
+    'kept': (FULL + '--tap 1,150,180 --tap 1.5,520,690 --drag 2,280,325,420,325 --shot 3.5,a.png ' + tab(4, 'motion') + '--state 5,3 --state 6,4 '
+             + tab(7, 'controls') + '--shot 8.5,b.png --exit-after 9', [], []),
+    'chosen': (FULL + tab(1, 'lists') + '--shot 1.8,z.png --tap 2,300,380 --shot 2.8,a.png --tap 3,150,110 --shot 4,b.png --tap 4.3,600,110 --shot 5.3,c.png '
+               '--drag 5.6,380,700,380,250 --shot 6.9,d.png --tap 7.2,150,110 --shot 8.2,e.png --exit-after 8.7', [], []),
+    'curves': (FULL + tab(1, 'motion') + '--tap 2,380,480 --shot 2.2,a.png --shot 2.3,b.png --tap 4,380,480 --shot 4.2,c.png --shot 4.3,d.png --tap 6,135,670 '
+               '--shot 7,e.png --tap 7.3,135,670 --shot 7.45,f.png --exit-after 8', [], []),
+    'bars': (FULL + tab(1, 'gauges') + '--tap 2,620,725 --shot 3.5,a.png --tap 4,130,725 --shot 4.15,b.png --shot 6,c.png --exit-after 6.5', [], []),
+    'idle': ('--state 0.3,3 --exit-after 11', [], []),
     'tile-a15': ('--cpu a15 --tap 2,540,760 --shot 4,b.png --exit-after 4.5', ['state 4'], []),
     'gauges-a15': ('--cpu a15 ' + FULL + tab(1, 'gauges') + '--tap 3,620,725 --shot 4.5,b.png --exit-after 5', [], []),
     'no-hmi': ('--without iviextension.dll --shot 1.5,a.png --exit-after 2', ['IVIExtension.dll: error', 'state 4', 'first frame'], []),
@@ -52,7 +61,22 @@ def scene(name):
     bad += [f'no {s}' for s in shots if not (d / s).exists()]
     if not (d / 'root/UH1/SlintShowcase.log').exists():
         bad.append('the log is not on the USB stick')
+    if name in ('idle', 'about'):
+        fps = [1000 * int(m[1]) / int(m[2]) for m in re.finditer(r'(\d+) frames in (\d+) ms', log)][-1:]
+        if not fps or (fps[0] > 35 if name == 'idle' else fps[0] < 15):
+            bad.append(f'draws {fps} times a second')
     return bad
+
+
+def crash():
+    """the log of the run before is on the stick after the next start"""
+    root = out / 'crash/root'
+    (root / 'UH1').mkdir(parents=True)
+    (root / 'HDD3/Qt/0x000000B5/data').mkdir(parents=True)
+    (root / 'HDD3/Qt/0x000000B5/data/view.log').write_bytes('[ui] panicked'.encode('utf-16-le'))
+    subprocess.run([str(SIM), str(pkg / 'showcase.exe'), '--root', str(root), '--exit-after', '2'], capture_output=True, timeout=60)
+    f = root / 'UH1/SlintShowcase-before.log'
+    return [] if f.exists() and 'panicked'.encode('utf-16-le') in f.read_bytes() else ['the log of the run before is lost']
 
 
 def pictures():
@@ -72,6 +96,26 @@ def pictures():
     for a, b in (('controls/b.png', 'controls/c.png'), ('motion/a.png', 'motion/b.png'), ('motion/b.png', 'motion/c.png'),
                  ('gauges/a.png', 'gauges/b.png'), ('lists/a.png', 'lists/b.png')):
         if same(a, b): bad.append(f'{a} and {b} are the same')
+    part = lambda s, *box: Image.open(out / s).convert('RGB').crop(box)
+    alike = lambda a, b, *box: not ImageChops.difference(part(a, *box), part(b, *box)).getbbox()
+    accent = lambda c: c[2] > 220 and c[2] - c[1] > 40
+    for box in ((40, 150, 270, 200), (660, 305, 730, 345), (10, 450, 758, 800)):   # the count, the per cent, the choice
+        if not alike('kept/a.png', 'kept/b.png', *box): bad.append(f'kept: {box} was reset')
+        if alike('controls/a.png', 'kept/a.png', *box): bad.append(f'kept: nothing was set in {box}')
+    if not accent(px('chosen/a.png', 600, 374)): bad.append('chosen/a.png: no row is chosen')
+    if not accent(px('chosen/b.png', 600, 458)) or accent(px('chosen/b.png', 600, 374)): bad.append('chosen/b.png: another row is chosen now')
+    if any(accent(px('chosen/c.png', 600, y)) for y in range(180, 800, 20)): bad.append('chosen/c.png: a row is still chosen')
+    # Row 3 is gone: Row 4 is fourth again, as it was before the new row came in at the top
+    if not alike('chosen/b.png', 'chosen/c.png', 40, 260, 400, 410) or not alike('chosen/z.png', 'chosen/c.png', 40, 430, 400, 480): bad.append('chosen/c.png: the wrong row was removed')
+    # the second new row is at the top, the first one below it
+    if ImageChops.difference(part('chosen/c.png', 40, 260, 150, 320), part('chosen/e.png', 40, 344, 150, 404)).getbbox(): bad.append('chosen/e.png: the new row is not at the top')
+    light = lambda c: min(c) > 150 and max(c) - min(c) < 25
+    if sum(any(light(px('gauges/a.png', x, y)) for x in range(130, 290)) for y in range(200, 360)) < 45: bad.append('gauges/a.png: the number in the dial is too small')
+    for s in 'abcd':
+        if any(accent(px(f'curves/{s}.png', x, 342)) for x in (*range(20, 160, 4), *range(722, 758, 4))): bad.append(f'curves/{s}.png: elastic leaves its lane')
+    grey = lambda c: abs(c[0] - 185) < 12 and abs(c[1] - 177) < 12 and abs(c[2] - 196) < 12
+    if any(grey(c) for c in part('curves/f.png', 230, 590, 450, 740).getdata()): bad.append('curves/f.png: dots on the closing card')
+    if alike('bars/b.png', 'bars/c.png', 410, 60, 740, 480) or alike('bars/a.png', 'bars/b.png', 410, 60, 740, 480): bad.append('bars: they jump')
     return bad
 
 
@@ -107,8 +151,9 @@ def qml():
 
 
 shutil.rmtree(out, ignore_errors=True)
-with ThreadPoolExecutor(4) as pool:
+with ThreadPoolExecutor(5) as pool:
     results = dict(zip(SCENES, pool.map(scene, SCENES)))
+results['crash'] = crash()
 results['qml'] = qml()
 results['pictures'] = pictures() if not any(results.values()) else ['not looked at']
 for name, bad in results.items():

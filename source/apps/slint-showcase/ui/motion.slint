@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { Button } from "std-widgets.slint";
-import { Card, Heading, Theme } from "theme.slint";
+import { Card, State, Theme } from "theme.slint";
 
 component Lane inherits Rectangle {
     in property <string> name;
@@ -9,8 +9,9 @@ component Lane inherits Rectangle {
     height: 26px;
     Text { x: 0; width: 84px; text: root.name; color: Theme.text; font-size: 13px; vertical-alignment: center; height: 100%; }
     track := Rectangle {
-        x: 100px;
-        width: root.width - 150px;
+        // elastic shoots over by 37% of the way, at both ends
+        width: (root.width - 84px - 26px) / 1.76;
+        x: 84px + 13px + self.width * 0.38;
         height: 4px;
         border-radius: 2px;
         background: Theme.track;
@@ -26,18 +27,16 @@ component Lane inherits Rectangle {
 }
 
 export component MotionPage inherits VerticalLayout {
-    property <bool> there;
-    property <bool> open;
     padding: 12px;
     spacing: 10px;
     Card {
         title: "Easing curves";
-        Lane { name: "linear"; there: root.there; curve: linear; }
-        Lane { name: "ease-in-out"; there: root.there; curve: ease-in-out; }
-        Lane { name: "back"; there: root.there; curve: ease-out-back; }
-        Lane { name: "elastic"; there: root.there; curve: ease-out-elastic; }
-        Lane { name: "bounce"; there: root.there; curve: ease-out-bounce; }
-        Button { text: "Run"; primary: true; clicked => { root.there = !root.there; } }
+        Lane { name: "linear"; there: State.there; curve: linear; }
+        Lane { name: "ease-in-out"; there: State.there; curve: ease-in-out; }
+        Lane { name: "back"; there: State.there; curve: ease-out-back; }
+        Lane { name: "elastic"; there: State.there; curve: ease-out-elastic; }
+        Lane { name: "bounce"; there: State.there; curve: ease-out-bounce; }
+        Button { text: "Run"; primary: true; clicked => { State.there = !State.there; } }
     }
     stage := Rectangle {
         vertical-stretch: 1;
@@ -45,34 +44,33 @@ export component MotionPage inherits VerticalLayout {
         background: Theme.card;
         border-radius: 14px;
         clip: true;
-        // a card that grows between two states
-        box := Rectangle {
-            background: Theme.accent;
-            states [
-                open when root.open: {
-                    x: 12px; y: 12px; width: stage.width - 24px; height: stage.height - 24px; border-radius: 14px;
-                }
-                closed when !root.open: {
-                    x: 24px; y: (stage.height - 64px) / 2; width: 64px; height: 64px; border-radius: 32px;
-                }
-            ]
-            animate x, y, width, height, border-radius { duration: 450ms; easing: ease-in-out-quart; }
-            Text {
-                text: root.open ? "Tap to close" : "Tap";
-                color: Theme.on-accent;
-                font-weight: 600;
-            }
-            TouchArea { clicked => { root.open = !root.open; } }
-        }
-        // a wave that never stops
+        // a wave that never stops; the card covers it
         for i in 7: Rectangle {
-            visible: !root.open;
             width: 14px;
             height: 14px;
             border-radius: 7px;
             background: Theme.dim;
             x: 130px + i * 34px;
             y: (stage.height - self.height) / 2 + sin(360deg * animation-tick() / 1.6s - i * 45deg) * 26px;
+        }
+        // a card that grows between two states
+        box := Rectangle {
+            background: Theme.accent;
+            states [
+                open when State.open: {
+                    x: 12px; y: 12px; width: stage.width - 24px; height: stage.height - 24px; border-radius: 14px;
+                }
+                closed when !State.open: {
+                    x: 24px; y: (stage.height - 64px) / 2; width: 64px; height: 64px; border-radius: 32px;
+                }
+            ]
+            animate x, y, width, height, border-radius { duration: 450ms; easing: ease-in-out-quart; }
+            Text {
+                text: State.open ? "Tap to close" : "Tap";
+                color: Theme.on-accent;
+                font-weight: 600;
+            }
+            TouchArea { clicked => { State.open = !State.open; } }
         }
     }
 }

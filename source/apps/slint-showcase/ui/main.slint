@@ -33,9 +33,19 @@ component AboutPage inherits VerticalLayout {
     }
     Card {
         title: "Drawing on this unit";
-        Fact { name: "Now"; value: root.speed; }
-        Fact { name: "Slowest frame"; value: root.worst; }
-        Fact { name: "Place on the screen"; value: root.place; }
+        HorizontalLayout {
+            spacing: 16px;
+            // always moving, so that there is something to measure
+            Dial { small: true; width: 84px; value: 0.5 + 0.5 * sin(360deg * animation-tick() / 4s); thickness: 8px; }
+            VerticalLayout {
+                alignment: center;
+                spacing: 6px;
+                horizontal-stretch: 1;
+                Fact { name: "Speed"; value: root.speed; }
+                Fact { name: "Slowest frame"; value: root.worst; }
+                Fact { name: "Place"; value: root.place; }
+            }
+        }
     }
     Card {
         title: "Licence";
@@ -75,6 +85,7 @@ export component Main inherits Window {
     in property <string> place: "-";
     in property <[string]> rows;
     out property <int> page: 0;
+    property <int> step;
     callback open-full();
     callback add-row();
     callback remove-row(int);
@@ -84,11 +95,12 @@ export component Main inherits Window {
 
     // the open tile on the home screen
     if !root.full: HorizontalLayout {
+        Timer { interval: 1.5s; triggered => { root.step += 1; } }
         padding: 16px;
         spacing: 16px;
         VerticalLayout {
             alignment: center;
-            Dial { width: 150px; value: 0.5 + 0.4 * sin(360deg * floor(animation-tick() / 1.5s) * 0.23); unit: "demo"; thickness: 12px; }
+            Dial { width: 150px; value: 0.5 + 0.4 * sin(360deg * root.step * 0.23); unit: "demo"; thickness: 12px; }
         }
         VerticalLayout {
             alignment: center;

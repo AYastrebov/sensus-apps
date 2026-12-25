@@ -1,22 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { Button, ListView } from "std-widgets.slint";
-import { Card, Theme } from "theme.slint";
+import { State, Theme } from "theme.slint";
 
 export component ListsPage inherits VerticalLayout {
     in property <[string]> rows;
-    in-out property <int> chosen: -1;
     callback add();
     callback remove(int);
+    // the list first makes room for the new row and keeps its place, so scroll after that
+    to-top := Timer { interval: 30ms; running: false; triggered => { State.list-y = 0; self.running = false; } }
     padding: 12px;
     spacing: 10px;
     HorizontalLayout {
         spacing: 8px;
-        Button { horizontal-stretch: 1; text: "Add a row"; primary: true; clicked => { root.add(); } }
+        Button { horizontal-stretch: 1; text: "Add a row"; primary: true; clicked => {
+            root.add();                         // it goes in at the top
+            if State.chosen >= 0 { State.chosen += 1; }
+            to-top.running = true;
+        } }
         Button {
             horizontal-stretch: 1;
             text: "Remove";
-            enabled: root.chosen >= 0 && root.chosen < root.rows.length;
-            clicked => { root.remove(root.chosen); root.chosen = -1; }
+            enabled: State.chosen >= 0 && State.chosen < root.rows.length;
+            clicked => { root.remove(State.chosen); State.chosen = -1; }
         }
     }
     Rectangle {
@@ -25,20 +30,21 @@ export component ListsPage inherits VerticalLayout {
         border-radius: 14px;
         clip: true;
         ListView {
+            content-y <=> State.list-y;
             mouse-drag-pan-enabled: true;
             for row[i] in root.rows: Rectangle {
                 height: 48px;
-                background: i == root.chosen ? Theme.accent : transparent;
+                background: i == State.chosen ? Theme.accent : transparent;
                 animate background { duration: 150ms; }
                 Text {
                     x: 16px;
                     height: 100%;
                     vertical-alignment: center;
                     text: row;
-                    color: i == root.chosen ? Theme.on-accent : Theme.text;
+                    color: i == State.chosen ? Theme.on-accent : Theme.text;
                 }
                 Rectangle { y: parent.height - 1px; height: 1px; background: Theme.track; }
-                TouchArea { clicked => { root.chosen = i == root.chosen ? -1 : i; } }
+                TouchArea { clicked => { State.chosen = i == State.chosen ? -1 : i; } }
             }
         }
     }

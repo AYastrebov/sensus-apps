@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { Button, Slider } from "std-widgets.slint";
-import { Card, Theme } from "theme.slint";
+import { Button } from "std-widgets.slint";
+import { Card, Level, State, Theme } from "theme.slint";
 
 export component Dial inherits Rectangle {
     in property <float> value;              // 0 to 1
     in property <length> thickness: 14px;
     in property <string> unit;
     in property <float> top: 100;
+    in property <bool> small;
     property <float> shown: max(0.004, min(1, root.value));
     property <float> r: 50 - root.thickness / root.width * 50;
     animate shown { duration: 700ms; easing: ease-out-quart; }
@@ -28,11 +29,18 @@ export component Dial inherits Rectangle {
         MoveTo { x: root.px(0); y: root.py(0); }
         ArcTo { x: root.px(root.shown); y: root.py(root.shown); radius-x: root.r; radius-y: root.r; large-arc: root.shown > 0.6667; sweep: true; }
     }
-    Text {
+    // Two texts, because only sizes written as plain numbers are built into the program
+    if !root.small: Text {
         y: (parent.height - self.height) / 2 - 4px;
         text: round(root.shown * root.top);
         color: Theme.text;
         font-size: 44px;
+        font-weight: 600;
+    }
+    if root.small: Text {
+        text: round(root.shown * root.top);
+        color: Theme.text;
+        font-size: 20px;
         font-weight: 600;
     }
     Text { y: parent.height * 0.68; text: root.unit; color: Theme.dim; font-size: 13px; }
@@ -52,8 +60,8 @@ component Bar inherits Rectangle {
         Rectangle {
             property <length> level: max(26px, parent.height * root.value);
             animate level { duration: 700ms; easing: ease-out-back; }
-            y: parent.height - self.level;
-            height: self.level;
+            y: parent.height - self.height;
+            height: max(26px, self.level);
             border-radius: 13px;
             background: Theme.accent;
         }
@@ -62,7 +70,6 @@ component Bar inherits Rectangle {
 }
 
 export component GaugesPage inherits VerticalLayout {
-    property <int> preset: 1;
     property <[[float]]> presets: [[0.1, 0.3, 0.2, 0.15, 0.25], [0.62, 0.55, 0.8, 0.4, 0.7], [0.95, 0.9, 0.6, 1.0, 0.45]];
     padding: 12px;
     spacing: 10px;
@@ -70,26 +77,26 @@ export component GaugesPage inherits VerticalLayout {
         vertical-stretch: 1;
         spacing: 10px;
         Card {
-            VerticalLayout { alignment: center; Dial { width: 180px; value: amount.value; unit: "demo"; } }
+            VerticalLayout { alignment: center; Dial { width: 180px; value: State.amount; unit: "demo"; } }
         }
         Card {
             horizontal-stretch: 1;
             HorizontalLayout {
                 spacing: 6px;
-                for v[i] in root.presets[root.preset]: Bar { value: v; name: i + 1; }
+                for i in 5: Bar { value: root.presets[State.preset][i]; name: i + 1; }
             }
         }
     }
     Card {
         title: "Made-up values, not the car's";
-        amount := Slider { minimum: 0; maximum: 1; value: root.presets[root.preset][0]; }
+        Level { value <=> State.amount; }
         HorizontalLayout {
             spacing: 8px;
             for name[i] in ["Low", "Middle", "High"]: Button {
                 horizontal-stretch: 1;
                 text: name;
-                primary: root.preset == i;
-                clicked => { root.preset = i; amount.value = root.presets[i][0]; }
+                primary: State.preset == i;
+                clicked => { State.preset = i; State.amount = root.presets[i][0]; }
             }
         }
     }

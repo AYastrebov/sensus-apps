@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! The showcase's Slint side. It draws into a buffer of RGB565 pixels that host/shell.cpp puts on the unit's screen.
+//! The showcase's Slint side. It draws into a buffer of RGB565 pixels that host/host.cpp puts on the unit's screen.
 //! Every function here is called on the host's GUI thread.
 #![no_std]
 extern crate alloc;
@@ -45,7 +45,7 @@ impl Platform for Unit {
 }
 
 #[derive(Default)]
-struct Speed { since: u32, frames: u32, spent: u32, worst: u32, logged: u32, all: u32, all_spent: u32, all_worst: u32 }
+struct Speed { since: u32, frames: u32, spent: u32, worst: u32, logged: u32, all: u32, all_spent: u32, all_worst: u32, page: i32, settled: bool }
 struct App { window: Rc<MinimalSoftwareWindow>, ui: Main, speed: RefCell<Speed> }
 struct Slot(RefCell<Option<Rc<App>>>);
 unsafe impl Sync for Slot {} // one thread only, see above
@@ -97,8 +97,15 @@ fn app() -> Option<Rc<App>> { APP.0.borrow().clone() }
     let Some(a) = app() else { return };
     let t = now();
     let mut s = a.speed.borrow_mut();
+    let page = if a.ui.get_full() { a.ui.get_page() } else { -1 };
+    if page != s.page {
+        // measure each page by itself, and from its second second on: opening it draws everything once
+        s.page = page; s.worst = 0; s.since = t; s.frames = 0; s.spent = 0; s.settled = false;
+        a.ui.set_speed("measuring".into()); a.ui.set_worst("measuring".into());
+    }
     if t.wrapping_sub(s.since) >= 1000 {
-        if a.ui.get_page() == 4 {
+        if !s.settled { s.settled = true; s.worst = 0 }
+        else if page == 4 {
             let each = if s.frames > 0 { s.spent / s.frames } else { 0 };
             a.ui.set_speed(format!("{} fps, {} ms each", s.frames, each).into());
             a.ui.set_worst(format!("{} ms", s.worst).into());
@@ -106,7 +113,7 @@ fn app() -> Option<Rc<App>> { APP.0.borrow().clone() }
         s.all += s.frames; s.all_spent += s.spent;
         s.since = t; s.frames = 0; s.spent = 0;
         if t.wrapping_sub(s.logged) >= 5000 {
-            if s.all > 0 { log(&format!("[ui] page {}: {} frames in {} ms, drawing {} ms, slowest {} ms", a.ui.get_page(), s.all, t.wrapping_sub(s.logged), s.all_spent, s.all_worst)) }
+            if s.all > 0 { log(&format!("[ui] page {}: {} frames in {} ms, drawing {} ms, slowest {} ms", page, s.all, t.wrapping_sub(s.logged), s.all_spent, s.all_worst)) }
             s.logged = t; s.all = 0; s.all_spent = 0; s.all_worst = 0;
         }
     }

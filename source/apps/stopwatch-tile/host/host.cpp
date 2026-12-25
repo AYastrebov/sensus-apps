@@ -14,6 +14,41 @@ void operator delete(void *, unsigned int) noexcept {}
 static wchar_t g_dir[260], g_base[260];                  /* "\HDD3\Qt\0x000000B6\app\" and the folder above it */
 static QString text(const wchar_t *s) { return QString::fromWCharArray((const ushort_t *)s, (int)ihu_wcslen(s)); }
 
+/* ---- the log ---- */
+
+static void copy_file(const wchar_t *from, const wchar_t *to)
+{
+  static BYTE buf[4096];
+  DWORD n = 0, put = 0;
+  HANDLE in = CreateFileW(from, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+  if (in == INVALID_HANDLE_VALUE) return;
+  HANDLE out = CreateFileW(to, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+  if (out != INVALID_HANDLE_VALUE) {
+    while (ReadFile(in, buf, sizeof buf, &n, 0) && n) WriteFile(out, buf, n, &put, 0);
+    CloseHandle(out);
+  }
+  CloseHandle(in);
+}
+
+/* A USB stick is a folder \UH<number>; there is no other way to see a log in a car. The run before this one goes there
+ * too: if it crashed, its last lines say why. */
+static void copy_log()
+{
+  WIN32_FIND_DATAW fd;
+  wchar_t from[320], to[320];
+  HANDLE h = FindFirstFileW(L"\\UH*", &fd);
+  if (h == INVALID_HANDLE_VALUE) return;
+  do {
+    wsprintfW(from, L"%sdata\\view.log", g_base);
+    wsprintfW(to, L"\\%s\\Stopwatch.log", fd.cFileName);
+    copy_file(from, to);
+    wsprintfW(from, L"%sdata\\before.log", g_base);
+    wsprintfW(to, L"\\%s\\Stopwatch-before.log", fd.cFileName);
+    copy_file(from, to);
+  } while (FindNextFileW(h, &fd));
+  FindClose(h);
+}
+
 /* ---- IVIExtension.dll, the app's side of the HMI. Loaded while running: where it is missing, the log says so. ---- */
 
 static struct {
@@ -173,30 +208,6 @@ private:
     view->as<QWindow>()->requestActivate();
   }
 
-  /* a USB stick is a folder \UH<number>; there is no other way to see a log in a car */
-  void copy_log()
-  {
-    WIN32_FIND_DATAW fd;
-    wchar_t from[320], to[320];
-    HANDLE h = FindFirstFileW(L"\\UH*", &fd);
-    if (h == INVALID_HANDLE_VALUE) return;
-    wsprintfW(from, L"%sdata\\view.log", g_base);
-    do {
-      DWORD n = 0, put = 0;
-      wsprintfW(to, L"\\%s\\Stopwatch.log", fd.cFileName);
-      HANDLE in = CreateFileW(from, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-      if (in == INVALID_HANDLE_VALUE) break;
-      HANDLE out = CreateFileW(to, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
-      if (out != INVALID_HANDLE_VALUE) {
-        static BYTE buf[4096];
-        while (ReadFile(in, buf, sizeof buf, &n, 0) && n) WriteFile(out, buf, n, &put, 0);
-        CloseHandle(out);
-      }
-      CloseHandle(in);
-    } while (FindNextFileW(h, &fd));
-    FindClose(h);
-  }
-
   QQuickView *view;
   Layout last, place;
   bool shown, changing;
@@ -269,6 +280,9 @@ extern "C" int ihu_main(void)
   wsprintfW(path, L"%sdata", g_base);
   CreateDirectoryW(path, 0);
   wsprintfW(path, L"%sdata\\view.log", g_base);
+  wchar_t before[320];
+  wsprintfW(before, L"%sdata\\before.log", g_base);
+  copy_file(path, before);
   DeleteFileW(path);
   ihu_log_to_file(path);
   ihu_log(L"[host] Stopwatch in %s, arguments: %s", g_dir, ihu_cmdline ? ihu_cmdline : L"");

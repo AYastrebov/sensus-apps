@@ -5,7 +5,8 @@ Rust. It has pages for controls, animations, gauges and lists, dark and light co
 a large one for the full screen. The **About** page shows how fast the unit draws.
 
 **Beta: tried in a PC simulator only, never in a car.** Use it while parked. The app does not read or change anything in the car. It
-writes a log to its own `data` folder and, if a USB stick is plugged in, to `SlintShowcase.log` on the stick.
+writes a log to its own `data` folder and, if a USB stick is plugged in, to `SlintShowcase.log` on the stick, with the log of the run before in
+`SlintShowcase-before.log`.
 
 **IHU versions:** the way it starts follows apps that run on an IHU 3.2, so only that is listed. The program is built for the older
 processor of the IHU 3.0 as well, and is tested on both processors in the simulator. It has no background service, so the unit never
