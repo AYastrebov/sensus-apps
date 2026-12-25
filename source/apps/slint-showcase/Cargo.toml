@@ -1,6 +1,6 @@
 [package]
 name = "slint-showcase"
-version = "0.1.2-beta"
+version = "0.1.3-beta"
 edition = "2021"
 license = "GPL-3.0-only"
 publish = false
@@ -9,6 +9,7 @@ name = "showcase"
 crate-type = ["staticlib"]
 [dependencies]
 slint = { version = "=1.19.1", default-features = false, features = ["compat-1-2", "unsafe-single-threaded", "libm", "renderer-software", "software-renderer-path"] }
+i-slint-core = { version = "=1.19.1", default-features = false } # only for the accent colour, see src/lib.rs
 [build-dependencies]
 slint-build = "=1.19.1"
 [profile.release]

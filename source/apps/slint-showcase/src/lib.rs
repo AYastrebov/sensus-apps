@@ -18,6 +18,8 @@ extern "C" {
     fn host_log(utf16: *const u16);
     fn host_full_screen();
     fn host_fail() -> !;
+    fn host_save(bytes: *const u8, n: u32);
+    fn host_load(bytes: *mut u8, n: u32) -> u32;
 }
 
 struct Heap;
@@ -52,6 +54,18 @@ unsafe impl Sync for Slot {} // one thread only, see above
 static APP: Slot = Slot(RefCell::new(None));
 fn app() -> Option<Rc<App>> { APP.0.borrow().clone() }
 
+/// Takes the look of the last run, if the file holds one: three numbers, each within its range.
+fn load_look(ui: &Main) {
+    let mut b = [0u8; 32];
+    let n = unsafe { host_load(b.as_mut_ptr(), b.len() as u32) } as usize;
+    let v: Vec<i32> = core::str::from_utf8(&b[..n.min(b.len())]).unwrap_or("").split_whitespace().filter_map(|w| w.parse().ok()).collect();
+    let l = ui.global::<Look>();
+    if let [mode @ 0..=2, accent, corners @ 0..=2] = v[..] {
+        if accent < 0 || accent as usize >= l.get_accents().row_count() { return }
+        l.set_mode(mode); l.set_accent(accent); l.set_corners(corners);
+    }
+}
+
 #[no_mangle] pub extern "C" fn app_start() {
     let window = MinimalSoftwareWindow::new(RepaintBufferType::ReusedBuffer);
     slint::platform::set_platform(Box::new(Unit { window: window.clone(), start: now() })).unwrap();
@@ -65,6 +79,18 @@ fn app() -> Option<Rc<App>> { APP.0.borrow().clone() }
     ui.on_add_row(move || { r.insert(0, format!("Row {}, new", next.get()).into()); next.set(next.get() + 1) });
     ui.on_remove_row(move |i| if i >= 0 && (i as usize) < rows.row_count() { rows.remove(i as usize); });
     ui.on_open_full(|| unsafe { host_full_screen() });
+    load_look(&ui);
+    // what Slint's own backends do with the accent colour of the desktop
+    let w = window.clone();
+    ui.global::<Look>().on_use_accent(move |c| i_slint_core::window::WindowInner::from_pub(w.window()).context().set_accent_color(c));
+    ui.global::<Look>().invoke_show();
+    let weak = ui.as_weak();
+    ui.global::<Look>().on_changed_by_user(move || {
+        let Some(ui) = weak.upgrade() else { return };
+        let l = ui.global::<Look>();
+        let s = format!("{} {} {}", l.get_mode(), l.get_accent(), l.get_corners());
+        unsafe { host_save(s.as_ptr(), s.len() as u32) }
+    });
     ui.show().unwrap();
     *APP.0.borrow_mut() = Some(Rc::new(App { window, ui, speed: Default::default() }));
     log("[ui] ready");
@@ -106,7 +132,7 @@ fn app() -> Option<Rc<App>> { APP.0.borrow().clone() }
     }
     if t.wrapping_sub(s.since) >= 1000 {
         if !s.settled { s.settled = true; s.worst = 0 }
-        else if page == 4 {
+        else if page == 5 {
             let each = if s.frames > 0 { s.spent / s.frames } else { 0 };
             a.ui.set_speed(format!("{} fps, {} ms each", s.frames, each).into());
             a.ui.set_worst(format!("{} ms", s.worst).into());

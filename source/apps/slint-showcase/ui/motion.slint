@@ -42,7 +42,7 @@ export component MotionPage inherits VerticalLayout {
         vertical-stretch: 1;
         min-height: 130px;
         background: Theme.card;
-        border-radius: 14px;
+        border-radius: Theme.corner;
         clip: true;
         // a wave that never stops; the card covers it
         for i in 7: Rectangle {
@@ -58,7 +58,7 @@ export component MotionPage inherits VerticalLayout {
             background: Theme.accent;
             states [
                 open when State.open: {
-                    x: 12px; y: 12px; width: stage.width - 24px; height: stage.height - 24px; border-radius: 14px;
+                    x: 12px; y: 12px; width: stage.width - 24px; height: stage.height - 24px; border-radius: Theme.corner;
                 }
                 closed when !State.open: {
                     x: 24px; y: (stage.height - 64px) / 2; width: 64px; height: 64px; border-radius: 32px;

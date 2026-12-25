@@ -1,12 +1,12 @@
 # Slint Showcase
 
 A demo of the [Slint](https://slint.dev) user interface toolkit on the Volvo Sensus centre display (IHU, Windows CE 7), written in
-Rust. It has pages for controls, animations, gauges and lists, dark and light colours, a small view for the open tile and
+Rust. It has pages for controls, animations, gauges, lists and themes (dark, light and night, six colours, three kinds of corners), a small view for the open tile and
 a large one for the full screen. The **About** page shows how fast the unit draws.
 
 **Beta.** Version 0.1.0 ran in one car: it installed, opened, drew its pages and took touches. Later versions have run in a PC
 simulator only. Use it while parked. The app does not read or change anything in the car. It
-writes a log to its own `data` folder and, if a USB stick is plugged in, to `SlintShowcase.log` on the stick, with the log of the run before in
+writes a log and the chosen theme to its own `data` folder and, if a USB stick is plugged in, to `SlintShowcase.log` on the stick, with the log of the run before in
 `SlintShowcase-before.log`.
 
 **IHU versions:** the way it starts follows apps that run on an IHU 3.2, so only that is listed. The program is built for the older

@@ -1,14 +1,34 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { Palette, Slider } from "std-widgets.slint";
 
+// What is set on the Theme page. src/lib.rs keeps it for the next start.
+export global Look {
+    in-out property <int> mode;             // 0 dark, 1 light, 2 night
+    in-out property <int> accent;
+    in-out property <int> corners;
+    out property <[string]> names: ["Violet", "Orange", "Blue", "Green", "Red", "Teal"];
+    // the widgets take hue and strength from these and keep their own brightness
+    out property <[color]> accents: [#b69df8, #dd9a68, #7fa9dc, #83b88a, #dc8c8c, #68b5b1];
+    callback changed-by-user();
+    callback use-accent(color);             // Palette has no property for it in Slint 1.19
+    public function show() {
+        Palette.color-scheme = root.mode == 1 ? ColorScheme.light : ColorScheme.dark;
+        root.use-accent(root.accent == 0 ? Colors.transparent : root.accents[root.accent]);   // transparent: the style's own
+    }
+    public function apply() { root.show(); root.changed-by-user(); }
+}
+
 export global Theme {
-    out property <brush> card: Palette.color-scheme == ColorScheme.light ? #ffffff : #181818;
-    out property <brush> page: Palette.background;
+    out property <bool> light: Look.mode == 1;
+    out property <bool> night: Look.mode == 2;
+    out property <brush> card: light ? #ffffff : night ? #101010 : #181818;
+    out property <brush> page: light ? #efefef : night ? #000000 : Palette.background;   // the first is a true grey in 16 bits
     out property <brush> text: Palette.foreground;
-    out property <brush> dim: Palette.color-scheme == ColorScheme.light ? #625b71 : #b9b1c4;
+    out property <brush> dim: light ? #5f5d63 : #b8b6ba;
     out property <brush> accent: Palette.accent-background;
     out property <brush> on-accent: Palette.accent-foreground;
-    out property <brush> track: Palette.color-scheme == ColorScheme.light ? #e2dbea : #4a494a;
+    out property <brush> track: light ? #dedce0 : #4a494a;
+    out property <length> corner: Look.corners == 0 ? 14px : Look.corners == 1 ? 5px : 0px;
 }
 
 // What the user has set. The pages are made anew each time they are opened, so nothing of this can live in them.
@@ -48,7 +68,7 @@ export component Heading inherits Text {
 export component Card inherits Rectangle {
     in property <string> title;
     background: Theme.card;
-    border-radius: 14px;
+    border-radius: Theme.corner;
     VerticalLayout {
         padding: 12px;
         spacing: 8px;

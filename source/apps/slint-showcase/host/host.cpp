@@ -257,6 +257,30 @@ extern "C" void host_log(const wchar_t *s) { ihu_log(L"%s", s); }
 extern "C" void host_full_screen(void) { ihu_log(L"[host] asking for full screen"); if (sysui) ivi.full_screen(sysui); }
 extern "C" void host_fail(void) { copy_log(); TerminateProcess((HANDLE)66 /* GetCurrentProcess() on CE */, 3); for (;;) Sleep(1000); }
 
+static HANDLE settings(DWORD access, DWORD how)
+{
+  wchar_t path[320];
+  wsprintfW(path, L"%sdata\\settings.txt", g_base);
+  return CreateFileW(path, access, 0, 0, how, FILE_ATTRIBUTE_NORMAL, 0);
+}
+extern "C" void host_save(const void *bytes, unsigned n)
+{
+  DWORD put = 0;
+  HANDLE f = settings(GENERIC_WRITE, CREATE_ALWAYS);
+  if (f == INVALID_HANDLE_VALUE) { ihu_log(L"[host] settings not saved: error %u", GetLastError()); return; }
+  WriteFile(f, bytes, n, &put, 0);
+  CloseHandle(f);
+}
+extern "C" unsigned host_load(void *bytes, unsigned n)
+{
+  DWORD got = 0;
+  HANDLE f = settings(GENERIC_READ, OPEN_EXISTING);
+  if (f == INVALID_HANDLE_VALUE) return 0;
+  if (!ReadFile(f, bytes, n, &got, 0)) got = 0;
+  CloseHandle(f);
+  return got;
+}
+
 static void on_qt_message(QtMsgType kind, const QMessageLogContext &, const QString &s) { ihu_log(L"[qt %d] %s", (int)kind, (const wchar_t *)s.utf16()); }
 
 /* ---- start ---- */

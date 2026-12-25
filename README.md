@@ -8,7 +8,7 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.2-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.3-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.2-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
 
 ## Install
@@ -17,8 +17,8 @@ In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`
 
 ## Slint Showcase
 
-A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust: controls, animations, gauges and lists, in dark and light
-colours. The gauges show made-up values. Use it while parked.
+A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust: controls, animations, gauges and lists, with
+themes: dark, light and night, in six colours. The choice is kept for the next start. The gauges show made-up values. Use it while parked.
 
 ![Controls, motion, gauges and the open tile, in the simulator](images/slint-showcase.png)
 

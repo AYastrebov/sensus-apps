@@ -10,6 +10,9 @@ int screen_load(void);
 void screen_place(int x, int y, int w, int h);
 int screen_refresh(void);
 void screen_draw(void);
+/* host.cpp, for the app: a small file in its data folder that updates keep */
+void host_save(const void *bytes, unsigned n);
+unsigned host_load(void *bytes, unsigned n);
 /* the app, src/lib.rs */
 void app_start(void);
 void app_place(int x, int y, unsigned w, unsigned h, int full, int banner);

@@ -17,7 +17,7 @@ os.environ.setdefault('QT_QUICK_BACKEND', 'software')
 pkg, out = Path(sys.argv[1]), Path(sys.argv[2])
 SIM = Path(__file__).resolve().parents[3] / 'sim/ihu-tile-sim.py'
 FULL = '--state 0.3,4 '
-TAB = {'controls': 85, 'motion': 234, 'gauges': 384, 'lists': 533, 'about': 683}
+TAB = {'controls': 72, 'motion': 197, 'gauges': 322, 'lists': 446, 'theme': 571, 'about': 696}
 tab = lambda t, name: f'--tap {t},{TAB[name]},860 '
 
 # name -> (simulator arguments, texts that must be in its output, texts that must not)
@@ -77,6 +77,38 @@ def crash():
     subprocess.run([str(SIM), str(pkg / 'showcase.exe'), '--root', str(root), '--exit-after', '2'], capture_output=True, timeout=60)
     f = root / 'UH1/SlintShowcase-before.log'
     return [] if f.exists() and 'panicked'.encode('utf-16-le') in f.read_bytes() else ['the log of the run before is lost']
+
+
+def theme():
+    """a look that was chosen is there after the next start; a damaged file does no harm"""
+    from PIL import Image
+    def run(name, *args, settings=None):
+        d = out / 'theme' / name
+        data = d / 'root/HDD3/Qt/0x000000B5/data'
+        data.mkdir(parents=True)
+        if settings is not None: (data / 'settings.txt').write_bytes(settings)
+        p = subprocess.run([str(SIM), str(pkg / 'showcase.exe'), '--root', str(d / 'root'), *f'{FULL}{" ".join(args)} --shot 3.5,{d}/a.png --exit-after 4'.split()],
+                           capture_output=True, text=True, timeout=60)
+        (d / 'log.txt').write_text(p.stdout + p.stderr)
+        f = data / 'settings.txt'
+        bad = [ln for ln in (p.stdout + p.stderr).splitlines() if 'PROBLEM' in ln or 'ERROR' in ln or 'panick' in ln]
+        return Image.open(d / 'a.png').convert('RGB'), f.read_bytes() if f.exists() else None, bad
+    bad = []
+    first, saved, b = run('chosen', tab(0.9, 'theme'), '--tap 1.4,610,173 --tap 1.8,330,350 --tap 2.2,610,527')
+    bad += b
+    if saved != b'2 2 2': bad.append(f'saved {saved}')
+    again, kept, b = run('again', tab(1, 'theme'), settings=b'2 2 2')
+    bad += b
+    c = again.getpixel((571, 822))
+    if not c[2] > c[0] + 30: bad.append(f'the mark in the bar is not blue: {c}')
+    if again.getpixel((14, 60)) != (0, 0, 0): bad.append('night is not black')
+    junk = (None, b'', b'9 9 9', b'1 6 0', b'0 -1 0', b'1 2', b'\xff\xfe\x00' * 40, b'99999999999 0 0')      # the first: no file
+    with ThreadPoolExecutor(5) as pool:
+        got = list(pool.map(lambda n: run(f'junk{n}', settings=junk[n]), range(len(junk))))
+    for text, (im, _, b) in zip(junk, got):
+        bad += b
+        if im.crop((10, 56, 758, 300)).tobytes() != got[0][0].crop((10, 56, 758, 300)).tobytes(): bad.append(f'{text[:12]} changed the look')
+    return bad
 
 
 def pictures():
@@ -155,6 +187,7 @@ shutil.rmtree(out, ignore_errors=True)
 with ThreadPoolExecutor(5) as pool:
     results = dict(zip(SCENES, pool.map(scene, SCENES)))
 results['crash'] = crash()
+results['theme'] = theme()
 results['qml'] = qml()
 results['pictures'] = pictures() if not any(results.values()) else ['not looked at']
 for name, bad in results.items():

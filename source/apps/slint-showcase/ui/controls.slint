@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { Button, CheckBox, ComboBox, Palette, ProgressIndicator, RadioGroup, Spinner, Switch } from "std-widgets.slint";
-import { Card, Level, State, Theme } from "theme.slint";
+import { Button, CheckBox, ComboBox, ProgressIndicator, RadioGroup, Spinner, Switch } from "std-widgets.slint";
+import { Card, Level, Look, State, Theme } from "theme.slint";
 
 // SpinBox has arrows too small for a finger, and a text field that needs a keyboard
 component Stepper inherits HorizontalLayout {
@@ -52,8 +52,8 @@ export component ControlsPage inherits Flickable {
                     spacing: 4px;
                     Switch {
                         text: "Dark colours";
-                        checked: Palette.color-scheme != ColorScheme.light;
-                        toggled => { Palette.color-scheme = self.checked ? ColorScheme.dark : ColorScheme.light; }
+                        checked: !Theme.light;
+                        toggled => { Look.mode = self.checked ? 0 : 1; Look.apply(); }
                     }
                     CheckBox { text: "Check box"; checked <=> State.checked; }
                     CheckBox { text: "Disabled"; enabled: false; }
