@@ -1,1 +1,3 @@
 upload/
+__pycache__/
+/source/OpenIHU/sdk/lib/
