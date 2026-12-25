@@ -22,12 +22,12 @@ SIM = Path(__file__).resolve().parents[3] / 'sim/ihu-tile-sim.py'
 sys.path.insert(0, str(SIM.parent))
 import ihu_loop  # noqa: E402
 import ihu_trouble  # noqa: E402
-LIFE = '--state 0.3,3 --signal 1,wantsFullScreen --state 2,3 --state 3,2 --state 4,3 --exit-after 5 '
+LIFE = '--state 0.3,3 --signal 1,wantsFullScreen --state 2,3 --state 3,2 --state 4,3 --exit-after 6 '
 SEEN = ['place 8,320 748 x 576, free from 8,499, state 3', 'asking for full screen', 'state 4', 'hidden', 'first frame', "tile text 'Stopwatch'"]
 SCENES = {
     'a9': (LIFE + '--cpu a9', SEEN),
     'a15': (LIFE + '--cpu a15', SEEN),
-    'no-hmi': ('--without iviextension.dll --exit-after 1.5', ['IVIExtension.dll: error', 'state 4', 'first frame']),
+    'no-hmi': ('--without iviextension.dll --exit-after 3', ['IVIExtension.dll: error', 'state 4', 'first frame']),
 }
 
 
@@ -125,6 +125,14 @@ def qml():
     expect('over an hour', root.property('clockText'), '1:01:06.28')
     shot('full-hour')
     tap('startStop'); tap('lapReset')
+    expect('Reset asks first', (root.property('asking'), root.property('lapCount')), (True, 3))
+    shot('full-sure')
+    wait(200); tap('lapReset')
+    expect('a double tap wipes nothing', root.property('lapCount'), 3)
+    wait(3200); expect('the question goes', root.property('asking'), False)
+    tap('lapReset'); tap('startStop'); tap('startStop')
+    expect('Start takes the question back', (root.property('asking'), root.property('lapCount')), (False, 3))
+    tap('lapReset'); wait(600); tap('lapReset')
     expect('reset', (root.property('clockText'), root.property('lapCount')), ('00:00.00', 0))
     return bad + said
 

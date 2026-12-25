@@ -25,7 +25,7 @@ If `OpenIHU/sdk/lib` is missing, run `make -C OpenIHU/sdk libs` once.
    Read [`SLINT.md`](SLINT.md) before writing a component of your own: this renderer breaks ordinary Slint habits, mostly without an error.
 2. The app is these files: `ui/state.slint` (what it knows), `ui/main.slint` (tile, tabs), one `ui/<page>.slint` for each page, `src/lib.rs`
    (`start` loads what was saved and connects the callbacks; other `.rs` files beside it for logic), `tests/run.py`.
-   `ui/kit/`, `src/shell.rs`, `src/unit.rs` and `host/` are the same in every app: leave them alone, and report what they lack. `scripts/new-app.py --update fuel-log` brings them up to date.
+   `ui/kit/`, `src/shell.rs`, `src/unit.rs` and `host/` are the same in every app: leave them alone, and report what they lack. `scripts/new-app.py --update fuel-log` brings them up to date, and `host/net` and `host/car` if the app has them; it names the files that are the app's own and need a look.
 3. **Use it like a person** after each change:
 
    ```sh
@@ -65,9 +65,9 @@ It is made of the same kit. The app is GPL-3.0.
   `OpenIHU/sdk/spec/coredll.spec`; look any other up while running, as `unit::today()` does.
 - **No `std`:** use `core`, `alloc` and `no_std` crates. Threads and files come from `unit.rs`.
 - **Internet and position:** not in a new app, because no car has run our code for it yet (Weather, which asks the same way, works in one). The showcase tries both on its Car page. To use
-  it, copy `host/net/`, `src/net.rs` and `src/http.rs` from `apps/slint-showcase` (the Makefile then builds BearSSL in), add
-  `mod http;` and `mod net;` to `src/lib.rs`, put the app's own name in the two places in `net.c`, and see `car()` in the showcase's `src/lib.rs`; `net.rs` takes `log` and `now` from the root of the crate: `use shell::{log, now};`. Go online only when the user asks for it, and never log a position. The simulator plays the unit's firewall: `--net`, `--gps`.
-- **Whether the car drives, the unit's day or night setting, its language:** copy `host/car/` and `src/car.rs` in the same way, with `mod car;`; in the simulator `--car drives`, `--car night`. A call that the app makes by itself after a start needs the mark that `car.rs` keeps (`asking`), or a crash in it would come at every start. Other car data (car signals): not until a car has shown that the call works.
+  it, run `scripts/new-app.py --update FOLDER --add net`: it copies `host/net/`, `src/net.rs` and `src/http.rs` with the app's names (the Makefile then builds BearSSL in). Add
+  `mod http;` and `mod net;` to `src/lib.rs`, and see `car()` in the showcase's `src/lib.rs`; `net.rs` takes `log` and `now` from the root of the crate: `use shell::{log, now};`. Go online only when the user asks for it, and never log a position. The simulator plays the unit's firewall: `--net`, `--gps`.
+- **Whether the car drives, the unit's day or night setting, its language:** `--add car` copies `host/car/` and `src/car.rs`; add `mod car;`; in the simulator `--car drives`, `--car night`. A call that the app makes by itself after a start needs the mark that `car.rs` keeps on the disk during every such call (`asking`), or a crash in it would come at every start. Other car data (car signals): not until a car has shown that the call works.
 - **The open tile** is 748x576 at 8,320. Its top 179 pixels, `banner`, get no touches: `AppWindow` draws the logo and title there. Full screen is 748x856 at 10,56. One Slint `px` is 1.75 pixels.
 - **Drawing** is on the CPU. Nothing should move while nothing changes: the `idle` test holds the tile to that.
 - A panic is logged and ends the app. The log goes to a USB stick as `NAME.log`, the one of the run before as `NAME-before.log`.
@@ -79,6 +79,7 @@ It is made of the same kit. The app is GPL-3.0.
 | `ihu_look.py` finds nothing of a name | it prints the names that are there; a name of two things needs `#1` |
 | No text view, "does not tell what is on the screen" | the app has an old `src/shell.rs`: `scripts/new-app.py --update FOLDER` |
 | A Slint property from the docs is unknown | the docs are newer than the pinned 1.19.1; look in `~/.cargo/registry/src/*/i-slint-compiler-1.19.1/widgets/material` |
+| `ihu-a9-check` fails | a crate, C file or flag is for a newer processor than the IHU 3.0's: build that part for the Cortex-A9, as `rustflags.py` and the Makefile do |
 | `ihu-check` fails | an import or relocation the unit lacks: change the code, keep the check |
 | Makefile reports `sdiv`, `udiv` or `vfma` | code built for a newer processor; an IHU 3.0 crashes on it |
 | rustc rejects the target's flags | another nightly than the one in `rust-toolchain.toml` |

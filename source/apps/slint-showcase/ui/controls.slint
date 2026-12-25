@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { Button, CheckBox, ComboBox, ProgressIndicator, RadioGroup, Spinner, Switch } from "std-widgets.slint";
+import { Button, CheckBox, ComboBox, ProgressIndicator, RadioGroup, Spinner } from "std-widgets.slint";
 import { State } from "state.slint";
-import { Card, Field, Level, Look, Page, Stepper, Theme } from "kit/kit.slint";
+import { Card, Field, Level, Look, Page, Stepper, Theme, Toggle } from "kit/kit.slint";
 
 export component ControlsPage inherits Page {
     content-y <=> State.controls-y;
@@ -35,8 +35,11 @@ export component ControlsPage inherits Page {
             VerticalLayout {
                 horizontal-stretch: 1;
                 spacing: 4px;
-                Switch {
+                dark := Toggle {
+                    property <bool> now: !Theme.light;
+                    changed now => { self.checked = self.now; }        // a tap ends the binding below
                     text: "Dark colours";
+                    enabled: !State.follow;                            // the car decides
                     checked: !Theme.light;
                     toggled => { Look.mode = self.checked ? 0 : 1; Look.apply(); }
                 }
@@ -77,6 +80,6 @@ export component ControlsPage inherits Page {
     Card {
         title: "A note, kept for the next start";
         Field { name: "Note"; text <=> State.note; edited(t) => { State.save-note(t); } }
-        Field { title: "A number"; number: true; text <=> State.number; }
+        Field { title: "A number, not kept"; name: "A number"; number: true; text <=> State.number; }
     }
 }

@@ -8,6 +8,8 @@ export component Heading inherits Text {
     color: Theme.dim;
     font-size: 13px;
     font-weight: 500;
+    wrap: word-wrap;
+    min-width: 0px;                         // else a long title makes the whole page wider than the screen
 }
 
 // Running text. It wraps.
@@ -15,7 +17,7 @@ export component Body inherits Text {
     color: Theme.text;
     font-size: 14px;
     wrap: word-wrap;
-    min-width: 0px;                         // else one long word makes the whole page wider than the screen
+    min-width: 0px;
 }
 
 // Small running text for what may be left unread.
@@ -118,8 +120,8 @@ export component Fact inherits HorizontalLayout {
     in property <string> name;
     in property <string> value;
     spacing: 12px;
-    Text { text: root.name; color: Theme.dim; horizontal-stretch: 1; }
-    Text { text: root.value; color: Theme.text; horizontal-alignment: right; }
+    Text { text: root.name; color: Theme.dim; horizontal-stretch: 1; wrap: word-wrap; min-width: 0px; }
+    Text { text: root.value; color: Theme.text; horizontal-alignment: right; wrap: word-wrap; min-width: 0px; }
 }
 
 // How something went, with a dot. state: 0 not known, 1 good, 2 bad, 3 soon
@@ -135,7 +137,7 @@ export component Status inherits VerticalLayout {
             alignment: center;
             Rectangle { width: 12px; height: 12px; border-radius: 6px; background: root.state == 1 ? Theme.good : root.state == 2 ? Theme.bad : root.state == 3 ? Theme.soon : Theme.track; }
         }
-        Text { text: root.name; color: Theme.text; font-weight: 600; horizontal-stretch: 1; }
+        Text { text: root.name; color: Theme.text; font-weight: 600; horizontal-stretch: 1; wrap: word-wrap; min-width: 0px; }
     }
     if root.text != "": Text { text: root.text; color: Theme.text; wrap: word-wrap; min-width: 0px; }
     if root.detail != "": Note { text: root.detail; }

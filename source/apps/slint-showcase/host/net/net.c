@@ -29,7 +29,9 @@ static struct {
 static volatile int answer = -1;
 static void nothing(void *self) { (void)self; }
 static void stream_status(void *self, int status, const void *data, unsigned n) { (void)self; (void)data; (void)n; __atomic_store_n(&answer, status, __ATOMIC_RELEASE); }
-static void *const stream_table[4] = { (void *)nothing, (void *)nothing, (void *)stream_status, (void *)nothing };
+/* A destructor first. How many entries the unit's class has is not known, so there are more than any that was seen. */
+#define N (void *)nothing
+static void *const stream_table[24] = { N, N, (void *)stream_status, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N };
 static struct { void *const *table; } stream_callback = { stream_table };
 
 int net_ask(const char *host)
@@ -80,6 +82,7 @@ typedef struct {
 } Filter;
 _Static_assert(sizeof(Session) == 48 && sizeof(SubLayer) == 44 && sizeof(Condition) == 28 && sizeof(Filter) == 152, "as in fwpmtypes.h");
 
+enum { PACKAGE = 0x000000B5 };                          /* the app's own PackageID: two apps must not share the name of a rule */
 static HANDLE engine;
 static DWORD (*engine_close)(HANDLE);
 int net_firewall(int all)
@@ -88,7 +91,7 @@ int net_firewall(int all)
   static const Guid protocol = { 0x3971ef2b, 0x623e, 0x4f9a, { 0x8c, 0xb1, 0x6e, 0x79, 0xb8, 0x06, 0xb9, 0xa7 } };
   static const Guid port = { 0xc35a604d, 0xd22b, 0x4e1a, { 0x91, 0xb4, 0x68, 0xf6, 0x74, 0xee, 0x67, 0x4b } };
   static const Guid program = { 0xd78e1e87, 0x8644, 0x4ea5, { 0x94, 0x37, 0xd8, 0x09, 0xec, 0xef, 0xc9, 0x71 } };  /* ALE_APP_ID */
-  static const Guid ours = { 0x5e1a7b52, 0x90c4, 0x4d0e, { 0xa3, 0x1f, 0x6b, 0x28, 0xd4, 0x77, 0x0c, 0xb5 } };
+  static const Guid ours = { 0x5e1a7b52, 0x90c4, 0x4d0e, { 0xa3, 0x1f, 0x6b, 0x28, 0xd4, 0x77, 0x0c, PACKAGE } };
   static const struct { unsigned char protocol; unsigned short port; } let[2] = { { 6, 443 }, { 17, 53 } };
   static u64 most = ~0ull;
   DWORD (*open)(const wchar_t *, unsigned, void *, const Session *, HANDLE *), (*sublayer)(HANDLE, const SubLayer *, void *), (*add)(HANDLE, const Filter *, void *, u64 *);
@@ -179,7 +182,8 @@ static DWORD look_up(void *p)
 static int addresses(const char *host, unsigned *all, int *found)
 {
   Lookup *l = ihu_alloc(sizeof *l);                      /* zeroed */
-  if (!l || strlen(host) >= sizeof l->host) return -11001;
+  if (!l) return -NET_NO_MEMORY;
+  if (strlen(host) >= sizeof l->host) { ihu_free(l); return -11001; }
   memcpy(l->host, host, strlen(host));
   if (!host_thread(look_up, l)) { ihu_free(l); return -NET_NO_NAMES; }
   for (DWORD start = GetTickCount(); !__atomic_load_n(&l->state, __ATOMIC_ACQUIRE); Sleep(20))
@@ -197,6 +201,7 @@ int net_connect(const char *host, NetRoute *r)
   unsigned all[8];
   int e = addresses(host, all, &r->found);
   if (e) return e;
+  int refused = 0;
   e = 11001;
   for (int i = 0; i < r->found; i++) {                   /* the firewall may refuse one and let another through */
     unsigned s = ws.socket(2, 1, 6), yes = 1;
@@ -213,9 +218,10 @@ int net_connect(const char *host, NetRoute *r)
     }
     ihu_log(L"[net] address %d of %d: %d", i + 1, r->found, e);
     if (!e) return (int)s;
+    if (e == 10013) refused = 1;
     ws.close(s);
   }
-  return -e;
+  return refused ? -10013 : -e;                          /* a refusal tells more than what another address did */
 }
 
 /* ---- TLS 1.2, by BearSSL ---- */
@@ -296,7 +302,7 @@ int net_fetch(int socket, const char *host, const char *path, unsigned seconds, 
     e = br_ssl_engine_last_error(&s->c.eng);
     if (w.late) e = NET_TIMEOUT;
     ihu_free(s);
-  } else if (!e) e = NET_NO_RANDOM;
+  } else if (!e) e = NET_NO_MEMORY;
   ws.close((unsigned)socket);
   return e;
 }
@@ -316,7 +322,7 @@ static void fix(void *self, int x, int y, unsigned a, unsigned b, unsigned c, un
   __atomic_store_n(&fix_y, y, __ATOMIC_SEQ_CST);
   __atomic_store_n(&fix_n, k + 2, __ATOMIC_SEQ_CST);
 }
-static void *const loc_table[2] = { (void *)nothing, (void *)fix };
+static void *const loc_table[24] = { N, (void *)fix, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N };
 static struct { void *const *table; } loc_callback = { loc_table };
 
 int gps_start(void)

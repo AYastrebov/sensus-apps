@@ -167,6 +167,7 @@ unsafe impl Sync for Queue {} // the GUI thread only
 static LATER: Queue = Queue(RefCell::new(Vec::new()));
 
 /// Saves 0.7 s after the last change, for what changes with every key or tap: the disk is slow. GUI thread only.
+/// Use either this or `save` for a name, not both: what waits here would later replace what `save` wrote meanwhile.
 pub fn later(name: &'static str, bytes: Vec<u8>) {
     let mut q = LATER.0.borrow_mut();
     q.retain(|w| w.name != name);

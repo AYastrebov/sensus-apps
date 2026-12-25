@@ -19,7 +19,7 @@ static QString text(const wchar_t *s) { return QString::fromWCharArray((const us
 
 static void copy_file(const wchar_t *from, const wchar_t *to)
 {
-  static BYTE buf[4096];
+  BYTE buf[2048];                                        /* not static: host_fail may come from a second thread */
   DWORD n = 0, put = 0;
   HANDLE in = CreateFileW(from, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
   if (in == INVALID_HANDLE_VALUE) return;
@@ -29,6 +29,15 @@ static void copy_file(const wchar_t *from, const wchar_t *to)
     CloseHandle(out);
   }
   CloseHandle(in);
+}
+
+static DWORD size_of(const wchar_t *path)
+{
+  HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+  if (f == INVALID_HANDLE_VALUE) return 0;
+  DWORD n = GetFileSize(f, 0);
+  CloseHandle(f);
+  return n;
 }
 
 /* A USB stick is a folder \UH<number>; there is no other way to see a log in a car. The run before this one goes there
@@ -51,6 +60,24 @@ static void copy_log()
     copy_file(from, to);
   } while (FindNextFileW(h, &fd));
   FindClose(h);
+}
+
+/* Every ten seconds, as long as the app runs: the stick may come late. Written only if it is a new one or the log has grown. */
+static void copy_news()
+{
+  static DWORD last_size, last_sticks;
+  WIN32_FIND_DATAW fd;
+  wchar_t path[320];
+  DWORD sticks = 0;
+  HANDLE h = FindFirstFileW(L"\\UH*", &fd);
+  if (h != INVALID_HANDLE_VALUE) {
+    do for (const wchar_t *c = fd.cFileName; *c; c++) sticks = sticks * 31 + *c; while (FindNextFileW(h, &fd));
+    FindClose(h);
+  }
+  wsprintfW(path, L"%sdata\\view.log", g_base);
+  DWORD size = sticks ? size_of(path) : 0;
+  if (sticks && (sticks != last_sticks || size != last_size)) copy_log();
+  last_sticks = sticks; last_size = size;
 }
 
 /* ---- IVIExtension.dll, the app's side of the HMI. Loaded while running: where it is missing, the log says so. ---- */
@@ -160,7 +187,7 @@ protected:
         if (blank < 500) settle = SETTLE;
       }
     }
-    if (beats % 500 == 50 && beats < 15000) copy_log();  /* every ten seconds for five minutes */
+    if (beats % 500 == 50) copy_news();                  /* every ten seconds */
     if (beats % 50 == 0) guard_beat();
     if (shown) clock();
   }
@@ -324,5 +351,7 @@ extern "C" int ihu_main(void)
   else ihu_log(L"[host] main.qml did not load");
   shell->begin();
   ihu_log(L"[host] running");
-  return QGuiApplication::exec();
+  int code = QGuiApplication::exec();
+  guard_clear();                                         /* the unit has closed the app, or it has closed itself: no failure */
+  return code;
 }

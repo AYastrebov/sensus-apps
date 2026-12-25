@@ -11,6 +11,8 @@ PKG     := build/pkg
 VERSION := $(shell sed -n 's/^VersionName *= *\([^ ;]*\).*/\1/p' app.conf)
 include $(IHU_SDK)/sdk.mk
 .DEFAULT_GOAL := pkg
+# a program that fails a check must not lie there as if it were good
+.DELETE_ON_ERROR:
 # for the Cortex-A9 of the IHU 3.0 as well, see ../slint-showcase/Makefile
 IHU_CFLAGS := $(subst cortex-a15,cortex-a9,$(subst vfpv4-d16,vfpv3-d16,$(IHU_CFLAGS)))
 OBJ     := $(addprefix build/,host.o rt64.o crt0.o ihulib.o entry.o)
@@ -37,9 +39,7 @@ $(EXE): $(OBJ) $(QT)/libihu_qt.a
 	  $(IHU_SDK)/lib/libihu_coredll.a $(IHU_SDK)/lib/coredll.lib
 	python3 $(IHU_SDK)/tools/ihu-cefix.py $@
 	python3 $(IHU_SDK)/tools/ihu-check.py $@
-	@llvm-objdump -d --triple=thumbv7-windows-msvc --mcpu=cortex-a15 $(OBJ) 2>/dev/null | \
-	  awk '/^[0-9a-f]+ </ { data = /\.L(CPI|JTI)/ } !data && /[ \t](sdiv|udiv|vfn?m[as])[. \t]/ { print; bad = 1 } END { exit bad }' || \
-	  { echo "not for a Cortex-A9 (IHU 3.0)"; rm $@; exit 1; }
+	python3 $(ROOT)/tools/ihu-a9-check.py $@
 test: pkg
 	uv run --no-project --python 3.13 --with PySide6-Essentials tests/run.py $(PKG) build/test
 dist: pkg

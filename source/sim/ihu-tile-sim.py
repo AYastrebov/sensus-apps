@@ -56,6 +56,7 @@ class TileSim(S.Sim):
         self.signals = sorted(o.signal)
         self.holds = sorted(o.hold)
         self.mods, self.down = {}, False
+        self.beat, self.turning, self.nights, self.wide = 0, False, 0, False
         self.asked, self.permits, self.hosts, self.socks, self.wsa, self.fixes = None, set(), {}, {}, 0, None
         self.turn, self.cpus, self.gui = threading.RLock(), [], threading.get_ident()
         super().__init__(o)
@@ -210,13 +211,16 @@ class TileSim(S.Sim):
         if self.r32(session + 24) != 1: self.problem('the firewall rules would stay')
         self.w32(out, 0x7100)
         return 0
-    def n_FwpmEngineClose0(self, *_): self.permits.clear(); return 0
-    def n_FwpmSubLayerAdd0(self, *_): return 0
+    def n_FwpmEngineClose0(self, *_): self.permits.clear(); self.wide = False; return 0
+    def n_FwpmSubLayerAdd0(self, engine, s, *_):
+        if self.rd(s, 16)[-1] != self.o.id: self.problem('the firewall rules do not carry the PackageID of this app: PACKAGE in host/net/net.c')
+        return 0
     def n_FwpmFilterAdd0(self, engine, f, *_):
         flags, n, conds, action = (self.r32(f + i) for i in (24, 80, 84, 88))
         c = [self.rd(conds + 28 * i, 28) for i in range(n)]
-        if n == 3 and self.o.net == 'wide': return 0
+        if n == 3 and self.o.net in ('wide', 'names', 'half'): return 0
         if n == 3 and struct.unpack_from('<I', c[2], 20)[0] != 12: self.problem('the program in the rule is no blob')
+        if n == 2: self.wide = True
         if flags == 8 and action == 0x1002: self.permits.add(tuple(struct.unpack_from('<H', x, 24)[0] for x in c[:2]))
         print(f'sim: a rule for {"one program" if n == 3 else "all programs"}')
         return 0
@@ -237,10 +241,12 @@ class TileSim(S.Sim):
     def fail(self, e): self.wsa = e; return -1
     def n_gethostbyname(self, name, *_):
         host = self.cstr(name).decode()
+        if self.o.net == 'names' and not self.wide: self.wsa = 11001; return 0
         if self.o.net == 'slow': self.away(lambda: time.sleep(60))
         try: ips = [] if self.o.net == 'offline' else ['192.0.2.1'] if self.o.net in ('blocked', 'silent') else self.away(lambda: socket.gethostbyname_ex('github.com' if self.o.net == 'wrong' else host)[2])
         except OSError: ips = []
         if not ips: self.wsa = 11001; return 0
+        if self.o.net == 'half': ips = ['192.0.2.1', *ips[:1]]
         for ip in ips: self.hosts[ip] = host
         p = self.alloc(256)
         at = [p + 128 + 4 * i for i in range(len(ips[:8]))]
@@ -254,6 +260,7 @@ class TileSim(S.Sim):
     def n_ioctlsocket(self, *_): return 0
     def n_connect(self, s, a, n, *_):
         port, ip = struct.unpack('>H', self.rd(a + 2, 2))[0], socket.inet_ntoa(self.rd(a + 4, 4))
+        if self.o.net == 'half' and not self.wide and ip != '192.0.2.1': return self.fail(10061)      # one refused, one dead
         if self.o.net == 'blocked' or self.asked != self.hosts.get(ip) or (6, port) not in self.permits: return self.fail(10013)
         if self.o.net == 'silent':
             self.deaf = socket.create_server(('127.0.0.1', 0))
@@ -298,8 +305,9 @@ class TileSim(S.Sim):
     def q_0APS_UserDataSetting(self, this, *_): self.wr(this, b'\xaa' * 256); return this
     def q_1APS_UserDataSetting(self, *_): return 0
     def q_GetNightMode_APS_UserDataSetting(self, *_):
-        if self.car('dies'): print('sim: the night setting ends the app', flush=True); os._exit(0)
-        return 0xAB00 | (self.car('night') or self.car('dusk') and self.now() > 3)     # only the low byte counts
+        self.nights += 1
+        if self.car('dies') or self.car('dies-later') and self.nights == 2: print('sim: the night setting ends the app', flush=True); os._exit(0)
+        return 0xAB00 | (self.car('night') or self.car('dusk') and self.nights > 1)     # only the low byte counts
 
     def q_GetInstance_QVICIFHUInfo(self, *_): return 0x7003
     def q_AddEventCallback_QVICIFHUInfo(self, this, cb, *_):
@@ -375,8 +383,17 @@ class TileSim(S.Sim):
     def q_qInstallMessageHandler(self, f, *_): self.tell = f; return 0
     def LocalAlloc(self, flags, n, *_): return 0 if 'memory' in self.o.fail and self.now() > 2 else super().LocalAlloc(flags, n)
     def CreateFileW(self, name, access, *a):
+        n = self.wstr(name)
+        if n.startswith(self.package) and n.endswith('.exe') and not access & 0x40000000: return self.handle(open(self.o.exe, 'rb', buffering=0))     # its own program
         if 'disk' in self.o.fail and access & 0x40000000: self.last_error = 112; return S.INVALID
         return super().CreateFileW(name, access, *a)
+    def WriteFile(self, h, buf, n, put, *_):
+        f = self.handles[h]
+        if 'full' in self.o.fail and 'HDD3' in str(getattr(f, 'name', '')) and f.tell() + n > os.fstat(f.fileno()).st_size:
+            self.last_error = 112
+            if put: self.w32(put, 0)
+            return 0
+        return super().WriteFile(h, buf, n, put)
     def q_fromLocalFile_QUrl(self, ret, s, *_): self.new_string(ret, self.string(s)); return ret
     def q_1QUrl(self, *_): return 0
     def q_0QObject(self, o, *_): return o
@@ -518,12 +535,17 @@ class TileSim(S.Sim):
 
     def set_state(self, n):
         if IVI in self.o.without: return
+        if self.turning: self.todo.append(lambda: self.set_state(n)); return      # one after the other, as the HMI does it
+        self.turning = True
         def change(): self.place = PLACES[n]; print(f'sim: HMI state {n}'); self.waiting.append('did')
         self.waiting.append('will')
         self.emit('notifyWillSetWidgetState')
         self.todo.append(change)
         self.emit('notifyDidSetWidgetState')
-        self.todo.append(lambda: self.waiting and self.problem(f'the HMI got no answer to {self.waiting}'))
+        def over():
+            self.turning = False
+            if self.waiting: self.problem(f'the HMI got no answer to {self.waiting}')
+        self.todo.append(over)
 
     def touch(self, kind, x, y):
         x, y = int(x), int(y)
@@ -570,6 +592,7 @@ class TileSim(S.Sim):
         while True:
             self.pump()
             t = self.now()
+            if self.o.close_at and t >= self.o.close_at: print('sim: the unit closes the app'); return 0
             if self.script and t >= self.wake: self.wake = t + next(self.script)
             while self.states and self.states[0][0] <= t: self.set_state(int(self.states.pop(0)[1]))
             while self.signals and self.signals[0][0] <= t: self.emit(self.signals.pop(0)[1])
@@ -601,6 +624,7 @@ class TileSim(S.Sim):
             for b in self.beats:
                 if t >= b[0]:
                     b[0] = t + b[1]
+                    self.beat += 1
                     self.wr(self.args, struct.pack('<4I', b[2], self.args, 0, 0))
                     return self.r32(self.r32(b[2]) + 4 * 6)       # timerEvent: virtual function 6 of QObject
             if 'message' in self.o.fail and self.tell and t > 1:
@@ -704,6 +728,13 @@ class TileSim(S.Sim):
         self.touch(0, x, mid - half)
         yield 0.5
 
+    def ui_beats(self, n):
+        """waits until the app's own timer has fired n times, 50 a second at most: on a busy PC that takes longer"""
+        end = self.beat + n
+        for _ in range(3000):
+            if self.beat >= end: break
+            yield 0.01
+
     def ui_press(self, x, y, seconds=0.06):
         self.touch(1, x, y)
         yield seconds
@@ -717,10 +748,18 @@ class TileSim(S.Sim):
         return bool(hit)
 
     def ui_picture(self, name):
+        # The list and the picture must be of the same moment, also on a busy PC: what the app lists is the same before and after the picture.
         path = Path(self.o.out) / name
         things = yield from self.ui_see()
-        self.shots.insert(0, (0, str(path) + '.png'))
-        while self.shots and self.shots[0][1] == str(path) + '.png': yield 0.02
+        for _ in range(40):
+            yield from self.ui_beats(3)
+            for _ in range(50):                                    # what was wanted is drawn; something may move all the time, so not for ever
+                if not self.update_wanted and not self.todo: break
+                yield 0.01
+            frame, was = self.frame, things
+            things = yield from self.ui_see()
+            if things == was: break
+        S.write_png(str(path) + '.png', S.W, S.H, frame)
         Path(str(path) + '.json').write_text(json.dumps(dict(place=self.place[:4], banner=self.place[5] - self.place[1] if self.place[6] == 3 else 0, things=things), ensure_ascii=False, indent=1))
 
     def ui_steps(self):
@@ -730,24 +769,24 @@ class TileSim(S.Sim):
             try:
                 if do in ('tile', 'full', 'hide'):
                     self.set_state(dict(tile=3, full=4, hide=2)[do])
-                    yield 0.8
+                    yield from self.ui_beats(38)
                 elif do == 'wait': yield float(what)
                 elif do == 'tap':
                     x, y = yield from self.ui_find(what)
                     yield from self.ui_press(x, y)
-                    yield 0.6
+                    yield from self.ui_beats(28)
                 elif do == 'hold':
                     seconds, _, what = what.partition(' ')
                     x, y = yield from self.ui_find(what)
                     yield from self.ui_press(x, y, float(seconds))
-                    yield 0.6
+                    yield from self.ui_beats(28)
                 elif do == 'steal':                                # the unit takes the finger away, as for a swipe between its panes
                     x, y = yield from self.ui_find(what)
                     self.touch(1, x, y)
                     yield 0.1
                     self.touch(3, x, y)
                     self.down = False
-                    yield 0.6
+                    yield from self.ui_beats(28)
                 elif do == 'expect-disabled':
                     things = [t for t in (yield from self.ui_see()) if t['name'] == what and t['kind'] not in ('text', 'touch')]
                     if not things or 'd' not in things[0]['marks']: raise StepError(f'{what!r} is {"not disabled" if things else "not there"}')
@@ -764,7 +803,7 @@ class TileSim(S.Sim):
                         self.touch(2 if i else 1, x + 18 + (w - 36) * (0.5 + (float(part) - 0.5) * i / 5), y + h / 2)
                         yield 0.03
                     self.touch(0, x + 18 + (w - 36) * float(part), y + h / 2)
-                    yield 0.6
+                    yield from self.ui_beats(28)
                 elif do == 'type':
                     for c in what:
                         name = 'space' if c == ' ' else c
@@ -825,20 +864,21 @@ def main():
     ap.add_argument('--out', help='the folder for what the step `look NAME` writes: NAME.png and NAME.json')
     ap.add_argument('--signal', action='append', default=[], type=lambda s: (float(s.split(',')[0]), s.split(',')[1]), metavar='T,NAME', help='a signal without arguments from main.qml')
     ap.add_argument('--without', action='append', default=[], metavar='DLL', help='a DLL that cannot be loaded')
-    ap.add_argument('--net', choices=('unit', 'blocked', 'offline', 'wrong', 'silent', 'wide', 'slow', 'cut'), default='unit',
+    ap.add_argument('--net', choices=('unit', 'blocked', 'offline', 'wrong', 'silent', 'wide', 'names', 'half', 'slow', 'cut'), default='unit',
                     help='unit: connections pass once the app has asked as the unit wants it. blocked: never. offline: no names. wrong: another server answers. silent: nothing comes back. '
-                    'wide: a firewall rule for one program does not count. slow: names take a minute. cut: the line breaks after the first part of the answer')
-    ap.add_argument('--fail', action='append', default=[], choices=('memory', 'disk', 'paint', 'signal', 'message', 'thread', 'random'),
+                    'wide: a firewall rule for one program does not count. names: nor for the lookup. half: the first address is refused, the second is dead, until all programs may. slow: names take a minute. cut: the line breaks after the first part of the answer')
+    ap.add_argument('--fail', action='append', default=[], choices=('memory', 'disk', 'paint', 'signal', 'message', 'thread', 'random', 'full'),
                     help='memory: none left after 2 s. disk: nothing can be written. paint: Qt draws only after the window was shown a second time. signal: Qt refuses frameSwapped(). '
-                    'message: Qt has something to say. thread: there is no second one. random: no random numbers')
+                    'message: Qt has something to say. thread: there is no second one. random: no random numbers. full: files can be made, but take no more bytes')
     ap.add_argument('--date', type=lambda s: s.split('-'), metavar='YYYY-MM-DD', help="the unit's date")
     ap.add_argument('--gps-refuses', choices=('callback', 'request'), help='the unit takes only the other half of the wish for the position')
-    ap.add_argument('--car', action='append', default=[], choices=('drives', 'deaf', 'night', 'dusk', 'dies', 'no-leave', 'busy', 'no-sound', 'stuck', 'dumb', 'no-text'),
-                    help='drives: the car says so. deaf: it takes no listener. night, dusk: from the start, after 3 s. dies: the night setting ends the app. no-leave, busy: the second sound output is refused, at once or later. '
+    ap.add_argument('--car', action='append', default=[], choices=('drives', 'deaf', 'night', 'dusk', 'dies', 'dies-later', 'no-leave', 'busy', 'no-sound', 'stuck', 'dumb', 'no-text'),
+                    help='drives: the car says so. deaf: it takes no listener. night, dusk: from the start, from the second question on. dies, dies-later: the first or second question for the night setting ends the app. no-leave, busy: the second sound output is refused, at once or later. '
                     'no-sound: none opens. stuck: it never ends. dumb: no speech. no-text: speech starts and takes no text')
     ap.add_argument('--gps', type=nums(2), metavar='LAT,LON', help='the position, once a second; without it none ever comes')
     ap.add_argument('--uptime', type=float, default=600, help='seconds the unit has been on when the app starts')
     ap.add_argument('--exit-after', type=float)
+    ap.add_argument('--close-at', type=float, help='seconds after which Qt ends the app in good order; --exit-after ends it as a crash would')
     ap.add_argument('--root', default=HERE / 'root')
     ap.add_argument('--sdk', default=HERE.parent / 'OpenIHU/sdk')
     ap.add_argument('--cpu', choices=('a9', 'a15'), default='a9', help='a9 is the IHU 3.0 and the stricter one, a15 the 3.2')

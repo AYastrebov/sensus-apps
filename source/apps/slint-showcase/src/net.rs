@@ -33,6 +33,8 @@ const DOING: [&str; 4] = ["Asks the unit", "Opens the firewall", "Connects", "Do
 
 const TOO_SLOW: i32 = 1003;
 const REFUSED: i32 = 10013;
+const NO_NAMES: i32 = 2;
+const NO_MEMORY: i32 = 1004;
 const CLOSED: i32 = 31; // without TLS's goodbye
 struct Outcome { tries: u32, answer: Option<i32>, all: bool, firewall: i32, route: Route, socket: i32, tls: i32, text: String, bytes: u32, ms: u32 }
 
@@ -85,8 +87,9 @@ fn fetch(t: &Target, asked: bool, step: impl Fn(u32)) -> Outcome {
             step(2);
             o.tries += 1;
             o.socket = net_connect(host.as_ptr(), &mut o.route);
-            if o.socket == -REFUSED && !o.all {
-                // the unit does not go by the rule for this program alone: for all of them, then, until the end of this site
+            if !o.all && matches!(-o.socket, REFUSED | NO_NAMES | 11001..=11004) {
+                // The unit does not go by the rule for this program alone, for the connection or already for the lookup, which another program may do:
+                // for all of them, then, until the end of this site
                 net_firewall_end();
                 o.all = true;
                 o.firewall = net_firewall(1);
@@ -110,7 +113,8 @@ fn judge(t: &Target, o: &Outcome) -> (bool, String) {
     if o.socket < 0 {
         return (false, match -o.socket {
             1 => "The unit has no sockets for apps".into(),
-            2 => "No connection: the address lookup got no answer in 10 s".into(),
+            NO_NAMES => "No connection: the address lookup got no answer in 10 s".into(),
+            NO_MEMORY => "The unit has no memory left".into(),
             REFUSED => "Blocked by the unit (10013)".into(),
             e @ (11001..=11004) => format!("No connection: the address is not found ({e})"),
             e => format!("No connection ({e})"),
@@ -124,6 +128,7 @@ fn judge(t: &Target, o: &Outcome) -> (bool, String) {
         // BearSSL: the certificate is not valid at this time
         54 => return (false, format!("Certificate refused: the unit's date is {}-{:02}-{:02}", date[0], date[1], date[3])),
         1001 => return (false, "The unit gives no random numbers".into()),
+        NO_MEMORY => return (false, "The unit has no memory left".into()),
         1002 => return (false, "The unit gives no time".into()),
         TOO_SLOW => return (false, "Too slow: stopped after 20 s".into()),
         e @ 32..=63 => return (false, format!("Certificate refused ({e})")),

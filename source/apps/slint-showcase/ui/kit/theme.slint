@@ -4,6 +4,7 @@ import { Palette } from "std-widgets.slint";
 // The look the user chose. src/shell.rs keeps it for the next start. Change a value, then call apply().
 export global Look {
     in-out property <int> mode;             // 0 dark, 1 light, 2 night
+    in-out property <int> own: -1;          // the user's mode while something else sets `mode`, such as the car's night setting; it is what gets saved
     in-out property <int> accent;           // which of `accents`
     in-out property <int> corners;          // 0 round, 1 small, 2 square
     out property <[string]> names: ["Violet", "Orange", "Blue", "Green", "Red", "Teal"];

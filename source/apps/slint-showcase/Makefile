@@ -15,6 +15,8 @@ PKG     := build/pkg
 VERSION := $(shell sed -n 's/^VersionName *= *\([^ ;]*\).*/\1/p' app.conf)
 include $(IHU_SDK)/sdk.mk
 .DEFAULT_GOAL := pkg
+# a program that fails a check must not lie there as if it were good
+.DELETE_ON_ERROR:
 # The IHU 3.0 has a Cortex-A9: no divide instruction, no fused multiply-add. A program for the 3.2's A15 crashes there.
 IHU_CFLAGS := $(subst cortex-a15,cortex-a9,$(subst vfpv4-d16,vfpv3-d16,$(IHU_CFLAGS)))
 OBJ     := $(addprefix build/,host.o screen.o rt64.o start.o ihulib.o entry.o) $(patsubst host/car/%.c,build/%.o,$(wildcard host/car/*.c))
@@ -61,9 +63,7 @@ $(EXE): $(OBJ) $(RUST) $(QT)/libihu_qt.a $(TLS)
 	  $(IHU_SDK)/lib/libihu_coredll.a $(IHU_SDK)/lib/coredll.lib
 	python3 $(IHU_SDK)/tools/ihu-cefix.py $@
 	python3 $(IHU_SDK)/tools/ihu-check.py $@
-	@llvm-objdump -d --triple=thumbv7-windows-msvc --mcpu=cortex-a15 $(OBJ) $(RUST) $(TLS) 2>/dev/null | \
-	  awk '/^[0-9a-f]+ </ { data = /\.L(CPI|JTI)/ } !data && /[ \t](sdiv|udiv|vfn?m[as])[. \t]/ { print; bad = 1 } END { exit bad }' || \
-	  { echo "not for a Cortex-A9 (IHU 3.0)"; rm $@; exit 1; }
+	python3 $(ROOT)/tools/ihu-a9-check.py $@
 run: pkg
 	$(ROOT)/sim/ihu-tile-sim.py $(PKG)/showcase.exe
 # the app as text, with the mistakes in its screens: make look STEPS="full 'tap Add' look"
@@ -74,10 +74,10 @@ test: pkg
 # pictures for the README of the store repository
 shots: pkg
 	uv run --no-project --python 3.13 --with pillow tests/shots.py $(PKG) build/shots
-THIRD-PARTY.md: Cargo.lock licences.py ; python3 licences.py
+THIRD-PARTY.md: Cargo.lock licences.py $(wildcard host/net) $(if $(BEARSSL),$(BEARSSL)/LICENSE.txt) ui/fonts/LICENSE.txt ; python3 licences.py
 # the source zip holds all that a build needs besides the Rust crates, which Cargo.lock names
 SRC := slint-showcase-$(VERSION)-source
-FILES := apps/slint-showcase $(if $(BEARSSL),third_party/bearssl) tools/ihu-manifest.py sim/ihu-sim.py sim/ihu-tile-sim.py sim/ihu_look.py sim/ihu_loop.py sim/ihu_trouble.py sim/ihu_cover.py $(addprefix OpenIHU/sdk/,crt include spec tools runtime Makefile sdk.mk LICENSE)
+FILES := apps/slint-showcase $(if $(BEARSSL),third_party/bearssl) tools/ihu-manifest.py tools/ihu-a9-check.py tools/test.py sim/ihu-sim.py sim/ihu-tile-sim.py sim/ihu_look.py sim/ihu_loop.py sim/ihu_trouble.py sim/ihu_cover.py $(addprefix OpenIHU/sdk/,crt include spec tools runtime Makefile sdk.mk LICENSE)
 dist: pkg
 	mkdir -p dist && rm -rf dist/$(SRC)* dist/slint-showcase-$(VERSION).zip
 	cd $(PKG) && zip -qrX $(CURDIR)/dist/slint-showcase-$(VERSION).zip .

@@ -3530,7 +3530,7 @@ dependencies = [
 
 [[package]]
 name = "slint-showcase"
-version = "0.1.7-beta"
+version = "0.1.8-beta"
 dependencies = [
  "i-slint-core",
  "slint",

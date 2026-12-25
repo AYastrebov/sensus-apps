@@ -100,7 +100,7 @@ fn look(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
     l.on_changed_by_user(move || {
         let Some(ui) = weak.upgrade() else { return };
         let l = ui.global::<Look>();
-        unit::later("look", format!("{} {} {}", l.get_mode(), l.get_accent(), l.get_corners()).into_bytes());
+        unit::later("look", format!("{} {} {}", if l.get_own() < 0 { l.get_mode() } else { l.get_own() }, l.get_accent(), l.get_corners()).into_bytes());
     });
 }
 
@@ -160,8 +160,8 @@ fn look(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
 /// Brings the news of second threads, also while the tile is closed.
 #[no_mangle] pub extern "C" fn app_poll() { unit::poll() }
 #[no_mangle] pub extern "C" fn app_hidden() {
-    unit::flush();
     if let Some(a) = shell() { <crate::AppHooks as Hooks>::hidden(&a.ui) }
+    unit::flush(); // last: the app may have put something aside just now
 }
 
 /// Moves timers and animations on.

@@ -13,6 +13,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -77,7 +78,7 @@ USE = {
     'choice from a list': (['full', 'tap Göteborg', 'look open', 'tap Ghent', 'expect Ghent', 'expect-not Torslanda'],),
     'stepper': (['full', *['tap More degrees'] * 7, 'expect 28', 'expect-disabled More degrees', *['tap Less degrees'] * 2, 'expect 26'],),
     'keyboard': (['full', 'tap Note', 'expect Backspace', 'look typing', 'type Hió 1', 'tap Backspace', 'tap Done', 'expect Hió', 'expect-not Backspace'], {}, (),
-                 lambda d: saved(d, 'note') == {'note.a': 'Hió '.encode()} or saved(d, 'note')),
+                 lambda d: newest_of(d, 'note') == 'Hió '.encode() or saved(d, 'note')),
     'number pad': (['full', 'tap A number', 'look number', 'type 5.5', 'tap Done', 'expect 5.5', 'expect-not Backspace', 'look end'],),
     # the page makes room for the keyboard, and is back in its place after it
     'keyboard gives the page back': (['full', 'scroll down', 'scroll down', 'look before', 'tap A number', 'look during', 'tap Done', 'look after'], {}, (),
@@ -118,11 +119,13 @@ USE = {
     **{f'gps: {half} refused': (['full', 'tap Car', 'tap Show', 'expect This unit does not give it', 'wait 1.5', 'expect-not 55.6'], {}, ('--gps', '55.6,13', '--gps-refuses', half)) for half in ('callback', 'request')},
     'gps: ends with the page': (['full', 'tap Car', 'tap Show', 'expect 55.6', 'tap About', 'tap Car', 'expect Show'], {}, ('--gps', '55.6,13')),
     'gps: ends when the app is hidden': (['full', 'tap Car', 'tap Show', 'expect 55.6', 'hide', 'wait 1'], {}, ('--gps', '55.6,13')),
-    'night: like the car': (['full', 'tap Theme', 'tap Day and night like the car', 'expect The car says: day', 'expect-not Dark', 'look day', 'wait 10', 'expect The car says: night', 'look night', 'tap Day and night like the car', 'expect Dark', 'look own'],
+    'night: like the car': (['full', 'tap Theme', 'tap Day and night like the car', 'expect The car says: day', 'expect-not Dark', 'look day', 'hide', 'full', 'expect The car says: night', 'look night', 'tap Day and night like the car', 'expect Dark', 'look own'],
                             {}, ('--car', 'dusk'), lambda d: [picture(d / f'{n}.png').getpixel((14, 60))[0] for n in ('day', 'night', 'own')] == [239, 0, 41] or [picture(d / f'{n}.png').getpixel((14, 60)) for n in ('day', 'night', 'own')]),
     'night: kept, with the own look': (['full', 'tap Theme', 'expect The car says: night', 'tap Day and night like the car', 'expect Light'], {'follow.a': record(1, b'1 1'), 'look.a': record(1, b'2 0 0')}, ('--car', 'night'),
                                        lambda d: b'0 1' in saved(d, 'follow').values() and b'1 0 0' in saved(d, 'look').values() or (saved(d, 'follow'), saved(d, 'look'))),
     'night: saved once it works': (['full', 'tap Theme', 'tap Day and night like the car', 'wait 1.2', 'expect-on Day and night like the car'], {}, (), lambda d: saved(d, 'follow') == {'follow.a': b'1 0'} or saved(d, 'follow')),
+    'night: the user\'s own look is what gets saved': (['full', 'tap Theme', 'expect The car says: night', 'tap Blue', 'wait 1', 'tap Controls', 'expect-disabled Dark colours'], {'follow.a': record(1, b'1 1'), 'look.a': record(1, b'1 0 0')}, ('--car', 'night'),
+                                                     lambda d: newest_of(d, 'look') == b'1 2 0' or saved(d, 'look')),
     'night: the mark goes when all is well': (['full', 'tap Theme', 'wait 6', 'expect-on Day and night like the car'], {'follow.a': record(1, b'1 0')}, (), lambda d: newest_of(d, 'asking') == b'0' or saved(d, 'asking')),
     'night: the mark goes when the app is hidden': (['full', 'hide', 'wait 0.3'], {'follow.a': record(1, b'1 0')}, (), lambda d: newest_of(d, 'asking') == b'0' or saved(d, 'asking')),
     'night: a full disk': (['full', 'tap Theme', 'tap Day and night like the car', 'expect The disk is full', 'expect-off Day and night like the car'], {}, ('--fail', 'disk'), lambda d: 'asks for the night setting' not in (d / 'log.txt').read_text() or 'it asked without a mark'),
@@ -300,7 +303,9 @@ CAR = {      # simulator arguments, seconds, texts in the log, texts not in it
     'wrong date': (GO + '--date 2020-01-01', 24, both("Certificate refused: the unit's date is 2020-01-01"), ['Works']),
     'silent': (GO + '--net silent', 26, ['raw.githubusercontent.com: Too slow: stopped after 20 s', 'tries 2'], ['Works']),
     'rule for one program does not count': (GO + '--net wide', 24, [*both('Works'), 'open for all'], []),
-    'slow lookup': (GO + '--net slow', 26, both('No connection: the address lookup got no answer in 10 s'), []),
+    'the lookup needs the rule for all': (GO + '--net names', 24, [*both('Works'), 'open for all'], []),
+    'one address refused, one dead': (GO + '--net half', 24, [*both('Works'), 'open for all'], []),
+    'slow lookup': (GO + '--net slow', 46, both('No connection: the address lookup got no answer in 10 s'), []),
     'cut off': (GO + '--net cut', 24, ['raw.githubusercontent.com: The download was cut off'], ['raw.githubusercontent.com: Works']),
     'no sockets': (GO + '--without ws2.dll --without fwpuclnt.dll --without qtvictoriaif.dll', 4, both('The unit has no sockets'), ['Works']),
     'no random numbers': (GO + '--fail random', 24, both('The unit gives no random numbers'), ['Works']),
@@ -309,13 +314,47 @@ CAR = {      # simulator arguments, seconds, texts in the log, texts not in it
 
 def deadly():
     """a night setting that ends the app must not do so at every start"""
-    d = folder('deadly night', {'follow.a': record(1, b'1 0'), 'look.a': record(1, b'0 0 0')})
+    d = folder('deadly night', {'follow.a': record(1, b'1 1'), 'look.a': record(1, b'1 0 0')})
     run = lambda n, steps, *args: ihu_look.run(APP, steps, d / n, keep=d / 'root', args=args)[0]
     first = run('first', ['full', 'tap Theme', 'look'], '--car', 'dies')
-    again = run('again', ['full', 'tap Theme', 'expect-off Day and night like the car', 'expect Turned off: the app ended', 'expect Dark', 'look', 'wait 1'], '--car', 'dies')
+    again = run('again', ['full', 'tap Theme', 'expect-off Day and night like the car', 'expect Turned off: the app ended', 'expect Light', 'look', 'wait 1'], '--car', 'dies')
     later = run('later', ['full', 'tap Theme', 'expect-off Day and night like the car', 'expect-not Turned off', 'tap Day and night like the car', 'expect The car says: day'])
     bad = ['the simulator did not end the app'] * ('ends the app' not in first) + ['it asks again at the next start'] * ('ends the app' in again)
+    bad += [f'the look afterwards: {m}' for f in (d / 'again').glob('*.json') for m in ihu_look.mistakes(f, APP)]
     return bad + [f'{n}: {ln}' for n, log in (('again', again), ('later', later)) for ln in log.splitlines() if WRONG.search(ln)]
+
+
+def deadly_later():
+    """the same for a question that is not the first of its run"""
+    d = folder('deadly later', {'follow.a': record(1, b'1 0')})
+    run = lambda n, steps, *args: ihu_look.run(APP, steps, d / n, keep=d / 'root', args=args)[0]
+    first = run('first', ['full', 'hide', 'full', 'wait 3'], '--car', 'dies-later')
+    again = run('again', ['full', 'tap Theme', 'expect-off Day and night like the car', 'expect Turned off: the app ended'], '--car', 'dies-later')
+    return ['the simulator did not end the app'] * ('ends the app' not in first) + [ln for ln in again.splitlines() if WRONG.search(ln)]
+
+
+def short_runs():
+    """one run that ends soon after the question may be the ignition; two in a row are taken for the question's fault"""
+    d = folder('short runs', {'follow.a': record(1, b'1 0')})
+    run = lambda n, steps: ihu_look.run(APP, steps, d / n, keep=d / 'root')[0]
+    logs = [run('one', ['full']), run('two', ['full', 'tap Theme', 'expect-on Day and night like the car']), run('three', ['full', 'tap Theme', 'expect-off Day and night like the car', 'expect Turned off'])]
+    return [ln for log in logs for ln in log.splitlines() if WRONG.search(ln)]
+
+
+def late_stick():
+    """a USB stick that comes while the app runs gets the log, and gets it again only when there is more in it"""
+    d = folder('late stick')
+    (d / 'root/UH1').rmdir()
+    p = subprocess.Popen([str(SIM), str(pkg / 'showcase.exe'), '--root', str(d / 'root'), '--state', '0.3,3', '--state', '13,2', '--exit-after', '35'], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+    f, seen = d / 'root/UH1/SlintShowcase.log', []
+    time.sleep(4); (d / 'root/UH1').mkdir()
+    while p.poll() is None:
+        t = f.stat().st_mtime_ns if f.exists() else 0
+        if t and t not in seen: seen.append(t)
+        time.sleep(0.05)
+    whole = lambda x: (d / 'root' / DATA / 'view.log').read_bytes().startswith(x) and b'hidden' in x
+    bad = ['the stick has no log, or not the last of it'] * (not f.exists() or not whole(f.read_bytes()))
+    return bad + [f'the log was written {len(seen)} times'] * (len(seen) != 2)
 
 
 def letters():
@@ -376,7 +415,7 @@ def qml():
 shutil.rmtree(out, ignore_errors=True)
 out.mkdir(parents=True)
 JOBS = {**{n: lambda n=n: use(n) for n in USE}, **{n: lambda n=n: drawn(n) for n in DRAWN}, **{n: lambda n=n: timed(n) for n in TIMED},
-        'damaged look': damaged, 'night: a question that ends the app': deadly, 'trouble': lambda: ihu_trouble.check(pkg, out / 'trouble'), 'loop': lambda: ihu_loop.check(pkg, out / 'loop'),
+        'damaged look': damaged, 'night: a question that ends the app': deadly, 'night: a later question that ends the app': deadly_later, 'night: runs that end early': short_runs, 'late stick': late_stick, 'trouble': lambda: ihu_trouble.check(pkg, out / 'trouble'), 'loop': lambda: ihu_loop.check(pkg, out / 'loop'),
         'files and threads by themselves': lambda: ihu_look.rust(APP / 'tests/unit.rs', out / 'unit-test'), 'web answers by themselves': lambda: ihu_look.rust(APP / 'src/http.rs', out / 'http-test'),
         'division by itself': division}
 def tried(f):

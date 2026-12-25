@@ -10,13 +10,13 @@ simulator only. Use it while parked. The app does not change the car's settings.
 **Start** is pressed on the Car page: one download each from raw.githubusercontent.com and api.open-meteo.com (for a fixed place, Berlin), while a
 temporary rule opens the unit's firewall (TCP 443 and UDP 53) for this program or, if the unit does not accept that, for all programs on it. The position is asked for with **Show**, and only shown: not sent, saved or logged.
 **Listen** hears whether the car drives, and locks the other pages meanwhile, until you stop it or close the app.
-**Read** shows the unit's day or night setting and the number of its language; **Day and night like the car** on the Theme page follows the first; should the question ever end the app, the switch is off at the next start. The app
-writes a log, the chosen theme and your note to its own `data` folder and, if a USB stick is plugged in, to `SlintShowcase.log` on the stick, with the log of the run before in
+**Read** shows the unit's day or night setting and the number of its language; **Day and night like the car** on the Theme page follows the first; should the app end during that question, or twice in a row right after it, the switch is off at the next start. The app
+writes a log, the chosen theme and your note to its own `data` folder and, if a USB stick is plugged in at any time while it runs, to `SlintShowcase.log` on the stick within ten seconds, with the log of the run before in
 `SlintShowcase-before.log`.
 
 **IHU versions:** the way it starts follows apps that run on an IHU 3.2, so only that is listed. The program is built for the older
 processor of the IHU 3.0 as well, and is tested on both processors in the simulator. It has no background service, so the unit never
-starts it by itself. If Homebrew starts it with the car and it ends early three times in a row, it does nothing during the unit's first five minutes.
+starts it by itself. If Homebrew starts it with the car and it fails early three times in a row, it does nothing during the unit's first five minutes; an update gets a new try.
 
 ## How it works
 
@@ -42,7 +42,7 @@ make -C OpenIHU/sdk libs
 cd apps/slint-showcase
 make            # build/pkg, the package
 make run        # in the simulator: click to touch; F full screen, T tile, H hide (needs uv)
-make test       # all tests, about 3 minutes (needs uv and the internet); ONLY=gps for those whose name starts so
+make test       # all tests, about 4 minutes (needs uv and the internet); ONLY=gps for those whose name starts so
 make look       # each screen as text and picture, with the mistakes in it (needs uv)
 make shots      # build/shots, a picture of every page (needs uv and the internet)
 make dist       # zips

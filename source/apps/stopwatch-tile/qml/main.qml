@@ -24,21 +24,27 @@ Item {
     property double lapStart: 0
     property int lapCount: 0
     property string clockText: format(elapsed)
+    property bool asking: false             // the first tap on Reset asks, the second one does it
+    property int askedAt: 0
 
     onTickChanged: count()
 
     function count() {
         if (running) elapsed += (tick - lastTick) | 0;
+        if (asking && ((tick - askedAt) | 0) > 3000) asking = false;
         lastTick = tick;
     }
-    function startOrStop() { count(); running = !running; }
+    function startOrStop() { count(); asking = false; running = !running; }
     function lapOrReset() {
         if (running) {
             lapCount += 1;
             laps.insert(0, { number: lapCount, lap: format(elapsed - lapStart), total: format(elapsed) });
             lapStart = elapsed;
             if (laps.count > 99) laps.remove(99);
-        } else {
+        } else if (!asking) {
+            if (elapsed > 0) { askedAt = tick; asking = true; }
+        } else if (((tick - askedAt) | 0) > 400) {          // a tap meant for Lap, or a double tap, wipes nothing
+            asking = false;
             elapsed = 0; lapStart = 0; lapCount = 0; laps.clear();
         }
     }
@@ -113,8 +119,8 @@ Item {
             }
             Button {
                 objectName: "lapReset"
-                label: root.running ? "Lap" : "Reset"
-                base: "#404040"
+                label: root.running ? "Lap" : root.asking ? "Sure?" : "Reset"
+                base: root.asking ? "#a83232" : "#404040"
                 onTapped: root.lapOrReset()
             }
         }

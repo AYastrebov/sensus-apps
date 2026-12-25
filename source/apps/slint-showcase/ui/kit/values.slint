@@ -8,7 +8,7 @@ export component Stat inherits VerticalLayout {
     in property <string> name;
     alignment: center;
     horizontal-stretch: 1;
-    Text { text: root.name; color: Theme.dim; font-size: 13px; font-weight: 500; }
+    Text { text: root.name; color: Theme.dim; font-size: 13px; font-weight: 500; wrap: word-wrap; min-width: 0px; }
     HorizontalLayout {
         alignment: start;
         spacing: 6px;
@@ -24,7 +24,7 @@ export component Dial inherits Rectangle {
     in property <string> unit;
     in property <float> top: 100;
     in property <bool> small;
-    property <float> shown: max(0, min(1, root.value));
+    property <float> shown: root.value > 0 ? min(1, root.value) : 0;     // 0 also for 0/0, which is no number
     property <float> arc: max(0.004, root.shown);
     property <float> r: 50 - root.thickness / root.width * 50;
     animate shown { duration: 700ms; easing: ease-out-quart; }
@@ -75,7 +75,7 @@ component Bar inherits Rectangle {
         background: Theme.track;
         clip: true;
         Rectangle {
-            property <length> level: max(26px, parent.height * root.value);
+            property <length> level: max(26px, parent.height * (root.value > 0 ? min(1, root.value) : 0));
             animate level { duration: 700ms; easing: ease-out-back; }
             y: parent.height - self.height;
             height: max(26px, self.level);

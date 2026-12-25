@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import subprocess
+import struct
 import sys
 import tempfile
 from pathlib import Path
@@ -51,6 +52,29 @@ def manifests():
         ('a second program', 'helper.bin: a package holds one', dict(files={'qml/helper.bin': b'MZ\x90'}))]:
         d, code, out = package(name.replace(' ', '-'), **args)
         check(f'manifest refuses {name}', code and said in out and not (d / 'ManifestFile.ini').exists(), out)
+
+
+def a9():
+    """ihu-a9-check.py on programs of a few instructions"""
+    def exe(*halfwords):
+        code = struct.pack(f'<{len(halfwords)}H', *halfwords)
+        head = bytearray(b'MZ' + bytes(58) + struct.pack('<I', 64) + b'PE\0\0' + struct.pack('<HHIIIHH', 0x1C4, 1, 0, 0, 0, 224, 0) + bytes(224))
+        struct.pack_into('<I', head, 64 + 52, 0x10000)
+        f = tmp / 'a9.exe'
+        f.write_bytes(head + b'.text\0\0\0' + struct.pack('<4I', len(code), 0x1000, len(code), len(head) + 40) + bytes(12) + struct.pack('<I', 0x60000020) + code)
+        return tool(ROOT / 'tools/ihu-a9-check.py', f)
+    POOL = (0x4801, 0x4770, 0xBF00, 0xBF00, 0x1234, 0x5678)      # ldr r0, [pc, #4]; bx lr; two nops; a constant
+    for name, words in {'sdiv behind a constant': (*POOL, 0xFB90, 0xF0F1), 'sdivne': (0xBF18, 0xFB90, 0xF0F1), 'udiv': (0xFBB0, 0xF0F1), 'vfma': (0xEEA0, 0x0A81), 'vfmaeq': (0xBF08, 0xEEA0, 0x0A81), 'vfnms': (0xEE90, 0x0A81)}.items():
+        code, out = exe(*words)
+        check(f'a9 check refuses {name}', code and 'lacks' in out, out)
+    code, out = exe(*POOL, 0xF000, 0xFB9A, 0xF7FF, 0xFFFE)       # two calls, one after the other
+    check('a9 check: a good one', code == 0 and 'OK' in out, out)
+    code, out = tool(ROOT / 'tools/ihu-a9-check.py', tmp / 'nothing.exe')
+    check('a9 check refuses a file that is not there', code and 'nothing.exe' in out, out)
+    # a program that failed a check must be gone, or the next make takes it for good
+    for m in ROOT.glob('apps/*/Makefile'):
+        s = m.read_text()
+        if 'ihu-check.py' in s and m.parent.name not in ('stopwatch', 'stopwatch-qml', 'slint-spike'): check(f'{m.parent.name}: a refused program is deleted', '.DELETE_ON_ERROR:' in s and 'ihu-a9-check.py' in s)
 
 
 def usb():
@@ -104,9 +128,27 @@ def new_app():
     mine = {f: read(f) for f in own}
     code, out = make('--update', 'fuel-log')
     check('new-app --update: the shared files are the new ones', code == 0 and all(read(f) == before[f] for f in shared) and not (app / 'ui/kit/old.slint').exists(), [out, *(f for f in shared if read(f) != before[f])])
+    lock = re.search(r'name = "fuellog"\nversion = "([^"]+)"|name = "fuel-log"\nversion = "([^"]+)"', before.get('Cargo.lock') or read('Cargo.lock'))
+    check('new-app: Cargo.lock has its version', lock and '0.1.0-beta' in lock.groups(), lock)
     check("new-app --update: the app's own files stay", all(read(f) == mine[f] for f in own), [f for f in own if read(f) != mine[f]])
 
+    code, out = make('--update', 'fuel-log', '--add', 'net')
+    net = 'host/net/net.c'
+    check('new-app --add net: with its own names', code == 0 and 'PACKAGE = 0x000000BF' in read(net) and 'Fuel Log' in read(net) and 'howcase' not in read(net) and (app / 'src/net.rs').exists() and (app / 'src/http.rs').exists(), out)
+    was = read(net)
+    for f in (net, 'src/net.rs'): (app / f).write_text(read(f) + '// changed')
+    code, out = make('--update', 'fuel-log')
+    check('new-app --update: host/net too, but not src/net.rs, and it says so', code == 0 and read(net) == was and read('src/net.rs').endswith('// changed') and 'src/net.rs' in out, out)
+    (app / 'app.conf').write_text(read('app.conf').replace('= Fuel Log', '= Fuel Book'))
+    app.rename(root / 'apps/other')
+    code, out = make('--update', 'other')
+    now = lambda f: (root / 'apps/other' / f).read_text(encoding='utf-8')
+    check('new-app --update: program and log keep their names in an app that got new ones', code == 0 and 'FuelLog.log' in now('host/host.cpp') and 'fuellog.lib' in now('Makefile'), out)
+    shutil.copytree(root / 'apps/slint-showcase', root / 'apps/lab')
+    code, out = make('--update', 'lab')
+    check('new-app refuses to update a copy of the showcase', code and 'was not made by' in out, out)
 
-try: manifests(); usb(); new_app()
+
+try: manifests(); a9(); usb(); new_app()
 finally: shutil.rmtree(tmp, ignore_errors=True)
 sys.exit(bool(bad))

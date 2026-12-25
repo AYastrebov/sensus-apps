@@ -3,6 +3,7 @@
 
   new-app.py "Fuel Log" --id 0xB7 --author NAME [--folder fuel-log] [--summary "What it does"]
   new-app.py --update fuel-log      brings the shared files of an app there up to date: ui/kit, shell.rs, unit.rs, host, Makefile, build files
+  new-app.py --update fuel-log --add net     the internet and the position as well: host/net, src/net.rs, src/http.rs; `car`: host/car, src/car.rs
 
 The host, build files and fonts are copied from apps/slint-showcase, the app itself comes from ../assets."""
 import argparse
@@ -26,13 +27,16 @@ ap.add_argument('--author', help='as people see it in the store')
 ap.add_argument('--folder')
 ap.add_argument('--summary', default='')
 ap.add_argument('--update', metavar='FOLDER')
+ap.add_argument('--add', action='append', default=[], choices=('net', 'car'))
 o = ap.parse_args()
 
+if o.add and not o.update: sys.exit('--add goes with --update')
 if o.update:
     app = ROOT / 'apps' / Path(o.update).name
     if app == FROM or not (app / 'src/shell.rs').exists(): sys.exit(f'{app} was not made by this script')
     conf = lambda k: re.search(rf'^{k}\s*=\s*(.*?)\s*(;.*)?$', (app / 'app.conf').read_text(), re.M)[1]
     o.name, o.id, folder = conf('ApplicationName'), int(conf('PackageID'), 0), app.name
+    if o.id == 0xB5: sys.exit(f'{app} was not made by this script: it has the PackageID of the showcase')
 else:
     if not (o.name and o.id and o.author): sys.exit('needed: a name, --id and --author')
     for conf in ROOT.glob('apps/*/app.conf'):
@@ -47,6 +51,9 @@ else:
     if app.exists(): sys.exit(f'{app} exists')
 
 exe, log, pid = folder.replace('-', ''), o.name.title().replace(' ', ''), f'0x{o.id:08X}'
+if o.update:                                                 # its names as they are: the app or its folder may have a new one
+    exe = conf('ViewProcess').removesuffix('.exe')
+    log = re.search(r'%s\\\\(\w+)\.log"', (app / 'host/host.cpp').read_text(encoding='utf-8').replace('\\\\%s', '%s'))[1]
 swap = [('slint-showcase', folder), ('Slint Showcase', o.name), ('SlintShowcase', log), ('0x000000B5', pid), ('showcase', exe),
         ('@NAME@', o.name), ('@ID@', pid), ('@EXE@', exe), ('@LOG@', log)]
 
@@ -64,18 +71,31 @@ for f in ('Makefile', 'build.rs', 'armv7-ihu-ce7.json', 'rust-toolchain.toml', '
     if f == 'LICENSE': shutil.copy(FROM / f, app / f)
     else: put(FROM / f, app / f)
 for f in (f for f in (FROM / 'host').iterdir() if f.is_file()): put(f, app / 'host' / f.name)
+own = []
+for part, mine in (('net', ('net.rs', 'http.rs')), ('car', ('car.rs',))):
+    if not (app / 'host' / part).exists() and part not in o.add: continue
+    for f in (FROM / 'host' / part).rglob('*'):
+        if f.is_file(): put(f, app / f.relative_to(FROM))
+    for f in mine:                                           # the app's own from the day it was copied
+        if not (app / 'src' / f).exists(): put(FROM / 'src' / f, app / 'src' / f)
+        else: own.append(f'src/{f}')
 shutil.rmtree(app / 'ui/kit', ignore_errors=True)
 shutil.copytree(FROM / 'ui/kit', app / 'ui/kit')
 make = (app / 'Makefile').read_text()       # the pictures of the showcase's pages stay there
 make = make.replace('# make shots    build/shots: a picture of every page\n', '').replace(' test shots ', ' test ')
 (app / 'Makefile').write_text(re.sub(r'# pictures for the README.*\nshots:.*\n\t.*\n', '', make))
-if o.update: sys.exit(print(f'updated the shared files of {app.relative_to(ROOT)}; next: make -C apps/{folder} test'))
+if o.update:
+    print(f'updated the shared files of {app.relative_to(ROOT)}; next: make -C apps/{folder} test')
+    if own: print(f'left as they are, because they are the app\'s own: {", ".join(own)}. Compare them with those of apps/slint-showcase for fixes')
+    sys.exit()
 shutil.copytree(FROM / 'ui/fonts', app / 'ui/fonts')
 for f in (SKILL / 'assets').rglob('*'):
     if f.is_file() and '__pycache__' not in f.parts: put(f, app / f.relative_to(SKILL / 'assets'))
 
 toml = (app / 'Cargo.toml').read_text()
 (app / 'Cargo.toml').write_text(re.sub(r'(?m)^version = .*', 'version = "0.1.0-beta"', toml, count=1))
+lock = (app / 'Cargo.lock').read_text()
+(app / 'Cargo.lock').write_text(re.sub(rf'(name = "{re.escape(re.search(r"(?m)^name = .([^\"]+)", toml)[1])}"\nversion = )"[^"]+"', r'\1"0.1.0-beta"', lock))
 (app / 'app.conf').write_text(f'''; settings for tools/ihu-manifest.py
 PackageID       = {pid}     ; the app's identity and its folder on the unit: never change it
 PartNumber      = 99{o.id:06d}AA

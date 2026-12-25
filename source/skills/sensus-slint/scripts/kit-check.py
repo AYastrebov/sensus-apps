@@ -42,6 +42,19 @@ export component Bad inherits Rectangle {
     Rectangle { x: 380px; y: 280px; width: 90px; height: 60px; background: Theme.accent; TouchArea { } Tag { kind: "button"; name: "Outside"; } }
 }
 '''
+# what an app may bring by accident, and the kit must bear: words of any length, and a value divided by nothing
+ODD = '''
+export component Odd inherits Page {
+    Card { Dial { width: 130px; value: State.taps / State.taps; unit: "none"; } }
+    Card {
+        title: "%s";
+        Field { title: "%s"; name: "Long"; }
+        Fact { name: "%s"; value: "%s"; }
+        Status { name: "%s"; text: "Fine"; state: 1; }
+        HorizontalLayout { Stat { name: "%s"; value: "7"; } }
+    }
+}
+'''.replace('%s', 'A title that goes on for much longer than any screen of this unit is wide and then some')
 FOUND = ("text cut: 'This does not", "too small: 'Tiny'", "read: 'Pale words'", "seen: 'Hidden words'", "each other: 'Lower one' and 'Upper one'", "be drawn: 'Ж'",
          "finger: 'Small'", 'no name: something', 'touch areas overlap', "out of sight: 'Outside'", "wider than the screen: 'It goes")
 
@@ -54,10 +67,10 @@ if gone: sys.exit(f'KIT.md does not mention {gone}')
 
 shutil.rmtree(APP, ignore_errors=True)
 subprocess.run([sys.executable, str(SKILL / 'scripts/new-app.py'), 'Kit Check', '--id', '0xFE', '--author', 'nobody'], check=True, stdout=subprocess.DEVNULL)
-pages = [*examples, 'bad']
-roots = [re.findall(r'export component (\w+)', examples[n])[-1] for n in examples] + ['Bad']
+pages = [*examples, 'odd', 'bad']
+roots = [re.findall(r'export component (\w+)', examples[n])[-1] for n in examples] + ['Odd', 'Bad']
 uses = lambda s: ', '.join(n for n in names if re.search(rf'\b{n}\b', s) and n != 'AppWindow')
-body = '\n'.join(examples.values()) + BAD
+body = '\n'.join(examples.values()) + ODD + BAD
 state = state.replace('export global State {', 'export global State {\n    in-out property <string> foreign;\n    in-out property <int> taps;')
 (APP / 'ui/state.slint').write_text(state)
 (APP / 'ui/examples.slint').write_text(f'import {{ Button, ListView, ProgressIndicator }} from "std-widgets.slint";\nimport {{ {uses(body)} }} from "kit/kit.slint";\nimport {{ State }} from "state.slint";\n{body}')
@@ -74,7 +87,7 @@ p = subprocess.run(['make', '-C', str(APP)], capture_output=True, text=True)
 if p.returncode: sys.exit('\n'.join(ln for ln in (p.stdout + p.stderr).splitlines() if re.search(r'error|-->|\|', ln))[-4000:])
 
 import ihu_look  # noqa: E402  (it is there without pillow until here)
-EXTRA = {'values': ['tap Add a stop', 'expect 43'], 'input': ['tap More litres', 'expect 43', 'tap Diesel', 'slide 0.9 Volume', 'tap Place', 'look input-typing', 'tap Done', 'tap Date', 'type 24.12.2026', 'expect 24.12.2026', 'tap Price', 'type 12.5', 'tap Save', 'expect-not Backspace', 'scroll up', 'tap City', 'look input-list', 'tap Ghent', 'expect Ghent'],
+EXTRA = {'odd': ['expect 0', 'expect-not 100', 'scroll down', 'look odd-end'], 'values': ['tap Add a stop', 'expect 43'], 'input': ['tap More litres', 'expect 43', 'tap Diesel', 'slide 0.9 Volume', 'tap Place', 'look input-typing', 'tap Done', 'tap Date', 'type 24.12.2026', 'expect 24.12.2026', 'tap Price', 'type 12.5', 'tap Save', 'expect-not Backspace', 'scroll up', 'tap City', 'look input-list', 'tap Ghent', 'expect Ghent'],
          'list': ['tap Tuesday', 'look list-chosen'], 'confirm': ['tap Tuesday', 'tap Delete', 'look confirm-asked', 'tap Cancel', 'expect-not cannot be brought']}
 
 
@@ -96,7 +109,7 @@ def one(job):
     return bad + found
 
 
-jobs = [(m, n) for n in pages for m in ((0,) if n == 'bad' else (0, 1, 2))]
+jobs = [(m, n) for n in pages for m in ((0,) if n in ('odd', 'bad') else (0, 1, 2))]
 with ThreadPoolExecutor(5) as pool: results = dict(zip(jobs, pool.map(one, jobs)))
 for (mode, name), bad in results.items(): print('PASS' if not bad else 'FAIL', name, ('dark', 'light', 'night')[mode], *bad, sep='  ')
 if not o.keep and not any(results.values()): shutil.rmtree(APP)

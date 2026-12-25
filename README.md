@@ -8,8 +8,8 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.7-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
-| Stopwatch | 0.1.3-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.8-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
+| Stopwatch | 0.1.4-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
 
 ## Install
 
@@ -25,8 +25,8 @@ The apps here are made so that they do not add to it:
 
 - They have no background program, so the unit never starts them by itself. The tools that make the packages refuse one.
 - They are built for the older processor of the 3.0 too, and tested on both in the simulator.
-- If an app is set to **Start with car** in Homebrew and ends early three times in a row right after the unit's start, it does nothing during the unit's first five minutes. Opened later, it
-  starts as always. A USB stick then gets a log whose name ends in `-held.log`.
+- If an app is set to **Start with car** in Homebrew and fails early three times in a row right after the unit's start, it does nothing during the unit's first five minutes. Opened later, it
+  starts as always, and an update gets a new try. A USB stick then gets a log whose name ends in `-held.log`.
 
 None of this has been tried in a car. If a unit restarts after you opened one of these apps: turn **Start with car** off, uninstall the app in Homebrew, and please
 [report it](https://github.com/AYastrebov/sensus-apps/issues) with your IHU version and the logs.
@@ -50,14 +50,14 @@ A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust
 | ![Blocked connection](images/showcase-blocked.png) | | |
 | **Car:** what it says when the unit lets nothing out | | |
 
-All pictures are from the PC simulator, version 0.1.7-beta; the speed on the About page is the PC's.
+All pictures are from the PC simulator, version 0.1.8-beta; the speed on the About page is the PC's.
 
 **What the Car page does.** Nothing until you press a button. **Start** downloads one small file each from `raw.githubusercontent.com` and
 `api.open-meteo.com`, over the car's connection. For that it opens the unit's firewall (TCP 443, UDP 53) for itself or, if the unit does not accept
 that, for all programs, until the test of that site ends. **Show** asks the unit for the car's position. It is only shown: not sent, not saved, not in the log.
 **Listen** hears from the car whether it drives; while it does, the other pages are locked, until you stop it or close the app.
 **Read** shows whether the unit is set to day or night, and its language, which it gives as a number. On the Theme page, **Day and night like the car**
-follows the unit from then on. Should that ever end the app, it is off at the next start.
+follows the unit from then on. Should the app end during that question, or twice in a row right after it, the switch is off at the next start.
 
 The internet and the position are asked for the way the Weather app does it, which works in a car. The showcase's own calls, the driving state and the unit's settings have run in the simulator only:
 a report helps, also when something fails.

@@ -28,9 +28,9 @@ Linux with clang, lld, llvm, make, rustup and uv; ImageMagick for icons. `rust-t
 
 ```sh
 make -C source/OpenIHU/sdk libs            # once per clone
-make -C source/apps/slint-showcase test    # builds, then scripted runs; must end in "91 of 91 passed", in about 3 min; needs internet; ONLY=gps for a part
+make -C source/apps/slint-showcase test    # builds, then scripted runs; must end in "97 of 97 passed", in about 4 min; needs internet; ONLY=gps for a part
 make -C source/apps/stopwatch-tile test    # expect 6 PASS lines
-python3 source/tools/test.py               # after a change to ihu-manifest.py, new-app.py or icons.py
+python3 source/tools/test.py               # after a change to source/tools, a Makefile, new-app.py or icons.py
 source/sim/ihu_cover.py source/apps/slint-showcase    # which lines no test runs, about 7 min
 make -C source/apps/slint-showcase run     # by hand in the simulator
 make -C source/apps/slint-showcase dist    # package zip in dist/; the stopwatch has it too
@@ -45,7 +45,7 @@ any other version until somebody reports a run in a car, with the IHU version.
 ## Rules that keep a unit working
 
 - Build for the Cortex-A9 of the IHU 3.0: it has no `sdiv`, `udiv` or `vfma`, and a program that uses them crashes there. The Makefile
-  sets the flags and checks the result; the tests run on both an A9 and an A15.
+  sets the flags, `source/tools/ihu-a9-check.py` looks through the finished program; the tests run on both an A9 and an A15.
 - No background service (`ServiceProcessName`): the unit starts it at every boot, so a crash in it can restart the unit endlessly, as reported of Homebrew up to 1.1.3 on the IHU 3.0
   and 3.1. `ihu-manifest.py` refuses one, and a second program in a package. Keep both checks.
 - `slint-showcase/host/guard.h` keeps an app that Homebrew starts with the car from failing at every boot. It runs before Qt and the HMI in `ihu_main`: put nothing in front of it. The test
@@ -54,9 +54,11 @@ any other version until somebody reports a run in a car, with the IHU version.
 - `IHU` in `app.conf` lists only versions with evidence. Now 3.2: other apps that start the same way run there.
 - Icons need a margin (62 of 84 pixels, 60 of 80, 126 of 176), or they cover the name in the car's menu. The top 179 pixels of the open
   tile get no touches: the app draws its logo and title there.
-- Car data: the showcase has the position, the driving state, the unit's night setting and its language. Add others (car signals) only once a car has shown that the call works. Going online and the position: only when the user presses a button. A call of the unit that an app makes by itself after a start needs a mark on the disk around it, as in `src/car.rs`: if it ends the app, the next start must leave it out. Never log a position, since testers pass their logs on. Say in `README.md` which
+- Car data: the showcase has the position, the driving state, the unit's night setting and its language. Add others (car signals) only once a car has shown that the call works. Going online and the position: only when the user presses a button. A call of the unit that an app makes by itself after a start needs a mark on the disk during it, every time, as in `src/car.rs`: if it ends the app, the next start must leave it out. Never log a position, since testers pass their logs on. Say in `README.md` which
   hosts an app talks to and what it does to the firewall.
-- Imports must exist on the unit. `ihu-check.py` runs in the build; when it fails, fix the import, not the check.
+- Imports must exist on the unit. `ihu-check.py` runs in the build and refuses compiler helpers and relocations the unit lacks; it only lists the other imports. **It cannot tell whether a name exists on a unit**, and the
+  simulator forgives a wrong Qt signature: compare a new line in `host/qt.imports` or `GetProcAddressW` with a unit's export list.
+- A program that fails a check is deleted by make. Keep `.DELETE_ON_ERROR:` and `ihu-a9-check.py` in every app's Makefile.
 - `host/qt51.h` declares Qt 5.1.0 by hand. Check any addition against the 5.1.0 source: a wrong virtual order crashes only on the unit.
 
 ## Release
