@@ -1,46 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { Button } from "std-widgets.slint";
-import { Card, State, Theme } from "theme.slint";
+import { State } from "state.slint";
+import { Card, Note, Page, Status, Theme } from "kit/kit.slint";
 
-component Small inherits Text { wrap: word-wrap; color: Theme.dim; font-size: 13px; }
-
-export component CarPage inherits Flickable {
-    content-height: all.preferred-height;
-    all := VerticalLayout {
-        alignment: start;
-        width: 100%;
-        padding: 12px;
-        spacing: 10px;
-        Card {
-            title: "Internet test";
-            Small { text: "Downloads one small file from each of two sites, over the car's connection. They see its internet address and the app's name, nothing else. During the test the unit's firewall is opened for this app or, if that is not enough, for all."; }
-            for s in State.sites: VerticalLayout {
-                spacing: 3px;
-                HorizontalLayout {
-                    spacing: 10px;
-                    VerticalLayout {
-                        alignment: center;
-                        Rectangle { width: 12px; height: 12px; border-radius: 6px; background: s.state == 1 ? #4caf6a : s.state == 2 ? #e05252 : Theme.track; }
-                    }
-                    Text { text: s.name; color: Theme.text; font-weight: 600; horizontal-stretch: 1; }
-                }
-                Text { text: s.result; color: Theme.text; wrap: word-wrap; }
-                if s.detail != "": Small { text: s.detail; }
-            }
-            HorizontalLayout {
-                alignment: start;
-                Button { text: State.online ? "Testing" : "Start"; primary: true; enabled: !State.online; clicked => { State.go-online(); } }
-            }
+export component CarPage inherits Page {
+    Card {
+        title: "Internet test";
+        Note { text: "Downloads one small file from each of two sites, over the car's connection. They see its internet address and the app's name, nothing else. During the test the unit's firewall is opened for this app or, if that is not enough, for all."; }
+        for s in State.sites: Status { name: s.name; text: s.result; detail: s.detail; state: s.state; }
+        HorizontalLayout {
+            alignment: start;
+            Button { text: State.online ? "Testing" : "Start"; primary: true; enabled: !State.online; clicked => { State.go-online(); } }
         }
-        Card {
-            title: "Position";
-            // the character ° must be written in a .slint file to be in the app
-            Text { text: State.position; color: Theme.text; font-size: 18px; font-weight: 600; wrap: word-wrap; }
-            Small { text: State.positions > 0 ? State.positions + " received. Only shown here: not sent, not saved, not in the log." : "From the car's satellite receiver, in degrees (°). It is only shown here: not sent, not saved, not in the log."; }
-            HorizontalLayout {
-                alignment: start;
-                Button { text: State.gps ? "Stop" : "Show"; primary: !State.gps; clicked => { if State.gps { State.gps-stop(); } else { State.gps-start(); } } }
-            }
+    }
+    Card {
+        title: "Position";
+        // the character ° must be written in a .slint file to be in the app
+        Text { text: State.position; color: Theme.text; font-size: 18px; font-weight: 600; wrap: word-wrap; }
+        Note { text: State.positions > 0 ? State.positions + " received. Only shown here: not sent, not saved, not in the log." : "From the car's satellite receiver, in degrees (°). It is only shown here: not sent, not saved, not in the log."; }
+        HorizontalLayout {
+            alignment: start;
+            Button { text: State.gps ? "Stop" : "Show"; primary: !State.gps; clicked => { if State.gps { State.gps-stop(); } else { State.gps-start(); } } }
         }
     }
 }

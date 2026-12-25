@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { Theme } from "theme.slint";
+import { Tag, Theme } from "theme.slint";
 
-// src/lib.rs types what press() gets into the field that has the focus. A field sets `numbers` when it gets the focus.
+// src/shell.rs types what press() gets into the field that has the focus. Field does all of this by itself.
 export global Keys {
     in-out property <bool> numbers;
-    in-out property <bool> open;            // src/lib.rs: a field has the focus, and the finger is off the screen
+    in-out property <length> field-end;     // where the field's lower edge was in the window when it got the focus
+    in-out property <bool> open;            // src/shell.rs: a field has the focus, and the finger is off the screen
     callback press(string);
 }
 
 component Cap inherits Rectangle {
     in property <string> text;
+    in property <string> name: root.text;
     in property <image> icon;
     in property <bool> strong;
     in property <bool> lit;
@@ -17,6 +19,7 @@ component Cap inherits Rectangle {
     in property <float> size: 1;
     callback press();
     property <bool> again;
+    Tag { kind: "key"; name: root.name; on: root.lit; }
     horizontal-stretch: root.size;
     min-width: 0px;
     preferred-width: 0px;
@@ -60,7 +63,7 @@ export component Keyboard inherits Rectangle {
         HorizontalLayout {
             Cap { text: "."; press => { Keys.press("."); } }
             Cap { text: "0"; press => { Keys.press("0"); } }
-            Cap { icon: @image-url("icons/backspace.svg"); strong: true; repeats: true; press => { Keys.press(Key.Backspace); } }
+            Cap { name: "Backspace"; icon: @image-url("icons/backspace.svg"); strong: true; repeats: true; press => { Keys.press(Key.Backspace); } }
         }
         HorizontalLayout { Cap { text: "Done"; lit: true; press => { Keys.press("\n"); } } }
     }
@@ -78,9 +81,9 @@ export component Keyboard inherits Rectangle {
         Row { keys: lines[0]; press(k) => { type(k); } }
         Row { padding-left: root.page == 1 ? 0px : 20px; padding-right: self.padding-left; keys: lines[1]; press(k) => { type(k); } }
         HorizontalLayout {
-            if root.page != 1: Cap { size: 1.5; icon: @image-url("icons/shift.svg"); strong: true; lit: root.capital; press => { root.capital = !root.capital; } }
+            if root.page != 1: Cap { size: 1.5; name: "Shift"; icon: @image-url("icons/shift.svg"); strong: true; lit: root.capital; press => { root.capital = !root.capital; } }
             for k in lines[2]: Cap { text: k; press => { type(k); } }
-            Cap { size: 1.5; icon: @image-url("icons/backspace.svg"); strong: true; repeats: true; press => { Keys.press(Key.Backspace); } }
+            Cap { size: 1.5; name: "Backspace"; icon: @image-url("icons/backspace.svg"); strong: true; repeats: true; press => { Keys.press(Key.Backspace); } }
         }
         HorizontalLayout {
             Cap { size: 1.5; text: root.page == 1 ? "abc" : "123"; strong: true; press => { root.page = root.page == 1 ? 0 : 1; } }

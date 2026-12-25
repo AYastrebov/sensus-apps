@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { Look, Tag, Theme } from "theme.slint";
+import { Keyboard, Keys } from "keyboard.slint";
+import "../fonts/Inter-Regular.ttf";
+import "../fonts/Inter-Medium.ttf";
+import "../fonts/Inter-SemiBold.ttf";
+
+// The app and its place on the screen, for every page. src/shell.rs sets these.
+export global App {
+    in property <bool> full: true;          // the full screen; else the open tile
+    in property <length> banner;            // the part of the open tile that gets no touches
+    in property <string> version;
+    in-out property <int> page;             // which tab
+    callback open-full();                   // asks the unit for the full screen
+}
+
+export struct Tab { name: string, icon: image }
+
+component NavItem inherits Rectangle {
+    in property <image> icon;
+    in property <string> name;
+    in property <bool> current;
+    callback chosen();
+    Tag { kind: "tab"; name: root.name; on: root.current; }
+    Rectangle {
+        y: 7px;
+        width: root.current ? 56px : 30px;
+        height: 30px;
+        border-radius: 15px;
+        background: root.current ? Theme.accent : transparent;
+        animate width { duration: 200ms; easing: ease-out; }
+        Image { source: root.icon; width: 22px; height: 22px; colorize: root.current ? Theme.on-accent : Theme.dim; }
+    }
+    Text { y: 41px; text: root.name; font-size: 12px; font-weight: 500; color: root.current ? Theme.text : Theme.dim; }
+    TouchArea { clicked => { root.chosen(); } }
+}
+
+// The app's window: `Main` inherits it. It draws the logo and title in the banner of the open tile, the tabs, and the keyboard;
+// the children get the place that is left, 427 x 226 on the open tile and 427 x 489 on the full screen, or 427 x 427 with tabs.
+// Set `title`, which every Window has.
+export component AppWindow inherits Window {
+    in property <string> subtitle;
+    in property <image> logo;
+    in property <length> logo-room: root.logo.width > 0 ? 68px : 0px;    // before the title
+    in property <[Tab]> tabs;               // two to seven, on the full screen
+    property <bool> full: App.full;
+    default-font-family: "Inter";
+    background: Theme.page;
+    init => { Look.show(); }
+    changed full => { TextInputInterface.text-input-focused = false; }     // the field goes with its page, and does not always say so
+    VerticalLayout {
+        if !App.full && App.banner > 0: Rectangle {
+            height: App.banner;
+            if root.logo.width > 0: Image { x: 16px; y: parent.height - 62px; width: 54px; height: 54px; source: root.logo; }
+            Text { x: 16px + root.logo-room; y: parent.height - (root.subtitle != "" ? 62px : 50px); text: root.title; color: Theme.text; font-size: 24px; font-weight: 600; }
+            Text { x: 16px + root.logo-room; y: parent.height - 28px; text: root.subtitle; color: Theme.dim; font-size: 13px; }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            clip: App.full;
+            @children
+        }
+        if App.full && Keys.open: Keyboard { }
+        if App.full && !Keys.open && root.tabs.length > 0: Rectangle {
+            height: 62px;
+            background: Theme.card;
+            HorizontalLayout {
+                for tab[i] in root.tabs: NavItem { name: tab.name; icon: tab.icon; current: App.page == i; chosen => { App.page = i; } }
+            }
+        }
+    }
+}

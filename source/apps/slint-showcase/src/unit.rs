@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
-//! What the head unit gives an app besides its screen: second threads, and files that survive a power cut.
+//! What the head unit gives an app besides its screen: second threads, the date, and files that survive a power cut.
 use alloc::{boxed::Box, format, rc::Rc, vec, vec::Vec};
 use core::{cell::{Cell, RefCell, UnsafeCell}, ffi::c_void, sync::atomic::{AtomicBool, AtomicU32, Ordering::{Acquire, Relaxed, Release}}};
 
 extern "C" {
+    #[link_name = "ihu_x_LoadLibraryW"] fn LoadLibraryW(name: *const u16) -> *mut c_void;
+    #[link_name = "ihu_x_GetProcAddressW"] fn GetProcAddressW(dll: *mut c_void, name: *const u16) -> *const c_void;
     fn host_write(name: *const u16, bytes: *const u8, n: u32) -> i32;
     fn host_read(name: *const u16, bytes: *mut u8, n: u32) -> i32;
     #[link_name = "ihu_x_GetTickCount"] fn GetTickCount() -> u32;
@@ -73,6 +75,34 @@ pub fn poll() {
     let mut new = JOBS.0.borrow_mut(); // what the news started
     jobs.append(&mut new);
     *new = jobs;
+}
+
+/* ---- date and numbers ---- */
+
+/// The unit's date and time, in UTC: year, month, day, hour, minute. None if its clock was never set. How right the clock of a car is, is not known.
+pub fn today() -> Option<[u16; 5]> {
+    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let mut t = [0u16; 8]; // year, month, weekday, day, hour, minute, second, ms
+    unsafe {
+        let dll = LoadLibraryW(wide("coredll.dll").as_ptr());
+        if dll.is_null() { return None }
+        // OpenIHU's import list lacks it
+        let get = GetProcAddressW(dll, wide("GetSystemTime").as_ptr());
+        if get.is_null() { return None }
+        core::mem::transmute::<*const c_void, extern "C" fn(*mut u16)>(get)(t.as_mut_ptr());
+    }
+    (t[0] >= 2025).then_some([t[0], t[1], t[3], t[4], t[5]])
+}
+
+/// What was typed as a number, in hundredths: "1 234,5" is 123450. None if it is no number, is negative, or has more than two decimals.
+pub fn hundredths(typed: &str) -> Option<i64> {
+    let t: Vec<u8> = typed.bytes().filter(|b| *b != b' ').map(|b| if b == b',' { b'.' } else { b }).collect();
+    let mut parts = t.split(|b| *b == b'.');
+    let (whole, part) = (parts.next()?, parts.next().unwrap_or(b""));
+    if parts.next().is_some() || whole.len() + part.len() == 0 || whole.len() > 12 || part.len() > 2 { return None }
+    if !whole.iter().chain(part).all(u8::is_ascii_digit) { return None }
+    let n = |d: &[u8]| d.iter().fold(0i64, |n, b| n * 10 + (b - b'0') as i64);
+    Some(n(whole) * 100 + n(part) * if part.len() == 1 { 10 } else { 1 })
 }
 
 /* ---- files ---- */

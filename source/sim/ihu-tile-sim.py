@@ -12,9 +12,12 @@ On the open tile the unit takes the touches above the free part, as here. Create
 the two take turns, a few milliseconds each. Qt, OpenGL and the HMI may be called by the first thread only.
 
   ihu-tile-sim.py app.exe                                   window; F full screen, T tile, H hide
+  ihu-tile-sim.py app.exe --out DIR --step full --step 'tap Add' --step 'type 42' --step 'look added'
+      one after the other, by the names on the screen; ihu_look.py is the comfortable way to this and explains the steps
   ihu-tile-sim.py app.exe --tap 2,380,600 --drag 4,384,800,384,400 --state 6,2 --shot 3,a.png --exit-after 8
 """
 import importlib.util
+import json
 import select
 import socket
 import struct
@@ -36,13 +39,17 @@ GL_SET = {'viewport': (0xBA2, 4), 'program': (0x8B8D, 1), 'array buffer': (0x889
           'texture': (0x8069, 1), 'unpack alignment': (0xCF5, 1)}
 
 
+class StepError(Exception): pass
+
+
 class TileSim(S.Sim):
     def __init__(self, o):
         self.package = f'\\HDD3\\Qt\\0x{o.id:08X}\\'
         self.todo, self.links, self.beats, self.strings = S.deque(), {}, [], {}
         self.place, self.visible, self.update_wanted = PLACES[2], False, False
         self.waiting, self.problems, self.frames, self.props = [], [], 0, {}
-        self.states = sorted(o.state) if o.state else [(0.3, 3)]
+        self.states = sorted(o.state) if o.state else [] if o.step else [(0.3, 3)]
+        self.script, self.wake, self.lines = self.ui_steps() if o.step else None, 0.3, None
         self.drags = sorted(o.drag)
         self.signals = sorted(o.signal)
         self.holds = sorted(o.hold)
@@ -132,11 +139,8 @@ class TileSim(S.Sim):
     def load(self, d):
         super().load(d)
         self.super_meta = self.alloc(32)     # QObject::staticMetaObject is data: its import slot holds an address
-        for i, (dll, name) in enumerate(self.stubs):
-            if name.startswith('?staticMetaObject@'):
-                a = struct.pack('<I', S.STUBS + 4 * i)
-                p = self.buf.find(a, self.base)
-                self.w32(p, self.super_meta)
+        for name, slot in self.slots_of.items():
+            if str(name).startswith('?staticMetaObject@'): self.w32(slot, self.super_meta)
 
     def GetModuleFileNameW(self, mod, out, n, *_):
         s = self.package + 'app\\' + Path(self.o.exe).name
@@ -484,6 +488,7 @@ class TileSim(S.Sim):
         while True:
             self.pump()
             t = self.now()
+            if self.script and t >= self.wake: self.wake = t + next(self.script)
             while self.states and self.states[0][0] <= t: self.set_state(int(self.states.pop(0)[1]))
             while self.signals and self.signals[0][0] <= t: self.emit(self.signals.pop(0)[1])
             while self.drags and self.drags[0][0] <= t:
@@ -524,6 +529,176 @@ class TileSim(S.Sim):
             self.pump(0.002)
 
     later = []
+    # ---- --step: what a person would do, by the names on the screen (src/shell.rs of the app tells them) ----
+    def OutputDebugStringW(self, s, *a):
+        if self.wstr(s).startswith('[see]'):
+            if self.lines is not None: self.lines.append(self.wstr(s).rstrip()[6:])
+        else: super().OutputDebugStringW(s, *a)
+
+    def ui_see(self):
+        """the things on the screen, in its 768x1024 pixels"""
+        self.lines = []
+        self.emit('touched', 9, 0, 0)
+        for _ in range(300):
+            if self.lines and self.lines[-1] == 'end': break
+            yield 0.01
+        else: raise StepError('the app does not tell what is on the screen: its src/shell.rs is not the current one, or it hangs')
+        things, (dx, dy) = [], self.place[:2]
+        for ln in self.lines[1:-1]:
+            f = ln.split('|')
+            n = [int(v) for v in (*f[:2], *f[3:11], *f[12:15])]
+            things.append(dict(id=n[0], within=n[1], kind=f[2], at=[n[2] + dx, n[3] + dy, n[4], n[5]], sight=[n[6] + dx, n[7] + dy, n[8], n[9]],
+                               marks=f[11], letters=n[10], needs=n[11:13], name=f[15], value=f[16]))
+        self.lines = None
+        # what each text and touch area is a part of: the smallest component around its middle, else the touch area under a text
+        size = lambda t: t['at'][2] * t['at'][3]
+        holds = lambda c, t: (c['at'][0] <= t['at'][0] + t['at'][2] / 2 <= c['at'][0] + c['at'][2] and c['at'][1] <= t['at'][1] + t['at'][3] / 2 <= c['at'][1] + c['at'][3]
+                              and all((m in c['marks']) == (m in t['marks']) for m in 'ps'))
+        parts, areas = [t for t in things if t['kind'] not in ('text', 'touch', 'scroll', 'dialog')], [t for t in things if t['kind'] == 'touch' and size(t) < 300000]
+        for t in things:
+            if t['kind'] not in ('text', 'touch'): t['within'] = 0
+        for t in things:
+            if t['kind'] in ('text', 'touch'):
+                c = min((c for c in parts if holds(c, t) and size(t) <= 1.3 * size(c)), key=size, default=None)
+                if not c and t['kind'] == 'text': c = min((c for c in areas if holds(c, t)), key=size, default=None)
+                t['within'] = c['id'] if c else 0
+        for i, t in enumerate(things):                             # a dialog hides what was drawn before it
+            if t['kind'] == 'dialog':
+                for u in things[:i]: u['marks'] += 'u'
+        return things
+
+    @staticmethod
+    def ui_named(things, name):
+        """the parts called `name` that take touches"""
+        name, _, nth = name.partition('#')
+        by = {t['id']: t for t in things}
+        live = {t['within'] for t in things if t['kind'] == 'touch' and 'd' not in t['marks']} | {t['id'] for t in things if t['kind'] in ('field', 'select', 'slider')}
+        hits = []
+        for same in (lambda t: name in (t['name'], t['value']), lambda t: name.lower() in t['name'].lower()):
+            for t in things:
+                if t['kind'] == 'touch' or 'u' in t['marks'] or not same(t): continue
+                c = t if t['kind'] != 'text' else by.get(t['within'])
+                if c and 'd' not in c['marks'] and (c['kind'] == 'touch' or c['id'] in live) and c not in hits: hits.append(c)
+            if hits: break
+        return hits[int(nth) - 1:int(nth)] if nth else hits
+
+    def ui_find(self, name):
+        """the middle of the thing called `name`, scrolled into sight if need be"""
+        for turn in range(12):
+            things = yield from self.ui_see()
+            hits = self.ui_named(things, name)
+            shown = [t for t in hits if min(t['sight'][2:]) >= 0.6 * min(t['at'][2:])]
+            if len(shown) > 1: raise StepError(f'{len(shown)} things are called {name!r}: say {name}#1 to {name}#{len(shown)}')
+            if shown:
+                x, y, w, h = shown[0]['sight']
+                return x + w / 2, y + h / 2
+            if hits and 's' not in hits[0]['marks']: raise StepError(f'{name!r} is out of sight and nothing scrolls there')
+            rolls = self.ui_rolls(things)
+            if not rolls or turn == 11: break
+            # a row that ListView has not made yet has no place: look below, then above
+            way = 400 if turn < 6 else -400
+            if hits: way = hits[0]['at'][1] + hits[0]['at'][3] / 2 - (min(t['sight'][1] for t in rolls) + max(t['sight'][1] + t['sight'][3] for t in rolls)) / 2
+            yield from self.ui_scroll(way > 0, max(40, abs(way)), rolls)
+        raise StepError(f'nothing to tap is called {name!r}. There is: ' + ', '.join(sorted({repr(t["name"] or t["value"]) for t in things if (t['name'] or t['value']) and min(t['sight'][2:]) > 0})))
+
+    @staticmethod
+    def ui_rolls(things):
+        """the largest thing that scrolls, in a list"""
+        return sorted((t for t in things if t['kind'] == 'scroll' and 'u' not in t['marks'] and min(t['sight'][2:]) > 60), key=lambda t: -t['sight'][2] * t['sight'][3])[:1]
+
+    def ui_scroll(self, down, way, rolls):
+        top, end = min(t['sight'][1] for t in rolls), max(t['sight'][1] + t['sight'][3] for t in rolls)
+        x, mid, half = rolls[0]['sight'][0] + 5, (top + end) / 2, min(way, end - top - 60) / 2 * (1 if down else -1)
+        self.touch(1, x, mid + half)
+        for i in range(1, 11):
+            self.touch(2, x, mid + half - 2 * half * i / 10)
+            yield 0.025
+        yield 0.15                                                 # held still, so that it does not fly on
+        self.touch(0, x, mid - half)
+        yield 0.5
+
+    def ui_press(self, x, y, seconds=0.06):
+        self.touch(1, x, y)
+        yield seconds
+        self.touch(0, x, y)
+
+    def ui_key(self, name):
+        things = yield from self.ui_see()
+        hit = [t for t in things if t['kind'] == 'key' and t['name'] == name]
+        if hit: yield from self.ui_press(*(hit[-1]['at'][i] + hit[-1]['at'][i + 2] / 2 for i in (0, 1)))
+        if hit: yield 0.12
+        return bool(hit)
+
+    def ui_picture(self, name):
+        path = Path(self.o.out) / name
+        things = yield from self.ui_see()
+        self.shots.insert(0, (0, str(path) + '.png'))
+        while self.shots and self.shots[0][1] == str(path) + '.png': yield 0.02
+        Path(str(path) + '.json').write_text(json.dumps(dict(place=self.place[:4], banner=self.place[5] - self.place[1] if self.place[6] == 3 else 0, things=things), ensure_ascii=False, indent=1))
+
+    def ui_steps(self):
+        for n, step in enumerate(self.o.step, 1):
+            do, _, what = step.strip().partition(' ')
+            print(f'sim: step {n}: {step}')
+            try:
+                if do in ('tile', 'full', 'hide'):
+                    self.set_state(dict(tile=3, full=4, hide=2)[do])
+                    yield 0.8
+                elif do == 'wait': yield float(what)
+                elif do == 'tap':
+                    x, y = yield from self.ui_find(what)
+                    yield from self.ui_press(x, y)
+                    yield 0.6
+                elif do == 'hold':
+                    seconds, _, what = what.partition(' ')
+                    x, y = yield from self.ui_find(what)
+                    yield from self.ui_press(x, y, float(seconds))
+                    yield 0.6
+                elif do == 'slide':                                # slide 0.7 Level
+                    part, _, what = what.partition(' ')
+                    things = yield from self.ui_see()
+                    bar = next((t for t in things if t['kind'] == 'slider' and t['name'] == what), None)
+                    if not bar: raise StepError(f'no slider is called {what!r}. There are: {[t["name"] for t in things if t["kind"] == "slider"]}')
+                    x, y, w, h = bar['at']
+                    for i in range(6):
+                        self.touch(2 if i else 1, x + 18 + (w - 36) * (0.5 + (float(part) - 0.5) * i / 5), y + h / 2)
+                        yield 0.03
+                    self.touch(0, x + 18 + (w - 36) * float(part), y + h / 2)
+                    yield 0.6
+                elif do == 'type':
+                    for c in what:
+                        name = 'space' if c == ' ' else c
+                        sheet = 'abc' if c.isascii() and c.isalpha() else 'åäö' if c.isalpha() else '123'
+                        for _ in range(4):
+                            if (yield from self.ui_key(name)): break
+                            if not (yield from self.ui_key(sheet)): yield from self.ui_key('Shift')
+                        else: raise StepError(f'no key {c!r}: is a field open, and on the number pad?')
+                elif do == 'scroll':
+                    things = yield from self.ui_see()
+                    rolls = self.ui_rolls(things)
+                    if not rolls: raise StepError('nothing scrolls here')
+                    yield from self.ui_scroll(what != 'up', 500, rolls)
+                    if [t['at'] for t in (yield from self.ui_see())] == [t['at'] for t in things]: print('sim: nothing moved: this is the end, or all of it fits')
+                elif do in ('expect', 'expect-not'):
+                    for _ in range(30 if do == 'expect' else 1):
+                        things = yield from self.ui_see()
+                        has = [t for t in things if 'u' not in t['marks'] and what in (t['name'] + '\n' + t['value'])]
+                        there = any(min(t['sight'][2:]) > 0 for t in has)
+                        if there: break
+                        yield 0.1
+                    if there != (do == 'expect'): raise StepError(f'{what!r} is {"on the screen" if there else "there, but out of sight: scroll first" if has else "not on the screen"}. There is: ' + ', '.join(repr(t['name'] or t['value']) for t in things if (t['name'] or t['value']) and min(t['sight'][2:]) > 0))
+                elif do == 'look': yield from self.ui_picture(what or f'step{n}')
+                else: raise StepError('steps are tile, full, hide, tap, hold, slide, type, scroll, wait, expect, expect-not, look')
+            except (StepError, ValueError) as e:
+                self.problem(f'step {n}, {step!r}: {e}')
+                if self.o.out and self.visible:
+                    try: yield from self.ui_picture('failed')
+                    except StepError: pass
+                break
+        yield max(0.9, 2.5 - self.now())                           # what is saved a moment later, and the log's way to the USB stick
+        self.o.exit_after = self.o.exit_after or self.now()
+        while True: yield 1
+
     def path_later(self, *a): self.later = sorted(self.later + [a])
 
     def mouse(self, msg, x, y):                                  # --tap
@@ -546,6 +721,8 @@ def main():
     ap.add_argument('--hold', action='append', default=[], type=nums(6), metavar='T,X0,Y0,X1,Y1,SECONDS', help='press, wait, slide to the second place, release')
     ap.add_argument('--state', action='append', default=[], type=nums(2), metavar='T,2|3|4', help='the HMI collapses the tile, opens it, or gives the full screen')
     ap.add_argument('--shot', action='append', default=[], type=lambda s: (float(s.split(',', 1)[0]), s.split(',', 1)[1]), metavar='T,FILE.png')
+    ap.add_argument('--step', action='append', default=[], help='see ihu_look.py; not together with --state')
+    ap.add_argument('--out', help='the folder for what the step `look NAME` writes: NAME.png and NAME.json')
     ap.add_argument('--signal', action='append', default=[], type=lambda s: (float(s.split(',')[0]), s.split(',')[1]), metavar='T,NAME', help='a signal without arguments from main.qml')
     ap.add_argument('--without', action='append', default=[], metavar='DLL', help='a DLL that cannot be loaded')
     ap.add_argument('--net', choices=('unit', 'blocked', 'offline', 'wrong', 'silent', 'wide', 'slow', 'cut'), default='unit',

@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { Button } from "std-widgets.slint";
+import { Tag, Theme } from "theme.slint";
+import { Keys } from "keyboard.slint";
+
+// Small dim text above a value or a card's content.
+export component Heading inherits Text {
+    color: Theme.dim;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+// Running text. It wraps.
+export component Body inherits Text {
+    color: Theme.text;
+    font-size: 14px;
+    wrap: word-wrap;
+    min-width: 0px;                         // else one long word makes the whole page wider than the screen
+}
+
+// Small running text for what may be left unread.
+export component Note inherits Text {
+    color: Theme.dim;
+    font-size: 13px;
+    wrap: word-wrap;
+    min-width: 0px;
+}
+
+// Groups what belongs together. Its children stand one below the other.
+export component Card inherits Rectangle {
+    in property <string> title;
+    background: Theme.card;
+    border-radius: Theme.corner;
+    VerticalLayout {
+        padding: 12px;
+        spacing: 8px;
+        if root.title != "": Heading { text: root.title; }
+        @children
+    }
+}
+
+// A page that scrolls when its cards need more room, and moves the field being typed in above the keyboard.
+export component Page inherits Flickable {
+    content-height: column.preferred-height;
+    changed height => {
+        self.content-y = min(0px, max(self.content-y, self.height - self.content-height));     // no gap at the end
+        if Keys.open { self.content-y -= max(0px, Keys.field-end + 12px - root.absolute-position.y - self.height); }
+    }
+    column := VerticalLayout {
+        width: root.width;
+        alignment: start;
+        padding: 12px;
+        spacing: 10px;
+        @children
+    }
+}
+
+// A button with only a picture. `name` says what it does, for tests and agents.
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> name;
+    in property <bool> enabled: true;
+    in property <bool> primary;
+    callback clicked();
+    width: 48px;
+    height: 48px;
+    border-radius: 24px;
+    Tag { kind: "button"; name: root.name; enabled: root.enabled; }
+    background: touch.pressed ? Theme.track : root.primary ? Theme.accent : transparent;
+    Image {
+        source: root.icon;
+        width: 24px;
+        height: 24px;
+        colorize: !root.enabled ? Theme.track : root.primary && !touch.pressed ? Theme.on-accent : Theme.text;
+    }
+    away := FocusScope { focus-on-click: false; }
+    touch := TouchArea { enabled: root.enabled; clicked => { away.focus(); root.clicked(); } }      // the keyboard goes
+}
+
+// The one thing a screen is for: a button that is found at a glance.
+export component BigButton inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> enabled: true;
+    in property <bool> primary: true;
+    callback clicked();
+    height: 64px;
+    min-width: 120px;
+    Tag { kind: "button"; name: root.text; enabled: root.enabled; }
+    horizontal-stretch: 1;
+    border-radius: 32px;
+    property <brush> ink: !root.enabled ? Theme.dim : root.primary ? Theme.on-accent : Theme.text;
+    background: root.enabled && root.primary && !touch.pressed ? Theme.accent : Theme.track;
+    HorizontalLayout {
+        alignment: center;
+        spacing: 10px;
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Image { source: root.icon; width: 24px; height: 24px; colorize: root.ink; }
+        }
+        Text { text: root.text; color: root.ink; font-size: 18px; font-weight: 600; vertical-alignment: center; }
+    }
+    away := FocusScope { focus-on-click: false; }
+    touch := TouchArea { enabled: root.enabled; clicked => { away.focus(); root.clicked(); } }      // the keyboard goes
+}
+
+// The top of a page that was opened from another one.
+export component Header inherits HorizontalLayout {
+    in property <string> title;
+    callback back();
+    spacing: 8px;
+    IconButton { name: "Back"; icon: @image-url("icons/back.svg"); clicked => { root.back(); } }
+    Text { text: root.title; color: Theme.text; font-size: 20px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+}
+
+// A name on the left, its value on the right.
+export component Fact inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+    spacing: 12px;
+    Text { text: root.name; color: Theme.dim; horizontal-stretch: 1; }
+    Text { text: root.value; color: Theme.text; horizontal-alignment: right; }
+}
+
+// How something went, with a dot. state: 0 not known, 1 good, 2 bad, 3 soon
+export component Status inherits VerticalLayout {
+    in property <string> name;
+    in property <string> text;
+    in property <string> detail;
+    in property <int> state;
+    spacing: 3px;
+    HorizontalLayout {
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle { width: 12px; height: 12px; border-radius: 6px; background: root.state == 1 ? Theme.good : root.state == 2 ? Theme.bad : root.state == 3 ? Theme.soon : Theme.track; }
+        }
+        Text { text: root.name; color: Theme.text; font-weight: 600; horizontal-stretch: 1; }
+    }
+    if root.text != "": Text { text: root.text; color: Theme.text; wrap: word-wrap; min-width: 0px; }
+    if root.detail != "": Note { text: root.detail; }
+}
+
+// Stands where a list or a value would be while there is none, and says how to get one.
+export component Empty inherits VerticalLayout {
+    in property <string> title;
+    in property <string> hint;
+    alignment: center;
+    vertical-stretch: 1;
+    padding: 24px;
+    spacing: 6px;
+    Text { text: root.title; color: Theme.text; font-size: 18px; font-weight: 600; horizontal-alignment: center; wrap: word-wrap; min-width: 0px; }
+    Note { text: root.hint; horizontal-alignment: center; }
+}
+
+// Asks before something that cannot be undone. Put it beside the page and after it, under an `if`: it covers the page.
+export component Confirm inherits Rectangle {
+    in property <string> title;
+    in property <string> text;
+    in property <string> yes: "Yes";
+    in property <string> no: "Cancel";
+    callback accepted();
+    callback rejected();
+    width: 100%;
+    height: 100%;
+    background: Theme.page;                 // see-through black turns green in 16 bits
+    TouchArea { }                           // nothing below takes a tap
+    Tag { kind: "dialog"; name: root.title; }
+    Rectangle {
+        width: min(340px, parent.width - 24px);
+        height: box.preferred-height;
+        background: Theme.card;
+        border-radius: Theme.corner;
+        box := VerticalLayout {
+            padding: 20px;
+            spacing: 14px;
+            Text { text: root.title; color: Theme.text; font-size: 18px; font-weight: 600; wrap: word-wrap; min-width: 0px; }
+            if root.text != "": Body { text: root.text; }
+            HorizontalLayout {
+                spacing: 8px;
+                Button { horizontal-stretch: 1; text: root.no; clicked => { root.rejected(); } }
+                Button { horizontal-stretch: 1; text: root.yes; primary: true; clicked => { root.accepted(); } }
+            }
+        }
+    }
+}

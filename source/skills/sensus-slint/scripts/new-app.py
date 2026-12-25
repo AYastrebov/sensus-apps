@@ -2,6 +2,7 @@
 """Makes apps/<folder>, a small Rust + Slint tile app that builds and passes its tests.
 
   new-app.py "Fuel Log" --id 0xB7 --author NAME [--folder fuel-log] [--summary "What it does"]
+  new-app.py --update fuel-log      brings the shared files of an app there up to date: ui/kit, shell.rs, unit.rs, host, Makefile, build files
 
 The host, build files and fonts are copied from apps/slint-showcase, the app itself comes from ../assets."""
 import argparse
@@ -19,23 +20,31 @@ TAKEN = {0x7A: 'sensus-sdk', 0x7B: 'sensus-sdk', 0x80: 'FileExport', 0x81: 'Sens
          0xD0: 'Doom', 0xD1: 'OpenIHU Diagnostics', 0xD2: 'SensusAuto', 0xD3: 'Weather'}
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument('name')
-ap.add_argument('--id', type=lambda s: int(s, 0), required=True)
-ap.add_argument('--author', required=True, help='as people see it in the store')
+ap.add_argument('name', nargs='?')
+ap.add_argument('--id', type=lambda s: int(s, 0))
+ap.add_argument('--author', help='as people see it in the store')
 ap.add_argument('--folder')
 ap.add_argument('--summary', default='')
+ap.add_argument('--update', metavar='FOLDER')
 o = ap.parse_args()
 
-for conf in ROOT.glob('apps/*/app.conf'):
-    m = re.search(r'^PackageID\s*=\s*(\w+)', conf.read_text(), re.M)
-    if m: TAKEN[int(m[1], 0)] = conf.parent.name
-if not re.fullmatch(r'[A-Za-z][A-Za-z0-9 ]{1,30}', o.name): sys.exit('the name: letters, digits and spaces, 2 to 31 of them')
-if not 0x50 <= o.id <= 0xFF: sys.exit('the ID must be from 0x50 to 0xFF')
-if o.id in TAKEN: sys.exit(f'{o.id:#x} is taken by {TAKEN[o.id]}')
-folder = o.folder or o.name.lower().replace(' ', '-')
-if not re.fullmatch(r'[a-z][a-z0-9-]*', folder): sys.exit('the folder: small letters, digits and -')
-app = ROOT / 'apps' / folder
-if app.exists(): sys.exit(f'{app} exists')
+if o.update:
+    app = ROOT / 'apps' / Path(o.update).name
+    if app == FROM or not (app / 'src/shell.rs').exists(): sys.exit(f'{app} was not made by this script')
+    conf = lambda k: re.search(rf'^{k}\s*=\s*(.*?)\s*(;.*)?$', (app / 'app.conf').read_text(), re.M)[1]
+    o.name, o.id, folder = conf('ApplicationName'), int(conf('PackageID'), 0), app.name
+else:
+    if not (o.name and o.id and o.author): sys.exit('needed: a name, --id and --author')
+    for conf in ROOT.glob('apps/*/app.conf'):
+        m = re.search(r'^PackageID\s*=\s*(\w+)', conf.read_text(), re.M)
+        if m: TAKEN[int(m[1], 0)] = conf.parent.name
+    if not re.fullmatch(r'[A-Za-z][A-Za-z0-9 ]{1,30}', o.name): sys.exit('the name: letters, digits and spaces, 2 to 31 of them')
+    if not 0x50 <= o.id <= 0xFF: sys.exit('the ID must be from 0x50 to 0xFF')
+    if o.id in TAKEN: sys.exit(f'{o.id:#x} is taken by {TAKEN[o.id]}')
+    folder = o.folder or o.name.lower().replace(' ', '-')
+    if not re.fullmatch(r'[a-z][a-z0-9-]*', folder): sys.exit('the folder: small letters, digits and -')
+    app = ROOT / 'apps' / folder
+    if app.exists(): sys.exit(f'{app} exists')
 
 exe, log, pid = folder.replace('-', ''), o.name.title().replace(' ', ''), f'0x{o.id:08X}'
 swap = [('slint-showcase', folder), ('Slint Showcase', o.name), ('SlintShowcase', log), ('0x000000B5', pid), ('showcase', exe),
@@ -50,22 +59,23 @@ def put(src, to):
     shutil.copymode(src, to)
 
 
-for f in ('Makefile', 'Cargo.toml', 'Cargo.lock', 'build.rs', 'armv7-ihu-ce7.json', 'rust-toolchain.toml', 'rustflags.py', 'licences.py',
-          'LICENSE', '.gitignore', '.cargo/config.toml', 'app/qml/main.qml'):
+OWN = ('Cargo.toml', 'Cargo.lock', 'licences.py', 'LICENSE', '.gitignore')          # an app may have changed these
+for f in ('Makefile', 'build.rs', 'armv7-ihu-ce7.json', 'rust-toolchain.toml', 'rustflags.py', '.cargo/config.toml', 'app/qml/main.qml', 'src/unit.rs', 'src/shell.rs', *(() if o.update else OWN)):
     if f == 'LICENSE': shutil.copy(FROM / f, app / f)
     else: put(FROM / f, app / f)
 for f in (f for f in (FROM / 'host').iterdir() if f.is_file()): put(f, app / 'host' / f.name)
-shutil.copytree(FROM / 'ui/fonts', app / 'ui/fonts')
-for f in ('src/unit.rs', 'ui/keyboard.slint', 'ui/icons/backspace.svg', 'ui/icons/shift.svg'): put(FROM / f, app / f)
-for f in (SKILL / 'assets').rglob('*'):
-    if f.is_file(): put(f, app / f.relative_to(SKILL / 'assets'))
-
+shutil.rmtree(app / 'ui/kit', ignore_errors=True)
+shutil.copytree(FROM / 'ui/kit', app / 'ui/kit')
 make = (app / 'Makefile').read_text()       # the pictures of the showcase's pages stay there
 make = make.replace('# make shots    build/shots: a picture of every page\n', '').replace(' test shots ', ' test ')
 (app / 'Makefile').write_text(re.sub(r'# pictures for the README.*\nshots:.*\n\t.*\n', '', make))
+if o.update: sys.exit(print(f'updated the shared files of {app.relative_to(ROOT)}; next: make -C apps/{folder} test'))
+shutil.copytree(FROM / 'ui/fonts', app / 'ui/fonts')
+for f in (SKILL / 'assets').rglob('*'):
+    if f.is_file() and '__pycache__' not in f.parts: put(f, app / f.relative_to(SKILL / 'assets'))
+
 toml = (app / 'Cargo.toml').read_text()
-toml = re.sub(r'(?m)^version = .*', 'version = "0.1.0-beta"', toml, count=1)
-(app / 'Cargo.toml').write_text(re.sub(r'(?m)^i-slint-core = .*\n', '', toml))
+(app / 'Cargo.toml').write_text(re.sub(r'(?m)^version = .*', 'version = "0.1.0-beta"', toml, count=1))
 (app / 'app.conf').write_text(f'''; settings for tools/ihu-manifest.py
 PackageID       = {pid}     ; the app's identity and its folder on the unit: never change it
 PartNumber      = 99{o.id:06d}AA
@@ -98,4 +108,4 @@ in the program: [THIRD-PARTY.md](THIRD-PARTY.md). Not affiliated with Volvo or S
 subprocess.run([sys.executable, str(SKILL / 'scripts/icons.py'), str(app / 'icons/icon.svg'), str(app / 'icons')], check=True)
 left = [f'{f.relative_to(app)}' for f in app.rglob('*') if f.is_file() and f.suffix not in ('.ttf', '.png') and re.search(r'(?i)showcase|@(NAME|ID|EXE|LOG)@', f.read_text(errors='ignore'))]
 print(f'made {app.relative_to(ROOT)}: {o.name}, {pid}' + (f'\nstill names the template: {left}' if left else ''))
-print(f'next: make -C apps/{folder} test')
+print(f'next: make -C apps/{folder} test, and make -C apps/{folder} look')

@@ -1,52 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { Button, Palette, Switch } from "std-widgets.slint";
-import { Card, Level, Look, State, Theme } from "theme.slint";
-import { Dial } from "gauges.slint";
-
-component Swatch inherits Rectangle {
-    in property <color> colour;
-    in property <bool> current;
-    callback chosen();
-    horizontal-stretch: 1;
-    height: 48px;
-    Rectangle {
-        width: 46px; height: 46px; border-radius: 23px;
-        border-width: 3px;
-        border-color: root.current ? Theme.text : transparent;
-        Rectangle { width: 34px; height: 34px; border-radius: 17px; background: root.colour; }
-    }
-    TouchArea { clicked => { root.chosen(); } }
-}
-
-component Choice inherits HorizontalLayout {
-    in property <[string]> names;
-    in property <int> current;
-    callback chosen(int);
-    spacing: 8px;
-    for name[i] in root.names: Button {
-        horizontal-stretch: 1;
-        text: name;
-        primary: root.current == i;
-        clicked => { root.chosen(i); }
-    }
-}
+import { State } from "state.slint";
+import { Card, Choice, ColourChoice, Dial, Level, Look, ModeChoice, Toggle } from "kit/kit.slint";
 
 export component LookPage inherits VerticalLayout {
     padding: 12px;
     spacing: 10px;
     Card {
         title: "Look";
-        Choice { names: ["Dark", "Light", "Night"]; current: Look.mode; chosen(i) => { Look.mode = i; Look.apply(); } }
+        ModeChoice { }
     }
     Card {
         title: "Colour: " + Look.names[Look.accent];
-        HorizontalLayout {
-            for colour[i] in Look.accents: Swatch {
-                colour: colour;
-                current: Look.accent == i;
-                chosen => { Look.accent = i; Look.apply(); }
-            }
-        }
+        ColourChoice { }
     }
     Card {
         title: "Corners of the cards";
@@ -61,7 +26,7 @@ export component LookPage inherits VerticalLayout {
                 spacing: 8px;
                 horizontal-stretch: 1;
                 Level { maximum: 100; value <=> State.level; }
-                Switch { text: "Switch"; checked <=> State.checked; }
+                Toggle { text: "Switch"; checked <=> State.checked; }
             }
         }
     }

@@ -1,73 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { Button } from "std-widgets.slint";
-import { Card, Level, State, Theme } from "theme.slint";
-
-export component Dial inherits Rectangle {
-    in property <float> value;              // 0 to 1
-    in property <length> thickness: 14px;
-    in property <string> unit;
-    in property <float> top: 100;
-    in property <bool> small;
-    property <float> shown: max(0.004, min(1, root.value));
-    property <float> r: 50 - root.thickness / root.width * 50;
-    animate shown { duration: 700ms; easing: ease-out-quart; }
-    height: self.width;
-    // 270 degrees, open at the bottom
-    pure function px(at: float) -> float { return 50 + root.r * cos((135 + 270 * at) * 1deg); }
-    pure function py(at: float) -> float { return 50 + root.r * sin((135 + 270 * at) * 1deg); }
-    Path {
-        width: 100%; height: 100%;
-        viewbox-width: 100; viewbox-height: 100;
-        stroke: Theme.track; stroke-width: root.thickness; stroke-line-cap: round;
-        MoveTo { x: root.px(0); y: root.py(0); }
-        ArcTo { x: root.px(1); y: root.py(1); radius-x: root.r; radius-y: root.r; large-arc: true; sweep: true; }
-    }
-    Path {
-        width: 100%; height: 100%;
-        viewbox-width: 100; viewbox-height: 100;
-        stroke: Theme.accent; stroke-width: root.thickness; stroke-line-cap: round;
-        MoveTo { x: root.px(0); y: root.py(0); }
-        ArcTo { x: root.px(root.shown); y: root.py(root.shown); radius-x: root.r; radius-y: root.r; large-arc: root.shown > 0.6667; sweep: true; }
-    }
-    // Two texts, because only sizes written as plain numbers are built into the program
-    if !root.small: Text {
-        y: (parent.height - self.height) / 2 - 4px;
-        text: round(root.shown * root.top);
-        color: Theme.text;
-        font-size: 44px;
-        font-weight: 600;
-    }
-    if root.small: Text {
-        text: round(root.shown * root.top);
-        color: Theme.text;
-        font-size: 20px;
-        font-weight: 600;
-    }
-    Text { y: parent.height * 0.68; text: root.unit; color: Theme.dim; font-size: 13px; }
-}
-
-component Bar inherits Rectangle {
-    in property <float> value;
-    in property <string> name;
-    horizontal-stretch: 1;
-    Rectangle {
-        width: min(26px, parent.width);
-        height: parent.height - 24px;
-        y: 0;
-        border-radius: 13px;
-        background: Theme.track;
-        clip: true;
-        Rectangle {
-            property <length> level: max(26px, parent.height * root.value);
-            animate level { duration: 700ms; easing: ease-out-back; }
-            y: parent.height - self.height;
-            height: max(26px, self.level);
-            border-radius: 13px;
-            background: Theme.accent;
-        }
-    }
-    Text { y: parent.height - 18px; text: root.name; color: Theme.dim; font-size: 13px; }
-}
+import { State } from "state.slint";
+import { BarChart, Card, Choice, Dial, Level } from "kit/kit.slint";
 
 export component GaugesPage inherits VerticalLayout {
     property <[[float]]> presets: [[0.1, 0.3, 0.2, 0.15, 0.25], [0.62, 0.55, 0.8, 0.4, 0.7], [0.95, 0.9, 0.6, 1.0, 0.45]];
@@ -81,23 +14,12 @@ export component GaugesPage inherits VerticalLayout {
         }
         Card {
             horizontal-stretch: 1;
-            HorizontalLayout {
-                spacing: 6px;
-                for i in 5: Bar { value: root.presets[State.preset][i]; name: i + 1; }
-            }
+            BarChart { values: root.presets[State.preset]; names: ["1", "2", "3", "4", "5"]; }
         }
     }
     Card {
         title: "Made-up values, not the car's";
         Level { value <=> State.amount; }
-        HorizontalLayout {
-            spacing: 8px;
-            for name[i] in ["Low", "Middle", "High"]: Button {
-                horizontal-stretch: 1;
-                text: name;
-                primary: State.preset == i;
-                clicked => { State.preset = i; State.amount = root.presets[i][0]; }
-            }
-        }
+        Choice { names: ["Low", "Middle", "High"]; current: State.preset; chosen(i) => { State.preset = i; State.amount = root.presets[i][0]; } }
     }
 }

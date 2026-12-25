@@ -226,6 +226,24 @@ def car():
     with ThreadPoolExecutor(4) as pool: return [b for g in pool.map(run, jobs) for b in g]
 
 
+def screens():
+    """every page by its name, checked for what sim/ihu_look.py knows to be mistakes, in two looks"""
+    sys.path.insert(0, str(SIM.parent))
+    import ihu_look
+    app = Path(__file__).resolve().parents[1]
+    jobs = {
+        'first': ['tile', 'look tile', 'full', 'look', 'tap Pressed 0', 'expect Pressed 1', 'tap Göteborg', 'look open', 'tap Ghent', 'expect Ghent', 'tap Note', 'type Hej 1', 'look typing', 'tap Done', 'tap A number', 'type 5.5', 'look number', 'tap Done', 'scroll down', 'look end'],
+        'rest': ['full', *(s for t in ('Motion', 'Gauges', 'Lists', 'Theme', 'Car', 'About') for s in (f'tap {t}', f'look {t}'))],
+        'light': ['full', 'tap Theme', 'tap Light', 'tap Teal', *(s for t in ('Controls', 'Motion', 'Gauges', 'Lists', 'Theme', 'Car', 'About') for s in (f'tap {t}', f'look {t}'))],
+    }
+    def one(name):
+        d = out / 'screens' / name
+        log, _ = ihu_look.run(app, jobs[name], d)
+        (d / 'log.txt').write_text(log)
+        return [f'{name}: {ln}' for ln in log.splitlines() if re.search('PROBLEM|ERROR|panick|Traceback', ln)] + [f'{name}/{f.stem}: {m}' for f in sorted(d.glob('*.json')) for m in ihu_look.mistakes(f, app)]
+    with ThreadPoolExecutor(3) as pool: return [b for g in pool.map(one, jobs) for b in g]
+
+
 def http():
     """src/http.rs by itself: answers cut at every place"""
     exe = out / 'http-test'
@@ -309,8 +327,8 @@ def qml():
 shutil.rmtree(out, ignore_errors=True)
 with ThreadPoolExecutor(5) as pool:
     results = dict(zip(SCENES, pool.map(scene, SCENES)))
-with ThreadPoolExecutor(3) as pool:
-    results |= zip(('crash', 'theme', 'core'), pool.map(lambda f: f(), (crash, theme, core)))
+with ThreadPoolExecutor(4) as pool:
+    results |= zip(('crash', 'theme', 'core', 'screens'), pool.map(lambda f: f(), (crash, theme, core, screens)))
 results['car'] = car()
 results['http'] = http()
 results['qml'] = qml()

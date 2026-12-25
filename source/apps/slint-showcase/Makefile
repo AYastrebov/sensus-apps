@@ -1,5 +1,6 @@
 # make          the package folder, build/pkg
 # make run      in the simulator
+# make look     what is on the screens, as text and pictures, and the mistakes in them; sim/ihu_look.py has the steps
 # make test     scripted run of the package in the simulator, screenshots in build/test
 # make shots    build/shots: a picture of every page
 # make dist     dist/: the package as a zip and the source code as a zip
@@ -50,7 +51,7 @@ build/entry.o: $(IHU_SDK)/crt/entry.s | build
 build: ; mkdir -p build
 $(QT)/libihu_qt.a: host/qt.imports | build
 	python3 $(IHU_SDK)/tools/ihu-cxximports.py $< --lib $(QT) --tmp build/imports
-$(RUST): rustflags.py $(wildcard src/*.rs) $(wildcard ui/*.slint ui/icons/*.svg) Cargo.toml Cargo.lock build.rs armv7-ihu-ce7.json .cargo/config.toml
+$(RUST): rustflags.py $(wildcard src/*.rs icons/icon.svg) $(wildcard ui/*.slint ui/icons/*.svg ui/kit/*.slint ui/kit/icons/*.svg) Cargo.toml Cargo.lock build.rs armv7-ihu-ce7.json .cargo/config.toml
 	CARGO_ENCODED_RUSTFLAGS="$$(python3 rustflags.py)" cargo build --release
 $(EXE): $(OBJ) $(RUST) $(QT)/libihu_qt.a $(TLS)
 	$(LD) /machine:arm /filealign:0x1000 /subsystem:windows /entry:ihu_arm_entry /nodefaultlib /base:0x10000 /Brepro \
@@ -63,6 +64,9 @@ $(EXE): $(OBJ) $(RUST) $(QT)/libihu_qt.a $(TLS)
 	  { echo "not for a Cortex-A9 (IHU 3.0)"; rm $@; exit 1; }
 run: pkg
 	$(ROOT)/sim/ihu-tile-sim.py $(PKG)/showcase.exe
+# the app as text, with the mistakes in its screens: make look STEPS="full 'tap Add' look"
+look: pkg
+	$(ROOT)/sim/ihu_look.py . $(STEPS)
 test: pkg
 	uv run --no-project --python 3.13 --with PySide6-Essentials --with pillow tests/run.py $(PKG) build/test
 # pictures for the README of the store repository
@@ -71,7 +75,7 @@ shots: pkg
 THIRD-PARTY.md: Cargo.lock licences.py ; python3 licences.py
 # the source zip holds all that a build needs besides the Rust crates, which Cargo.lock names
 SRC := slint-showcase-$(VERSION)-source
-FILES := apps/slint-showcase $(if $(BEARSSL),third_party/bearssl) tools/ihu-manifest.py sim/ihu-sim.py sim/ihu-tile-sim.py $(addprefix OpenIHU/sdk/,crt include spec tools runtime Makefile sdk.mk LICENSE)
+FILES := apps/slint-showcase $(if $(BEARSSL),third_party/bearssl) tools/ihu-manifest.py sim/ihu-sim.py sim/ihu-tile-sim.py sim/ihu_look.py $(addprefix OpenIHU/sdk/,crt include spec tools runtime Makefile sdk.mk LICENSE)
 dist: pkg
 	mkdir -p dist && rm -rf dist/$(SRC)* dist/slint-showcase-$(VERSION).zip
 	cd $(PKG) && zip -qrX $(CURDIR)/dist/slint-showcase-$(VERSION).zip .
@@ -81,4 +85,4 @@ dist: pkg
 VER ?= AA
 usb: pkg
 	mkdir -p dist && python3 $(ROOT)/tools/ihu-usb-pack.py $(PKG) dist/slint-showcase-$(VER).vbf --version $(VER)
-.PHONY: pkg run test shots dist usb
+.PHONY: pkg run look test shots dist usb

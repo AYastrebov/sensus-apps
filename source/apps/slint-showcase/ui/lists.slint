@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { Button, ListView } from "std-widgets.slint";
-import { State, Theme } from "theme.slint";
+import { State } from "state.slint";
+import { ListRow, Theme } from "kit/kit.slint";
 
 export component ListsPage inherits VerticalLayout {
     in property <[string]> rows;
@@ -32,19 +33,10 @@ export component ListsPage inherits VerticalLayout {
         ListView {
             content-y <=> State.list-y;
             mouse-drag-pan-enabled: true;
-            for row[i] in root.rows: Rectangle {
-                height: 48px;
-                background: i == State.chosen ? Theme.accent : transparent;
-                animate background { duration: 150ms; }
-                Text {
-                    x: 16px;
-                    height: 100%;
-                    vertical-alignment: center;
-                    text: row;
-                    color: i == State.chosen ? Theme.on-accent : Theme.text;
-                }
-                Rectangle { y: parent.height - 1px; height: 1px; background: Theme.track; }
-                TouchArea { clicked => { State.chosen = i == State.chosen ? -1 : i; } }
+            for row[i] in root.rows: ListRow {
+                text: row;
+                chosen: i == State.chosen;
+                clicked => { State.chosen = self.chosen ? -1 : i; }
             }
         }
     }

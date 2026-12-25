@@ -1,87 +1,79 @@
 #!/usr/bin/env python3
-"""Runs the built package in sim/ihu-tile-sim.py, several scenes at a time.
+"""Uses the built package in the simulator, several scenes at a time.
 
   run.py package-folder/ output-folder/
 
+Every `look` in a scene is also checked for mistakes in the screen (sim/ihu_look.py has the steps and the checks).
 This shows that the program works against stand-ins for Qt and the HMI. It does not show that a car accepts it."""
 import re
 import shutil
 import struct
-import subprocess
 import sys
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PIL import Image
+APP, out = Path(__file__).resolve().parents[1], Path(sys.argv[2])
+sys.path.insert(0, str(APP.parents[1] / 'sim'))
+import ihu_look  # noqa: E402
 
-pkg, out = Path(sys.argv[1]), Path(sys.argv[2])
-SIM = Path(__file__).resolve().parents[3] / 'sim/ihu-tile-sim.py'
-FULL = '--state 0.3,4 '
+DATA = 'root/HDD3/Qt/@ID@/data'
 
-# name -> (simulator arguments, texts that must be in its output, the saved count before the start)
+
+def saved(text, number=1):
+    """a file as unit::save writes it"""
+    b = text.encode()
+    return b'IHU1' + struct.pack('<III', number, len(b), zlib.crc32(struct.pack('<II', number, len(b)) + b)) + b
+
+
+def kept(d, name):
+    """what unit::load would find in the scene's folder after the run"""
+    files = [f.read_bytes() for f in (d / DATA).glob(name + '.[ab]')]
+    return max(files, key=lambda b: struct.unpack('<I', b[4:8]))[16:].decode() if files else None
+
+
+# ---- the app's own scenes: add one for each thing the app does ----
+# name -> steps; then optionally: files before the start, what must be saved after it, arguments for the simulator such as ('--date', '2027-01-31')
 SCENES = {
-    'tile': ('--state 0.3,3 --shot 1.5,a.png --tap 2,380,755 --shot 3.5,b.png --state 4,3 --state 4.6,2 --exit-after 5.2',
-             ['asking for full screen', 'state 4', 'hidden', "tile text '@NAME@'"], None),
-    'tap': (FULL + '--shot 1.2,a.png --tap 1.6,655,165 --shot 2.6,b.png --exit-after 3', [], None),
-    'kept': (FULL + '--shot 1.5,a.png --exit-after 2', [], b'IHU1' + struct.pack('<III', 1, 1, zlib.crc32(struct.pack('<II', 1, 1) + b'1')) + b'1'),
-    'junk': (FULL + '--shot 1.5,a.png --exit-after 2', [], b'IHU1' + b'\xff' * 30),
-    # five quick taps, and the tile is closed at once: all count, and the disk is used once
-    'quick': (FULL + ' '.join(f'--tap {1.5 + i / 10},655,165' for i in range(5)) + ' --state 2.1,2 --exit-after 2.5', [], None),
-    'type': (FULL + '--tap 1.2,380,380 --shot 2,a.png --tap 2.2,458,704 --tap 2.5,567,623 --tap 2.8,684,865 --shot 3.5,b.png --exit-after 4', [], None),
-    'a15': ('--cpu a15 --tap 1.5,380,755 --exit-after 3', ['state 4'], None),
-    'no-hmi': ('--without iviextension.dll --exit-after 2', ['IVIExtension.dll: error', 'state 4', 'first frame'], None),
-    'idle': ('--state 0.3,3 --exit-after 11', [], None),
+    'tile': (['tile', 'look', 'tap Open', 'expect A name'],),
+    'taps': (['full', 'tap Tap', 'tap Tap', 'expect 2', 'look', 'tile', 'expect 2'], {}, {'taps': '2'}),
+    'name': (['full', 'tap A name', 'type Åsa 2', 'look', 'tap Done', 'look done'], {}, {'name': 'Åsa 2'}),
+    'settings': (['full', 'tap Settings', 'look', 'tap Light', 'look light', 'tap Night', 'tap Orange', 'look night'], {}, {'look': '2 1 0'}),
+    'again': (['full', 'expect 41', 'expect Eva', 'look'], {'taps.a': saved('41'), 'name.a': saved('Eva'), 'look.a': saved('1 2 0')}),
+    # files of an older version, or damaged ones, must not keep the app from starting
+    'junk': (['full', 'expect 0', 'look'], {'taps.a': saved('many'), 'name.a': b'IHU1' + b'\xff' * 30, 'look.a': saved('9 9 9')}),
 }
 
 
-def scene(name):
-    args, want, settings = SCENES[name]
+# ---- what holds for every app; no need to change it ----
+def scene(name, args=(), want=()):
+    steps, files, after, args = (SCENES[name] + ({}, {}, ())[len(SCENES[name]) - 1:]) if name in SCENES else (UNIT[name][0], {}, {}, args)
     d = out / name
-    data = d / 'root/HDD3/Qt/@ID@/data'
-    data.mkdir(parents=True)
-    (d / 'root/UH1').mkdir()
-    (data / 'view.log').write_bytes('the run before'.encode('utf-16-le'))
-    if settings is not None:
-        (data / 'taps.a').write_bytes(settings)
-    args = re.sub(r'(?<=,)(\w+\.png)', lambda m: str(d / m[1]), args)
-    p = subprocess.run([str(SIM), str(pkg / '@EXE@.exe'), '--id', '@ID@', '--root', str(d / 'root'), *args.split()],
-                       capture_output=True, text=True, timeout=60)
-    log = p.stdout + p.stderr
+    (d / DATA).mkdir(parents=True)
+    (d / 'root/UH1').mkdir()                                       # a USB stick
+    for f, b in {'view.log': 'the run before'.encode('utf-16-le'), **files}.items(): (d / DATA / f).write_bytes(b)
+    log, code = ihu_look.run(APP, steps, d, args=args)
     (d / 'log.txt').write_text(log)
-    bad = [ln for ln in log.splitlines() if re.search('PROBLEM|ERROR|NOT |panick', ln)] + [f'exit code {p.returncode}'] * bool(p.returncode)
+    bad = [ln for ln in log.splitlines() if re.search('PROBLEM|ERROR|NOT |panick|Traceback', ln)] + [f'exit code {code}'] * bool(code)
     bad += [f'no {t!r} in the log' for t in want if t not in log]
-    bad += [f'no {s}' for s in re.findall(r'\w+\.png', SCENES[name][0]) if not (d / s).exists()]
+    bad += [f'{f.stem}: {m}' for f in sorted(d.glob('*.json')) for m in ihu_look.mistakes(f, APP)]
+    bad += [f'saved {k} is {kept(d, k)!r}, not {v!r}' for k, v in after.items() if kept(d, k) != v]
     bad += [f'{f} is not on the USB stick' for f in ('@LOG@.log', '@LOG@-before.log') if not (d / 'root/UH1' / f).exists()]
-    if name == 'quick':
-        got = [f.read_bytes() for f in data.iterdir() if f.stem in ('taps', 'name')]
-        if len(got) != 1 or got[0][16:] != b'5' or got[0][4] != 1: bad.append(f'five taps were saved as {got}')
-    if name == 'type' and not any(f.read_bytes()[16:] == b'hi' for f in data.glob('name.*')): bad.append('the typed name is not saved')
-    if name == 'idle':
-        fps = [1000 * int(m[1]) / int(m[2]) for m in re.finditer(r'(\d+) frames in (\d+) ms', log)][1:]
-        if fps and max(fps) > 5: bad.append(f'nothing moves on the tile, yet it draws {max(fps):.0f} times a second')
+    if name == 'idle' and (fps := [1000 * int(m[1]) / int(m[2]) for m in re.finditer(r'(\d+) frames in (\d+) ms', log)][1:]) and max(fps) > 5:
+        bad.append(f'nothing changes on the tile, yet it draws {max(fps):.0f} times a second')
     return bad
 
 
-def pictures():
-    bad = []
-    pic = lambda s: Image.open(out / s).convert('RGB')
-    tile = pic('tile/a.png')
-    if not any(min(tile.getpixel((x, y))) > 190 for x in range(160, 400) for y in range(400, 450)): bad.append('no title in the banner')
-    bare = tile.getpixel((2, 2))
-    tile.paste(bare, (8, 320, 756, 896))
-    if len(tile.getcolors(1 << 20)) != 1: bad.append('something is drawn outside the tile')
-    number = lambda s: pic(s).crop((40, 110, 300, 210)).tobytes()
-    if number('tap/a.png') == number('tap/b.png'): bad.append('a tap does not count')
-    if number('kept/a.png') != number('tap/b.png'): bad.append('the count is not kept')
-    if number('junk/a.png') != number('tap/a.png'): bad.append('a damaged settings file is taken')
-    return bad
-
+# name -> steps, arguments for the simulator, texts that must be in the log
+UNIT = {
+    'idle': (['tile', 'wait 10.5'], (), ()),
+    'a15': (['tile', 'wait 1', 'full', 'hide'], ('--cpu', 'a15'), ('hidden',)),                       # the processor of the IHU 3.2
+    'no-hmi': (['wait 2'], ('--without', 'iviextension.dll'), ('IVIExtension.dll: error', 'state 4', 'first frame')),
+}
 
 shutil.rmtree(out, ignore_errors=True)
 with ThreadPoolExecutor(5) as pool:
-    results = dict(zip(SCENES, pool.map(scene, SCENES)))
-results['pictures'] = pictures() if not any(results.values()) else ['not looked at']
+    results = dict(zip((*SCENES, *UNIT), pool.map(lambda n: scene(n, *UNIT.get(n, ((),))[1:]), (*SCENES, *UNIT))))
 for name, bad in results.items():
     print('PASS' if not bad else 'FAIL', name, *bad, sep='  ')
 sys.exit(int(any(results.values())))

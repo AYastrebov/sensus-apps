@@ -1,115 +1,82 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { Button, CheckBox, ComboBox, LineEdit, ProgressIndicator, RadioGroup, Spinner, Switch } from "std-widgets.slint";
-import { Card, Heading, Level, Look, State, Theme } from "theme.slint";
-import { Keys } from "keyboard.slint";
+import { Button, CheckBox, ComboBox, ProgressIndicator, RadioGroup, Spinner, Switch } from "std-widgets.slint";
+import { State } from "state.slint";
+import { Card, Field, Level, Look, Page, Stepper, Theme } from "kit/kit.slint";
 
-// SpinBox has arrows too small for a finger, and a text field that needs a keyboard
-component Stepper inherits HorizontalLayout {
-    in property <int> minimum;
-    in property <int> maximum;
-    in-out property <int> value;
-    spacing: 4px;
-    Button { width: 66px; icon: @image-url("icons/minus.svg"); colorize-icon: true; enabled: root.value > root.minimum; clicked => { root.value -= 1; } }
-    Text { horizontal-stretch: 1; min-width: 30px; text: root.value; color: Theme.text; font-size: 16px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
-    Button { width: 66px; icon: @image-url("icons/plus.svg"); colorize-icon: true; enabled: root.value < root.maximum; clicked => { root.value += 1; } }
-}
-
-export component ControlsPage inherits Flickable {
+export component ControlsPage inherits Page {
     content-y <=> State.controls-y;
-    content-height: column.preferred-height;
-    // the keyboard takes the lower half: the card with the fields is the last one
-    changed height => {
-        if Keys.open { self.content-y = min(0px, self.height - self.content-height); }
-        else { self.content-y = min(0px, max(self.content-y, self.height - self.content-height)); }     // no gap when it goes
+    Card {
+        title: "Buttons";
+        HorizontalLayout {
+            spacing: 8px;
+            Button { text: "Pressed " + State.presses; primary: true; clicked => { State.presses += 1; } }
+            Button { text: "Toggle"; checkable: true; checked <=> State.toggled; }
+            Button { text: "Disabled"; enabled: false; }
+        }
     }
-    column := VerticalLayout {
-        width: root.width;
-        padding: 12px;
-        spacing: 10px;
-        Card {
-            title: "Buttons";
-            HorizontalLayout {
-                spacing: 8px;
-                Button { text: "Pressed " + State.presses; primary: true; clicked => { State.presses += 1; } }
-                Button { text: "Toggle"; checkable: true; checked <=> State.toggled; }
-                Button { text: "Disabled"; enabled: false; }
-            }
+    Card {
+        title: "Values";
+        HorizontalLayout {
+            spacing: 12px;
+            Level { name: "Level"; maximum: 100; value <=> State.level; }
+            Text { width: 44px; text: round(State.level) + "%"; color: Theme.text; vertical-alignment: center; horizontal-alignment: right; }
         }
-        Card {
-            title: "Values";
-            HorizontalLayout {
-                spacing: 12px;
-                Level { maximum: 100; value <=> State.level; }
-                Text { width: 44px; text: round(State.level) + "%"; color: Theme.text; vertical-alignment: center; horizontal-alignment: right; }
-            }
-            HorizontalLayout {
-                spacing: 12px;
-                VerticalLayout { alignment: center; horizontal-stretch: 1; ProgressIndicator { progress: State.level / 100; } }
-                VerticalLayout { alignment: center; Spinner { width: 36px; height: 36px; progress: State.level / 100; } }
-                VerticalLayout { alignment: center; Spinner { width: 36px; height: 36px; indeterminate: true; } }
-            }
+        HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout { alignment: center; horizontal-stretch: 1; ProgressIndicator { progress: State.level / 100; } }
+            VerticalLayout { alignment: center; Spinner { width: 36px; height: 36px; progress: State.level / 100; } }
+            VerticalLayout { alignment: center; Spinner { width: 36px; height: 36px; indeterminate: true; } }
         }
-        Card {
-            title: "Switches and choices";
-            HorizontalLayout {
-                spacing: 8px;
-                VerticalLayout {
-                    horizontal-stretch: 1;
-                    spacing: 4px;
-                    Switch {
-                        text: "Dark colours";
-                        checked: !Theme.light;
-                        toggled => { Look.mode = self.checked ? 0 : 1; Look.apply(); }
-                    }
-                    CheckBox { text: "Check box"; checked <=> State.checked; }
-                    CheckBox { text: "Disabled"; enabled: false; }
+    }
+    Card {
+        title: "Switches and choices";
+        HorizontalLayout {
+            spacing: 8px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 4px;
+                Switch {
+                    text: "Dark colours";
+                    checked: !Theme.light;
+                    toggled => { Look.mode = self.checked ? 0 : 1; Look.apply(); }
                 }
-                RadioGroup {
-                    selected(name) => { State.mode = name; }
-                    horizontal-stretch: 1;
-                    RadioButton { text: "Eco"; checked: State.mode == "Eco"; }
-                    RadioButton { text: "Comfort"; checked: State.mode == "Comfort"; }
-                    RadioButton { text: "Dynamic"; checked: State.mode == "Dynamic"; }
-                }
+                CheckBox { min-height: 35px; text: "Check box"; checked <=> State.checked; }
+                CheckBox { min-height: 35px; text: "Disabled"; enabled: false; }
+            }
+            RadioGroup {
+                selected(name) => { State.mode = name; }
+                horizontal-stretch: 1;
+                RadioButton { min-height: 35px; text: "Eco"; checked: State.mode == "Eco"; }
+                RadioButton { min-height: 35px; text: "Comfort"; checked: State.mode == "Comfort"; }
+                RadioButton { min-height: 35px; text: "Dynamic"; checked: State.mode == "Dynamic"; }
             }
         }
-        Card {
-            title: "Pickers";
-            HorizontalLayout {
+    }
+    Card {
+        title: "Pickers";
+        HorizontalLayout {
+            spacing: 8px;
+            ComboBox { horizontal-stretch: 1; model: ["Göteborg", "Torslanda", "Ghent", "Chengdu"]; current-index <=> State.city; }
+            Stepper { name: "degrees"; horizontal-stretch: 1; minimum: 16; maximum: 28; value <=> State.degrees; }
+        }
+    }
+    Card {
+        title: "Work on a second thread";
+        HorizontalLayout {
+            spacing: 12px;
+            Button { text: State.stopping ? "Stopping" : State.working ? "Stop" : "Start"; primary: !State.working; enabled: !State.stopping; clicked => { State.work(); } }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
                 spacing: 8px;
-                ComboBox { horizontal-stretch: 1; model: ["Göteborg", "Torslanda", "Ghent", "Chengdu"]; current-index <=> State.city; }
-                Stepper { horizontal-stretch: 1; minimum: 16; maximum: 28; value <=> State.degrees; }
+                Text { text: State.work-result; color: Theme.text; }
+                ProgressIndicator { progress: State.work-done; }
             }
         }
-        Card {
-            title: "Work on a second thread";
-            HorizontalLayout {
-                spacing: 12px;
-                Button { text: State.stopping ? "Stopping" : State.working ? "Stop" : "Start"; primary: !State.working; enabled: !State.stopping; clicked => { State.work(); } }
-                VerticalLayout {
-                    alignment: center;
-                    horizontal-stretch: 1;
-                    spacing: 8px;
-                    Text { text: State.work-result; color: Theme.text; }
-                    ProgressIndicator { progress: State.work-done; }
-                }
-            }
-        }
-        Card {
-            title: "A note, kept for the next start";
-            LineEdit {
-                text <=> State.note;
-                changed has-focus => { if self.has-focus { Keys.numbers = false; } }
-                edited(t) => { State.save-note(t); }
-                accepted => { self.clear-focus(); }
-            }
-            Heading { text: "A number"; }
-            LineEdit {
-                input-type: decimal;
-                text <=> State.number;
-                changed has-focus => { if self.has-focus { Keys.numbers = true; } }
-                accepted => { self.clear-focus(); }
-            }
-        }
+    }
+    Card {
+        title: "A note, kept for the next start";
+        Field { name: "Note"; text <=> State.note; edited(t) => { State.save-note(t); } }
+        Field { title: "A number"; number: true; text <=> State.number; }
     }
 }

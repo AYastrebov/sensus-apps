@@ -12,9 +12,12 @@ a `dev` branch, which Homebrew users can choose.
 - `source/apps/slint-showcase`: the app. `src/` and `ui/` are Rust and Slint, `host/` is the C++ Qt host, `app.conf` feeds the manifest.
 - `source/apps/stopwatch-tile`: a QML app. `qml/` is all of it; its `host/` is the showcase's without the drawing. **The smaller start for a new
   app.** It takes `qt51.h`, `qt.imports` and `rt64.c` from `slint-showcase/host`, so a change there needs both apps' tests.
+- `source/apps/slint-showcase/ui/kit` and `src/shell.rs`: the components and the Slint side that every Rust app here shares. After a change there, or to `KIT.md` or
+  `source/sim/ihu_look.py`, run `source/skills/sensus-slint/scripts/kit-check.py`: every line must say PASS.
+- `source/sim/ihu_look.py`: uses an app by the names on its screen, prints the screen as text and lists its mistakes. Look at each screen you change with it.
 - `source/skills/sensus-slint`: an agent skill for making and changing Rust + Slint apps here. Read its `SKILL.md` for such work;
   `scripts/new-app.py` starts an app in `source/apps` and copies the host from `slint-showcase`, so after a change to that host, its
-  Makefile or the skill, make a trial app, run its tests (10 PASS lines) and delete it.
+  Makefile or the skill, make a trial app, run its tests (9 PASS lines) and delete it.
 - `source/third_party/bearssl`: BearSSL (MIT), for the showcase's Car page. Keep it unmodified.
 - `source/OpenIHU/sdk`: other people's code (x119/OpenIHU, MIT). Keep it unmodified.
 
@@ -24,7 +27,7 @@ Linux with clang, lld, llvm, make, rustup and uv; ImageMagick for icons. `rust-t
 
 ```sh
 make -C source/OpenIHU/sdk libs            # once per clone
-make -C source/apps/slint-showcase test    # builds, then scripted runs; expect 22 PASS lines, in about 3 min; needs internet
+make -C source/apps/slint-showcase test    # builds, then scripted runs; expect 23 PASS lines, in about 3 min; needs internet
 make -C source/apps/stopwatch-tile test    # expect 4 PASS lines
 make -C source/apps/slint-showcase run     # by hand in the simulator
 make -C source/apps/slint-showcase dist    # package zip in dist/; the stopwatch has it too

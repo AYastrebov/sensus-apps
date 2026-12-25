@@ -85,6 +85,7 @@ class Sim:
         self.glfn = {}
         self.taps = sorted(o.tap)
         self.shots = sorted(o.shot)
+        self.slots_of = {}
         self.cont_stub = self.stub('sim', '__cont')
         self.exit_stub = self.stub('sim', '__exit')
         self.load(Path(o.exe).read_bytes())
@@ -158,6 +159,7 @@ class Sim:
                     break
                 fn = f'#{t & 0xFFFF}' if t >> 31 else self.cstr(base + t + 2).decode()
                 self.w32(base + iat + k, self.stub(dll, fn))
+                self.slots_of[fn] = base + iat + k
             imp += 20
         missing = [f'{dl}!{n}' for dl, n in self.stubs if dl != 'sim' and not self.find(dl, n)]
         if missing:
@@ -527,7 +529,7 @@ class Sim:
     def eglSwapBuffers(self, *_):
         e = self.gl.glGetError()
         if e: print(f'sim: OpenGL error {e:#x} in this frame')
-        if self.shots:
+        if self.shots or getattr(self.o, 'step', None):
             px = C.create_string_buffer(W * H * 4)
             self.gl.glReadPixels(0, 0, W, H, 0x1908, 0x1401, px)
             self.frame = px.raw

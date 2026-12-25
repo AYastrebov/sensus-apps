@@ -8,7 +8,7 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.5-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.6-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.2-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
 
 ## Install
@@ -32,7 +32,7 @@ A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust
 | ![Position](images/showcase-position.png) | ![Blocked connection](images/showcase-blocked.png) | ![Teal theme with square corners](images/showcase-theme-square.png) |
 | **Car:** the position, here of the Brandenburg Gate | **Car:** what it says when the unit lets nothing out | **Theme:** teal, with square corners |
 
-All pictures are from the PC simulator, version 0.1.5-beta; the speed on the About page is the PC's.
+All pictures are from the PC simulator, version 0.1.6-beta; the speed on the About page is the PC's.
 
 **What the Car page does.** Nothing until you press a button. **Start** downloads one small file each from `raw.githubusercontent.com` and
 `api.open-meteo.com`, over the car's connection. For that it opens the unit's firewall (TCP 443, UDP 53) for itself or, if the unit does not accept
@@ -55,7 +55,7 @@ is on the stick as `SlintShowcase.log` or `Stopwatch.log`, and the log of the ru
 ## Make your own app
 
 The repository can start a Rust + Slint app for you: a counter with an open tile, a full screen, a text field with an on-screen keyboard,
-saved values, a way to do slow work on a second thread, icons and tests. It has no internet access yet; the skill says how to take that from the showcase. On Linux, with
+saved values, a way to do slow work on a second thread, icons and tests, made of the same components as the showcase. It has no internet access yet; the skill says how to take that from the showcase. On Linux, with
 clang, lld, llvm, make, rustup, uv and ImageMagick:
 
 ```sh
@@ -63,10 +63,12 @@ git clone https://github.com/AYastrebov/sensus-apps && cd sensus-apps/source
 make -C OpenIHU/sdk libs
 skills/sensus-slint/scripts/new-app.py "Fuel Log" --id 0xB7 --author "Your name"
 make -C apps/fuel-log test     # in the simulator
+sim/ihu_look.py apps/fuel-log full look     # the screen as text and picture, with the mistakes in it
 ```
 
 Choose an ID from `0x50` to `0xFF` that no other app in the store has. [`SKILL.md`](source/skills/sensus-slint/SKILL.md) explains the rest and
-[`SLINT.md`](source/skills/sensus-slint/SLINT.md) lists what Slint does differently here. Both are written as a skill for coding agents such as
+[`KIT.md`](source/skills/sensus-slint/KIT.md) shows every component with a working example, and
+[`SLINT.md`](source/skills/sensus-slint/SLINT.md) lists what Slint does differently here. They are written as a skill for coding agents such as
 Claude Code, and can be read by people too. An app made this way is under the GPL 3.0, because of Slint; for one without it, start from the
 [Stopwatch](source/apps/stopwatch-tile) (QML, MIT).
 

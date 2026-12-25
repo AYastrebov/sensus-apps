@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// What the app knows. Pages stand under an `if` and are made anew each time they open, so nothing that must last can live in them.
+// src/lib.rs fills this in at the start and connects the callbacks.
+export global State {
+    in-out property <int> taps;
+    in-out property <string> name;
+    callback save-taps(int);
+    callback save-name(string);
+}
