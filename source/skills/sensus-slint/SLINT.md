@@ -16,3 +16,8 @@ Found with the PC simulator, unless marked **car**. File names are those of `app
 - A binding that reads `animation-tick()` redraws all the time, even inside `floor()`: use a `Timer` for slow changes.
 - `for x in model` rebuilds its items when the model is swapped, so nothing animates: repeat over a count and index the model.
 - Let Rust's `memcpy` win over OpenIHU's byte-by-byte one (`host/start.c`). `rustflags.py` keeps local paths out of the exe.
+- Only characters written somewhere in the `.slint` files (and ASCII) can be drawn. The keys of `ui/keyboard.slint` bring in the accented
+  letters; text from a file or the network may hold others. Every letter costs space, in each font size used.
+- Children under `if` do not count for their parent's height: give such a parent a `height` of its own, or it takes half the page.
+- A Material `Button` pads its icon by 24px a side: below a width of 66px the icon is off its centre.
+- `TextInputInterface.text-input-focused` stays true when the field goes with its page: set it to false there.

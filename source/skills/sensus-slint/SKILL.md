@@ -33,7 +33,8 @@ If `OpenIHU/sdk/lib` is missing, run `make -C OpenIHU/sdk libs` once.
    position from a picture.
 5. Done when `make test` passes everything.
 
-`apps/slint-showcase/ui` has working examples of tabs, dials, bars, easing, a long list, themes and big − / + buttons. The app is GPL-3.0.
+`apps/slint-showcase/ui` has working examples of tabs, dials, bars, easing, a long list, themes, big − / + buttons, text fields and a page that
+scrolls above the keyboard. The app is GPL-3.0.
 
 ## How the pieces meet
 

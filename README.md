@@ -17,18 +17,28 @@ In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`
 
 ## Slint Showcase
 
-A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust: controls, an on-screen keyboard, work on a second thread, animations, gauges and lists, with
-themes: dark, light and night, six colours and three kinds of corners. The choice is kept for the next start. The gauges show made-up values. Use it while parked.
+A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust. Use it while parked.
 
-![Controls, keyboard, gauges, themes and the open tile, in the simulator](images/slint-showcase.png)
+| | | |
+|---|---|---|
+| ![Open tile](images/showcase-tile.png) | ![Controls page](images/showcase-controls.png) | ![Motion page](images/showcase-motion.png) |
+| The open tile on the home screen | **Controls:** buttons, sliders, switches, choices | **Motion:** easing curves and other animations |
+| ![On-screen keyboard](images/showcase-keyboard.png) | ![Number pad](images/showcase-numbers.png) | ![Work on a second thread](images/showcase-thread.png) |
+| **Keyboard:** appears with a text field, has accented letters; the note is kept | **Number pad** for number fields | **Second thread:** slow work while the screen goes on moving |
+| ![Gauges page](images/showcase-gauges.png) | ![Lists page](images/showcase-lists.png) | ![About page](images/showcase-about.png) |
+| **Gauges:** a dial and bars, with made-up values | **Lists:** scroll, choose, add, remove | **About:** how fast the unit draws |
+| ![Night theme in blue](images/showcase-theme-night.png) | ![Light theme in orange](images/showcase-theme-light.png) | |
+| **Theme:** night, in blue | **Theme:** light, in orange | Dark, light and night, six colours, three kinds of corners; kept for the next start |
 
-The **About** page shows how fast the unit draws.
+All pictures are from the PC simulator, version 0.1.4-beta; the speed on the About page is the PC's.
 
 ## Stopwatch
 
 Start, stop, laps and reset. It goes on counting while its tile is closed.
 
-![The open tile and the full screen, in the simulator](images/stopwatch.png)
+| ![Open tile](images/stopwatch-tile.png) | ![Full screen](images/stopwatch-full.png) |
+|---|---|
+| The open tile, running | Full screen, with all laps |
 
 ## If you try one in a car
 
@@ -59,6 +69,7 @@ Claude Code, and can be read by people too. An app made this way is under the GP
 |---|---|
 | `spappstore.json`, `packages/` | what Homebrew reads; written by [`repo-tool.py`](https://github.com/aaayd/SPAppstore-SampleRepo) |
 | `source/` | all that is needed to build the apps, with the parts of the [OpenIHU SDK](https://github.com/x119/OpenIHU) (MIT) they use. [How to build](source/apps/slint-showcase/README.md#building) |
+| `images/` | the pictures above |
 | `source/skills/` | the skill for making new apps |
 | `AGENTS.md` | rules for working on this repository, for agents and people |
 

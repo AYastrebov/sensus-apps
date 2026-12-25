@@ -34,6 +34,7 @@ cd apps/slint-showcase
 make            # build/pkg, the package
 make run        # in the simulator: click to touch; F full screen, T tile, H hide (needs uv)
 make test       # scripted runs (needs uv)
+make shots      # build/shots, a picture of every page (needs uv)
 make dist       # zips
 ```
 

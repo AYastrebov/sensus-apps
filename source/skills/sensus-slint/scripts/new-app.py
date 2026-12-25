@@ -60,6 +60,9 @@ for f in ('src/unit.rs', 'ui/keyboard.slint', 'ui/icons/backspace.svg', 'ui/icon
 for f in (SKILL / 'assets').rglob('*'):
     if f.is_file(): put(f, app / f.relative_to(SKILL / 'assets'))
 
+make = (app / 'Makefile').read_text()       # the pictures of the showcase's pages stay there
+make = make.replace('# make shots    build/shots: a picture of every page\n', '').replace(' test shots ', ' test ')
+(app / 'Makefile').write_text(re.sub(r'# pictures for the README.*\nshots:.*\n\t.*\n', '', make))
 toml = (app / 'Cargo.toml').read_text()
 toml = re.sub(r'(?m)^version = .*', 'version = "0.1.0-beta"', toml, count=1)
 (app / 'Cargo.toml').write_text(re.sub(r'(?m)^i-slint-core = .*\n', '', toml))

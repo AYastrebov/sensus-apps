@@ -1,6 +1,7 @@
 # make          the package folder, build/pkg
 # make run      in the simulator
 # make test     scripted run of the package in the simulator, screenshots in build/test
+# make shots    build/shots: a picture of every page
 # make dist     dist/: the package as a zip and the source code as a zip
 # make usb VER=AB   dist/: a VBF for a USB stick (docs/packaging.md: letters go up every time; not the shape for an IHU 3.2)
 ROOT    := ../..
@@ -48,6 +49,9 @@ run: pkg
 	$(ROOT)/sim/ihu-tile-sim.py $(PKG)/showcase.exe
 test: pkg
 	uv run --no-project --python 3.13 --with PySide6-Essentials --with pillow tests/run.py $(PKG) build/test
+# pictures for the README of the store repository
+shots: pkg
+	uv run --no-project --python 3.13 --with pillow tests/shots.py $(PKG) build/shots
 THIRD-PARTY.md: Cargo.lock licences.py ; python3 licences.py
 # the source zip holds all that a build needs besides the Rust crates, which Cargo.lock names
 SRC := slint-showcase-$(VERSION)-source
@@ -61,4 +65,4 @@ dist: pkg
 VER ?= AA
 usb: pkg
 	mkdir -p dist && python3 $(ROOT)/tools/ihu-usb-pack.py $(PKG) dist/slint-showcase-$(VER).vbf --version $(VER)
-.PHONY: pkg run test dist usb
+.PHONY: pkg run test shots dist usb

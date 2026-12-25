@@ -55,7 +55,8 @@ from outside this repository and do not commit it.
 1. Raise `Version` (a whole number; no update is offered without it) and `VersionName` in `app.conf`, and for the showcase `version` in `Cargo.toml`.
 2. `make test`, then `make dist`.
 3. `python3 repo-tool.py add . <package zip>`, then `python3 repo-tool.py check .`: it must end in "all good".
-4. Make `source/` match what the package was built from, and update the version, IHU column and picture in `README.md`.
+4. Make `source/` match what the package was built from, and update the version and IHU column in `README.md`. `make shots` in the showcase
+   makes the pictures for `images/`.
 5. Commit and push, then `python3 repo-tool.py check AYastrebov/sensus-apps`, which downloads what units get. GitHub may serve the old
    files for up to 5 minutes.
 
