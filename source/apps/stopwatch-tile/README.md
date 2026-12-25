@@ -4,7 +4,7 @@ A stopwatch with lap times for Volvo Sensus head units (IHU). **Beta: it has run
 
 The open tile has start, stop, lap, reset and the last lap; full screen lists all laps, each with its own time and the total. It goes on
 counting while the tile is closed, and a correction of the car's clock does not change it. The unit may still end an app it needs the
-memory of; the time is then lost.
+memory of; the time is then lost. If Homebrew starts it with the car and it ends early three times in a row, it does nothing during the unit's first five minutes.
 
 The app is `qml/`: QtQuick 2.0 for the unit's Qt 5.1. `host/host.cpp` is the program the unit starts; it opens the window, answers the
 HMI, and gives the QML its place on the screen and a clock. It shares some files with `../slint-showcase/host`. With a USB stick plugged in while
@@ -17,7 +17,7 @@ On Linux, with clang, lld, llvm, make, Python 3 and uv:
 ```sh
 make -C ../../OpenIHU/sdk libs     # once
 make            # build/pkg, the package
-make test       # the program in the simulator, the QML in the PC's Qt
+make test       # the program in the simulator, also with a unit that fails; the QML in the PC's Qt
 make dist       # the package as a zip
 ```
 

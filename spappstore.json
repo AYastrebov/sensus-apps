@@ -10,8 +10,8 @@
       "summary": "Beta. A demo of the Slint toolkit in Rust: controls, animations, gauges, lists and themes.",
       "author": "AYastrebov",
       "url": "packages/0x000000B5-0.1.6-beta.zip",
-      "size": 1598310,
-      "sha256": "92e82c9b2e8a8a26628605a4d789a2f324ec2c49a85ddde685730034e105c8ff",
+      "size": 1635510,
+      "sha256": "a661da0a3c60aed0f5204db89817d8ece71f54640302e4854f17f6af3bcc4398",
       "ihu": [
         "3.2"
       ],

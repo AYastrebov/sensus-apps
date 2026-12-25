@@ -98,7 +98,7 @@ fn fetch(t: &Target, asked: bool, step: impl Fn(u32)) -> Outcome {
             o.tls = net_fetch(o.socket, host.as_ptr(), path.as_ptr(), seconds, b.as_mut_ptr(), b.len() as u32, &mut o.bytes);
             b.truncate(o.bytes as usize);
             o.text = String::from_utf8_lossy(&b).to_string();
-            if o.tls != TOO_SLOW || o.bytes > 0 { break }
+            if !matches!(o.tls, TOO_SLOW | CLOSED) || o.bytes > 0 { break } // no answer, or hung up on: once more
         }
         net_firewall_end();
     }

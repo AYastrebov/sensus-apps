@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { State } from "state.slint";
-import { Card, Choice, ColourChoice, Dial, Level, Look, ModeChoice, Toggle } from "kit/kit.slint";
+import { Card, Choice, ColourChoice, Dial, Level, Look, ModeChoice, Note, Page, Toggle } from "kit/kit.slint";
 
-export component LookPage inherits VerticalLayout {
-    padding: 12px;
-    spacing: 10px;
+export component LookPage inherits Page {
     Card {
         title: "Look";
-        ModeChoice { }
+        if !State.follow: ModeChoice { }
+        Toggle { text: "Day and night like the car"; checked: State.follow; toggled => { State.follow-changed(self.checked); self.checked = State.follow; } }
+        if State.follow-text != "": Note { text: State.follow-text; }
     }
     Card {
         title: "Colour: " + Look.names[Look.accent];
@@ -30,5 +30,4 @@ export component LookPage inherits VerticalLayout {
             }
         }
     }
-    Rectangle { vertical-stretch: 1; }
 }

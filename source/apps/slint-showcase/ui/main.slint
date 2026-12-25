@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { Button } from "std-widgets.slint";
 import { Site, State } from "state.slint";
-import { App, AppWindow, Card, Dial, Fact, Keys, Look, Theme } from "kit/kit.slint";
+import { App, AppWindow, Card, Dial, Empty, Fact, Keys, Look, Theme } from "kit/kit.slint";
 import { ControlsPage } from "controls.slint";
 import { MotionPage } from "motion.slint";
 import { GaugesPage } from "gauges.slint";
@@ -23,7 +23,7 @@ component AboutPage inherits VerticalLayout {
         Text {
             wrap: word-wrap;
             color: Theme.text;
-            text: "A demo of the Slint user interface toolkit, written in Rust. Try it while parked. It goes online or reads the car's position only when you press the buttons on the Car page. It does not change the car's settings.";
+            text: "A demo of the Slint user interface toolkit, written in Rust. Try it while parked. It goes online and asks the car for anything only when you press a button or switch for it. It does not change the car's settings.";
         }
     }
     Card {
@@ -81,6 +81,9 @@ export component Main inherits AppWindow {
     callback remove-row(int);
     property <bool> full: App.full;
     property <int> page: App.page;
+    property <int> shown: State.restricted && App.page != 5 ? -1 : App.page;
+    property <bool> locked: State.restricted;
+    changed locked => { if root.locked { TextInputInterface.text-input-focused = false; } }
     changed full => { State.gps-stop(); }
     changed page => { if root.page != 5 { State.gps-stop(); } }     // the position is wanted only while it is seen
     title: "Slint Showcase";
@@ -112,18 +115,22 @@ export component Main inherits AppWindow {
             Button { text: "Open full screen"; primary: true; clicked => { App.open-full(); } }
         }
     }
-    if App.full && App.page == 0: ControlsPage { width: 100%; height: 100%; }
-    if App.full && App.page == 1: MotionPage { width: 100%; height: 100%; }
-    if App.full && App.page == 2: GaugesPage { width: 100%; height: 100%; }
-    if App.full && App.page == 3: ListsPage {
+    if App.full && root.shown < 0: VerticalLayout {
+        padding: 24px;
+        Empty { title: "Not while driving"; hint: "The car says that it drives. You can stop listening to it on the Car page."; }
+    }
+    if App.full && root.shown == 0: ControlsPage { width: 100%; height: 100%; }
+    if App.full && root.shown == 1: MotionPage { width: 100%; height: 100%; }
+    if App.full && root.shown == 2: GaugesPage { width: 100%; height: 100%; }
+    if App.full && root.shown == 3: ListsPage {
         width: 100%; height: 100%;
         rows: root.rows;
         add => { root.add-row(); }
         remove(i) => { root.remove-row(i); }
     }
-    if App.full && App.page == 4: LookPage { width: 100%; height: 100%; }
-    if App.full && App.page == 5: CarPage { width: 100%; height: 100%; }
-    if App.full && App.page == 6: AboutPage {
+    if App.full && root.shown == 4: LookPage { width: 100%; height: 100%; }
+    if App.full && root.shown == 5: CarPage { width: 100%; height: 100%; }
+    if App.full && root.shown == 6: AboutPage {
         width: 100%; height: 100%;
         version: App.version; speed: root.speed; worst: root.worst; place: root.place;
     }

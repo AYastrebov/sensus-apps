@@ -15,9 +15,10 @@ a `dev` branch, which Homebrew users can choose.
 - `source/apps/slint-showcase/ui/kit` and `src/shell.rs`: the components and the Slint side that every Rust app here shares. After a change there, or to `KIT.md` or
   `source/sim/ihu_look.py`, run `source/skills/sensus-slint/scripts/kit-check.py`: every line must say PASS.
 - `source/sim/ihu_look.py`: uses an app by the names on its screen, prints the screen as text and lists its mistakes. Look at each screen you change with it.
+- `source/apps/slint-showcase/tests/run.py`: `USE` has scenes by name, `DRAWN` what only pixels tell, `TIMED` what must happen at a moment. A new scene must `expect` something: one that only taps proves nothing.
 - `source/skills/sensus-slint`: an agent skill for making and changing Rust + Slint apps here. Read its `SKILL.md` for such work;
   `scripts/new-app.py` starts an app in `source/apps` and copies the host from `slint-showcase`, so after a change to that host, its
-  Makefile or the skill, make a trial app, run its tests (10 PASS lines) and delete it.
+  Makefile or the skill, make a trial app, run its tests (12 PASS lines) and delete it.
 - `source/third_party/bearssl`: BearSSL (MIT), for the showcase's Car page. Keep it unmodified.
 - `source/OpenIHU/sdk`: other people's code (x119/OpenIHU, MIT). Keep it unmodified.
 
@@ -27,8 +28,10 @@ Linux with clang, lld, llvm, make, rustup and uv; ImageMagick for icons. `rust-t
 
 ```sh
 make -C source/OpenIHU/sdk libs            # once per clone
-make -C source/apps/slint-showcase test    # builds, then scripted runs; expect 24 PASS lines, in about 3 min; needs internet
-make -C source/apps/stopwatch-tile test    # expect 5 PASS lines
+make -C source/apps/slint-showcase test    # builds, then scripted runs; must end in "86 of 86 passed", in about 3 min; needs internet; ONLY=gps for a part
+make -C source/apps/stopwatch-tile test    # expect 6 PASS lines
+python3 source/tools/test.py               # after a change to ihu-manifest.py, new-app.py or icons.py
+source/sim/ihu_cover.py source/apps/slint-showcase    # which lines no test runs, about 7 min
 make -C source/apps/slint-showcase run     # by hand in the simulator
 make -C source/apps/slint-showcase dist    # package zip in dist/; the stopwatch has it too
 ```
@@ -46,12 +49,12 @@ any other version until somebody reports a run in a car, with the IHU version.
 - No background service (`ServiceProcessName`): the unit starts it at every boot, so a crash in it can restart the unit endlessly, as reported of Homebrew up to 1.1.3 on the IHU 3.0
   and 3.1. `ihu-manifest.py` refuses one, and a second program in a package. Keep both checks.
 - `slint-showcase/host/guard.h` keeps an app that Homebrew starts with the car from failing at every boot. It runs before Qt and the HMI in `ihu_main`: put nothing in front of it. The test
-  `loop` (`source/sim/ihu_loop.py`) must pass in every app.
+  `loop` (`source/sim/ihu_loop.py`) must pass in every app, and so must `trouble` (`source/sim/ihu_trouble.py`): no memory, no disk, no picture.
 - `PackageID` identifies an app: keep it for ever. Taken here: `0xB5` Slint Showcase, `0xB6` Stopwatch. A new app needs its own, from `0x50` to `0xFF`.
 - `IHU` in `app.conf` lists only versions with evidence. Now 3.2: other apps that start the same way run there.
 - Icons need a margin (62 of 84 pixels, 60 of 80, 126 of 176), or they cover the name in the car's menu. The top 179 pixels of the open
   tile get no touches: the app draws its logo and title there.
-- Going online and the position: only when the user presses a button. Never log a position, since testers pass their logs on. Say in `README.md` which
+- Car data: the showcase has the position, the driving state, the unit's night setting and its language. Add others (car signals) only once a car has shown that the call works. Going online and the position: only when the user presses a button. Never log a position, since testers pass their logs on. Say in `README.md` which
   hosts an app talks to and what it does to the firewall.
 - Imports must exist on the unit. `ihu-check.py` runs in the build; when it fails, fix the import, not the check.
 - `host/qt51.h` declares Qt 5.1.0 by hand. Check any addition against the 5.1.0 source: a wrong virtual order crashes only on the unit.

@@ -2,19 +2,21 @@
 
 A demo of the [Slint](https://slint.dev) user interface toolkit on the Volvo Sensus centre display (IHU, Windows CE 7), written in
 Rust. It has pages for controls (with an on-screen keyboard and work on a second thread), animations, gauges, lists and themes (dark, light and night, six colours, three kinds of corners),
-a **Car** page that tries the internet connection and the car's position, a small view for the open tile and
+a **Car** page that tries the internet connection, the car's position, whether it drives, and the unit's settings, a small view for the open tile and
 a large one for the full screen. The **About** page shows how fast the unit draws.
 
 **Beta.** Version 0.1.0 ran in one car: it installed, opened, drew its pages and took touches. Later versions have run in a PC
 simulator only. Use it while parked. The app does not change the car's settings. It goes online only when
 **Start** is pressed on the Car page: one download each from raw.githubusercontent.com and api.open-meteo.com (for a fixed place, Berlin), while a
-temporary rule opens the unit's firewall (TCP 443 and UDP 53) for this program or, if the unit does not accept that, for all programs on it. The position is asked for with **Show**, and only shown: not sent, saved or logged. The app
+temporary rule opens the unit's firewall (TCP 443 and UDP 53) for this program or, if the unit does not accept that, for all programs on it. The position is asked for with **Show**, and only shown: not sent, saved or logged.
+**Listen** hears whether the car drives, and locks the other pages meanwhile.
+**Read** shows the unit's day or night setting and the number of its language; **Day and night like the car** on the Theme page follows the first. The app
 writes a log, the chosen theme and your note to its own `data` folder and, if a USB stick is plugged in, to `SlintShowcase.log` on the stick, with the log of the run before in
 `SlintShowcase-before.log`.
 
 **IHU versions:** the way it starts follows apps that run on an IHU 3.2, so only that is listed. The program is built for the older
 processor of the IHU 3.0 as well, and is tested on both processors in the simulator. It has no background service, so the unit never
-starts it by itself.
+starts it by itself. If Homebrew starts it with the car and it ends early three times in a row, it does nothing during the unit's first five minutes.
 
 ## How it works
 
@@ -25,9 +27,11 @@ starts it by itself.
 | `src/shell.rs` | between the host and the app: Slint's software renderer drawing into a 16-bit picture, touches, time, and the screen described in words for tests |
 | `src/unit.rs` | second threads (`background`), and files that survive a power cut (`save`, `load`). MIT |
 | `src/net.rs`, `src/http.rs`, `host/net/` | HTTPS and the position: asks the unit as aaayd's Homebrew and Weather do, with BearSSL for TLS 1.2. MIT. Not tried in a car. A build without the folder `host/net` leaves BearSSL out |
+| `src/car.rs`, `host/car/` | whether the car drives, the unit's day or night setting and its language. `host/car` is MIT. Our own calls have not run in a car yet |
 | `host/` | the program the unit starts: a see-through window of the unit's own Qt 5.1, the HMI's signals, and the picture as an OpenGL ES 2 texture. MIT; made to be reused with other apps |
 | `app/qml/main.qml` | passes touches on |
 | `app.conf` | name, package ID, versions |
+| `tests/` | `run.py` uses the app in the simulator by the names on its screen; `unit.rs` and `rt64.c` test files, threads and division on the PC; `shots.py` makes the pictures |
 
 ## Building
 
@@ -38,10 +42,11 @@ make -C OpenIHU/sdk libs
 cd apps/slint-showcase
 make            # build/pkg, the package
 make run        # in the simulator: click to touch; F full screen, T tile, H hide (needs uv)
-make test       # scripted runs, about 3 minutes (needs uv and the internet)
+make test       # all tests, about 3 minutes (needs uv and the internet); ONLY=gps for those whose name starts so
 make look       # each screen as text and picture, with the mistakes in it (needs uv)
 make shots      # build/shots, a picture of every page (needs uv and the internet)
 make dist       # zips
+../../sim/ihu_cover.py .    # which lines no test runs, about 7 minutes; run nothing beside it
 ```
 
 For a release, raise `Version` and `VersionName` in `app.conf`, and `version` in `Cargo.toml`.

@@ -14,10 +14,13 @@ Steps, one after the other:
   tile | full | hide       the unit opens the tile, gives the full screen, takes the app away
   tap NAME                 a button, tab, row, field or switch; scrolls to it. NAME#2: the second of that name
   hold SECONDS NAME        a long press
+  steal NAME               a finger that the unit takes away, as for a swipe between its panes: nothing may happen
   slide 0.7 NAME           a slider, to that part of its length
   type TEXT                on the app's keyboard, after a tap on a field; 'tap Done' closes it
   scroll down | scroll up
   expect TEXT, expect-not TEXT      TEXT is part of something in sight; expect waits up to 3 s, and does not scroll
+  expect-on NAME, expect-off NAME   a switch, choice, row or tab
+  expect-disabled NAME
   wait SECONDS
   look [NAME]              describe, check, take a picture
 
@@ -53,6 +56,15 @@ def run(app, steps, out, *, keep=None, args=(), timeout=100):
 def letters(app):
     """The characters the app can draw: ASCII and what is written in its .slint files."""
     return set(map(chr, range(32, 127))) | set(''.join(f.read_text(encoding='utf-8') for f in (Path(app) / 'ui').rglob('*.slint')))
+
+
+def rust(file, exe):
+    """Runs the #[test]s of a .rs file on the PC. Returns what is wrong."""
+    exe = Path(exe).resolve()
+    exe.parent.mkdir(parents=True, exist_ok=True)
+    p = subprocess.run(['rustc', '--edition', '2021', '-A', 'dead_code', '--test', str(file), '-o', str(exe)], cwd=Path(file).resolve().parents[1], capture_output=True, text=True)
+    p = p if p.returncode else subprocess.run([str(exe), '--test-threads=1'], capture_output=True, text=True)
+    return [(p.stdout + p.stderr)[-900:]] if p.returncode or ' 0 passed' in p.stdout else []
 
 
 def light(c):

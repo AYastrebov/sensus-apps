@@ -43,17 +43,24 @@ A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust
 | **Keyboard:** appears with a text field, has accented letters; the note is kept | **Number pad** for number fields | **Second thread:** slow work while the screen goes on moving |
 | ![Gauges page](images/showcase-gauges.png) | ![Lists page](images/showcase-lists.png) | ![About page](images/showcase-about.png) |
 | **Gauges:** a dial and bars, with made-up values | **Lists:** scroll, choose, add, remove | **About:** how fast the unit draws |
-| ![Night theme in blue](images/showcase-theme-night.png) | ![Light theme in orange](images/showcase-theme-light.png) | ![Car page](images/showcase-car.png) |
-| **Theme:** night, in blue | **Theme:** light, in orange | **Car:** an internet test |
-| ![Position](images/showcase-position.png) | ![Blocked connection](images/showcase-blocked.png) | ![Teal theme with square corners](images/showcase-theme-square.png) |
-| **Car:** the position, here of the Brandenburg Gate | **Car:** what it says when the unit lets nothing out | **Theme:** teal, with square corners |
+| ![Night theme in blue](images/showcase-theme-night.png) | ![Light theme in orange](images/showcase-theme-light.png) | ![Teal theme with square corners](images/showcase-theme-square.png) |
+| **Theme:** night, in blue | **Theme:** light, in orange | **Theme:** teal, with square corners |
+| ![Car page](images/showcase-car.png) | ![Position](images/showcase-position.png) | ![The unit's settings](images/showcase-unit.png) |
+| **Car:** an internet test | **Car:** the position, here of the Brandenburg Gate | **Car:** driving, and the unit's settings |
+| ![Blocked connection](images/showcase-blocked.png) | | |
+| **Car:** what it says when the unit lets nothing out | | |
 
 All pictures are from the PC simulator, version 0.1.6-beta; the speed on the About page is the PC's.
 
 **What the Car page does.** Nothing until you press a button. **Start** downloads one small file each from `raw.githubusercontent.com` and
 `api.open-meteo.com`, over the car's connection. For that it opens the unit's firewall (TCP 443, UDP 53) for itself or, if the unit does not accept
 that, for all programs, until the test of that site ends. **Show** asks the unit for the car's position. It is only shown: not sent, not saved, not in the log.
-Neither has been tried in a car yet: a report helps, also when it fails.
+**Listen** hears from the car whether it drives; while it does, the other pages are locked, until you stop it.
+**Read** shows whether the unit is set to day or night, and its language, which it gives as a number. On the Theme page, **Day and night like the car**
+follows the unit from then on.
+
+The internet and the position are asked for the way the Weather app does it, which works in a car. The showcase's own calls, the driving state and the unit's settings have run in the simulator only:
+a report helps, also when something fails.
 
 ## Stopwatch
 
@@ -71,7 +78,7 @@ is on the stick as `SlintShowcase.log` or `Stopwatch.log`, and the log of the ru
 ## Make your own app
 
 The repository can start a Rust + Slint app for you: a counter with an open tile, a full screen, a text field with an on-screen keyboard,
-saved values, a way to do slow work on a second thread, icons and tests, made of the same components as the showcase. It has no internet access yet; the skill says how to take that from the showcase. On Linux, with
+saved values, a way to do slow work on a second thread, icons and tests (also of failing starts, no memory and a full disk), made of the same components as the showcase. It has no internet access yet; the skill says how to take that from the showcase. On Linux, with
 clang, lld, llvm, make, rustup, uv and ImageMagick:
 
 ```sh
@@ -96,6 +103,7 @@ Claude Code, and can be read by people too. An app made this way is under the GP
 | `source/` | all that is needed to build the apps, with the parts of the [OpenIHU SDK](https://github.com/x119/OpenIHU) (MIT) they use, and [BearSSL](https://www.bearssl.org) (MIT). [How to build](source/apps/slint-showcase/README.md#building) |
 | `images/` | the pictures above |
 | `source/skills/` | the skill for making new apps |
+| `source/sim/` | the simulator: runs an app, uses it by the names on its screen, checks its screens, and plays a unit that fails |
 | `AGENTS.md` | rules for working on this repository, for agents and people |
 
 Not affiliated with Volvo or SixtyFPS.

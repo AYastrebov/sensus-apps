@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { Button } from "std-widgets.slint";
 import { State } from "state.slint";
-import { Card, Note, Page, Status, Theme } from "kit/kit.slint";
+import { Card, Fact, Note, Page, Status, Theme } from "kit/kit.slint";
 
 export component CarPage inherits Page {
     Card {
         title: "Internet test";
-        Note { text: "Downloads one small file from each of two sites, over the car's connection. They see its internet address and the app's name, nothing else. During the test the unit's firewall is opened for this app or, if that is not enough, for all."; }
+        Note { text: "Downloads from two sites: this app's list, and Berlin's temperature in °C. They see the car's internet address and the app's name, nothing else. During the test the unit's firewall is opened for this app or, if that is not enough, for all."; }
         for s in State.sites: Status { name: s.name; text: s.result; detail: s.detail; state: s.state; }
         HorizontalLayout {
             alignment: start;
@@ -21,6 +21,25 @@ export component CarPage inherits Page {
         HorizontalLayout {
             alignment: start;
             Button { text: State.gps ? "Stop" : "Show"; primary: !State.gps; clicked => { if State.gps { State.gps-stop(); } else { State.gps-start(); } } }
+        }
+    }
+    Card {
+        title: "Driving";
+        Status { name: "The car's messages"; text: State.drive-text; state: State.drive-state; }
+        Note { text: "While the car says that it drives, the other pages are locked, until you stop this."; }
+        HorizontalLayout {
+            alignment: start;
+            Button { text: State.listening ? "Stop listening" : "Listen"; primary: !State.listening; clicked => { State.listen(); } }
+        }
+    }
+    Card {
+        title: "The unit's settings";
+        Fact { name: "Day or night"; value: State.unit-night; }
+        Fact { name: "Language"; value: State.unit-language; }
+        Note { text: "The unit gives its language as a number. Which one is yours? A report helps."; }
+        HorizontalLayout {
+            alignment: start;
+            Button { text: "Read"; clicked => { State.read-unit(); } }
         }
     }
 }

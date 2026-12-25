@@ -36,6 +36,9 @@ If `OpenIHU/sdk/lib` is missing, run `make -C OpenIHU/sdk libs` once.
    the unit's banner), and leaves a picture. Fix every MISTAKE in the screen, and open each picture: whether it looks good only you can see.
 4. For each thing the app does add a scene to `SCENES` in `tests/run.py`, in the same steps, with what must be saved after it. Cover
    the empty app, the longest text and biggest number, and files that are damaged. Every `look` there is checked for mistakes too.
+   Let a scene `expect` what the user should see, or name what must be saved: a scene that only taps proves nothing. Arithmetic and parsing go into a `.rs` file of
+   their own, tested on the PC with `ihu_look.rust`. `sim/ihu_cover.py apps/fuel-log` lists the lines that no test runs.
+   What a slow or failing unit does: `--fail`, `--net`, `--gps`, `--date` of `sim/ihu-tile-sim.py`, as a scene's fourth part.
 5. Draw `icons/icon.svg` (176 x 176, simple, on a rounded square), then from the app's folder
    `../../skills/sensus-slint/scripts/icons.py icons/icon.svg icons/`. It adds the margins without which the icon covers the app's name in the car.
 6. Done when `make test` passes everything, and you have seen a picture of the tile and of each page in Dark, Light and Night.
@@ -56,14 +59,15 @@ It is made of the same kit. The app is GPL-3.0.
 - **Text that comes from outside** (files, the internet) can only show characters that are written in some `.slint` file.
 - **Numbers from a `Field`** are text: say so on the screen when it is no number. Slint has only `float` and `int` (32 bits): count money in cents.
 - **Safe for the unit:** a crash must never come back at every boot. So: no background service, one program in the package (the build refuses both), and `host/guard.h`, which holds the app
-  back after three starts that ended early; the test `loop` plays them. In `start` and `tick`, treat every saved or downloaded byte as possibly damaged: no `unwrap` on it, no endless loop.
+  back after three starts that ended early; the test `loop` plays them, and `trouble` a unit without memory, disk or picture. In `start` and `tick`, treat every saved or downloaded byte as possibly damaged: no `unwrap` on it, no endless loop.
 - **Date and numbers:** `unit::today()`; `unit::hundredths("1 234,5")` for what was typed.
 - **Other system calls:** bind `#[link_name = "ihu_x_<name>"]`: the plain name gives an exe that the unit refuses. This works for the names in
   `OpenIHU/sdk/spec/coredll.spec`; look any other up while running, as `unit::today()` does.
 - **No `std`:** use `core`, `alloc` and `no_std` crates. Threads and files come from `unit.rs`.
-- **Internet and position:** not in a new app, because no car has shown yet that this code gets out. The showcase tries both on its Car page. To use
+- **Internet and position:** not in a new app, because no car has run our code for it yet (Weather, which asks the same way, works in one). The showcase tries both on its Car page. To use
   it, copy `host/net/`, `src/net.rs` and `src/http.rs` from `apps/slint-showcase` (the Makefile then builds BearSSL in), add
   `mod http;` and `mod net;` to `src/lib.rs`, put the app's own name in the two places in `net.c`, and see `car()` in the showcase's `src/lib.rs`; `net.rs` takes `log` and `now` from the root of the crate: `use shell::{log, now};`. Go online only when the user asks for it, and never log a position. The simulator plays the unit's firewall: `--net`, `--gps`.
+- **Whether the car drives, the unit's day or night setting, its language:** copy `host/car/` and `src/car.rs` in the same way, with `mod car;`; in the simulator `--car drives`, `--car night`. Other car data (car signals): not until a car has shown that the call works.
 - **The open tile** is 748x576 at 8,320. Its top 179 pixels, `banner`, get no touches: `AppWindow` draws the logo and title there. Full screen is 748x856 at 10,56. One Slint `px` is 1.75 pixels.
 - **Drawing** is on the CPU. Nothing should move while nothing changes: the `idle` test holds the tile to that.
 - A panic is logged and ends the app. The log goes to a USB stick as `NAME.log`, the one of the run before as `NAME-before.log`.
@@ -73,7 +77,7 @@ It is made of the same kit. The app is GPL-3.0.
 | Sign | Cause |
 |---|---|
 | `ihu_look.py` finds nothing of a name | it prints the names that are there; a name of two things needs `#1` |
-| No text view, "does not tell what is on the screen" | the app has an old `src/shell.rs`: copy it, `ui/kit/` and `src/unit.rs` from `apps/slint-showcase` |
+| No text view, "does not tell what is on the screen" | the app has an old `src/shell.rs`: `scripts/new-app.py --update FOLDER` |
 | A Slint property from the docs is unknown | the docs are newer than the pinned 1.19.1; look in `~/.cargo/registry/src/*/i-slint-compiler-1.19.1/widgets/material` |
 | `ihu-check` fails | an import or relocation the unit lacks: change the code, keep the check |
 | Makefile reports `sdiv`, `udiv` or `vfma` | code built for a newer processor; an IHU 3.0 crashes on it |

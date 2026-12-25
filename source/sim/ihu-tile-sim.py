@@ -34,6 +34,7 @@ import glfw  # noqa: E402
 
 PLACES = {2: (0, 0, 0, 0, 0, 0, 2), 3: (8, 320, 748, 576, 8, 499, 3), 4: (10, 56, 748, 856, 10, 56, 4)}
 UNIT = ('ws2.dll', 'fwpuclnt.dll')
+SETTINGS = 'appsettinglib.dll'
 QT, IVI, FRAMEWORK = ('qt5core.dll', 'qt5gui.dll', 'qt5quick.dll', 'qt5qml.dll'), 'iviextension.dll', 'qtvictoriaif.dll'
 GL_SET = {'viewport': (0xBA2, 4), 'program': (0x8B8D, 1), 'array buffer': (0x8894, 1), 'texture unit': (0x84E0, 1),
           'texture': (0x8069, 1), 'unpack alignment': (0xCF5, 1)}
@@ -87,6 +88,7 @@ class TileSim(S.Sim):
         super().pump()
 
     def CreateThread(self, sa, stack, fn, arg, flags, tid, *_):
+        if 'thread' in self.o.fail: self.last_error = 8; return 0
         A, size = S.A, 0x40000
         top = self.alloc(size) + size
         u = S.Uc(S.UC_ARCH_ARM, S.UC_MODE_ARM)
@@ -102,6 +104,7 @@ class TileSim(S.Sim):
         for reg, v in ((A.UC_ARM_REG_SP, top - 0x100), (A.UC_ARM_REG_LR, end), (A.UC_ARM_REG_R0, arg)): u.reg_write(reg, v)
         u.hook_add(S.UC_HOOK_CODE, lambda uc, *_: uc.emu_stop(), begin=S.STUBS, end=S.STUBS + 0xFFFF)
         u.hook_add(S.UC_HOOK_MEM_INVALID, self.on_fault)
+        S.cover(u)
         def go():
             pc = fn
             while pc != end and not self.error and self.exit_code is None:
@@ -131,7 +134,7 @@ class TileSim(S.Sim):
         if name == 'qt_next':
             return self.qt_next
         if dll in UNIT: return getattr(self, 'n_' + name, None)
-        if dll in QT or dll in (IVI, FRAMEWORK):
+        if dll in QT or dll in (IVI, FRAMEWORK, SETTINGS):
             short = name.split('@@')[0].lstrip('?') if not name.startswith('??') else name[2:].split('@@')[0]
             return getattr(self, 'q_' + short.replace('@', '_'), None)
         return super().find(dll, name)
@@ -184,7 +187,9 @@ class TileSim(S.Sim):
         y, m, d = self.o.date or (t.tm_year, t.tm_mon, t.tm_mday)
         self.wr(p, struct.pack('<8H', int(y), int(m), 0, int(d), t.tm_hour, t.tm_min, t.tm_sec, 0))
 
-    def CeGenRandom(self, n, p, *_): self.wr(p, S.os.urandom(n)); return 1
+    def CeGenRandom(self, n, p, *_):
+        if 'random' in self.o.fail: return 0
+        self.wr(p, S.os.urandom(n)); return 1
 
     def q_GetInstance_QVICIFStreamCore(self, *_): return 0x7001
     def q_SetOnEventCallback_QVICIFStreamCore(self, this, cb, *_): return 1
@@ -232,7 +237,7 @@ class TileSim(S.Sim):
     def n_gethostbyname(self, name, *_):
         host = self.cstr(name).decode()
         if self.o.net == 'slow': self.away(lambda: time.sleep(60))
-        try: ips = [] if self.o.net == 'offline' else self.away(lambda: socket.gethostbyname_ex('github.com' if self.o.net == 'wrong' else host)[2])
+        try: ips = [] if self.o.net == 'offline' else ['192.0.2.1'] if self.o.net in ('blocked', 'silent') else self.away(lambda: socket.gethostbyname_ex('github.com' if self.o.net == 'wrong' else host)[2])
         except OSError: ips = []
         if not ips: self.wsa = 11001; return 0
         for ip in ips: self.hosts[ip] = host
@@ -283,6 +288,74 @@ class TileSim(S.Sim):
     def q_SetOffEventCallback_QVICIFLocation(self, *_): self.fixes = None; print('sim: nobody waits for the position'); return 1
     def q_RequestGNSSData_QVICIFLocation(self, this, on, *_): print(f'sim: the position is {"wanted" if on else "not wanted"}'); return int(self.o.gps_refuses != 'request')
 
+    # ---- the rest of the car (host/car of the showcase). It follows what other apps' code expects of a unit, not a unit ----
+    listeners, waves = {}, []
+    def car(self, what): return what in self.o.car
+    def soon(self, who, entry, a=0, b=0):
+        cb = self.listeners.get(who)
+        if cb: self.todo.append((self.r32(self.r32(cb) + 4 * entry), cb, a, b, 0))
+    def q_0APS_UserDataSetting(self, this, *_): self.wr(this, b'\xaa' * 256); return this
+    def q_1APS_UserDataSetting(self, *_): return 0
+    def q_GetNightMode_APS_UserDataSetting(self, *_): return 0xAB00 | (self.car('night') or self.car('dusk') and self.now() > 3)     # only the low byte counts
+
+    def q_GetInstance_QVICIFHUInfo(self, *_): return 0x7003
+    def q_AddEventCallback_QVICIFHUInfo(self, this, cb, *_):
+        if self.car('deaf'): return 0xAB00
+        self.listeners['drive'] = cb
+        self.soon('drive', 5, 1, 1)
+        self.soon('drive', 2, 3 if self.car('drives') else 0, 0xAB00 | self.car('drives'))
+        return 1
+    def q_DeleteEventCallback_QVICIFHUInfo(self, this, cb, *_): print('sim: nobody listens for driving'); return int(self.listeners.pop('drive', 0) == cb)
+    def q_RequestGetSystemLanguage_QVICIFHUInfo(self, *_): return 4
+    def q_RequestGetSpeechLanguage_QVICIFHUInfo(self, this, system, *_): return system + 10
+
+    def q_GetInstance_QVICIFMedia(self, *_): return 0x7004
+    def q_GetWaveDeviceId_QVICIFMedia(self, this, kind, out, *_): self.w32(out, 40 + kind); return 1
+    def q_GetInstance_QVICIFResourceStat(self, *_): return 0x7005
+    def q_SetOnEventCallback_QVICIFResourceStat(self, this, cb, *_): self.listeners['sound'] = cb; return 1
+    def q_SetOffEventCallback_QVICIFResourceStat(self, *_): self.listeners.pop('sound', 0); return 1
+    def q_RequestAudioOutputInfotainment_QVICIFResourceStat(self, *_):
+        print('sim: the second sound output is asked for')
+        if self.car('no-leave'): return 0
+        self.soon('sound', 1, int(not self.car('busy')))
+        return 1
+    def q_ReleaseAudioOutputInfotainment_QVICIFResourceStat(self, *_): print('sim: the second sound output is given back'); return 1
+
+    def waveOutOpen(self, out, device, f, *_):
+        form = struct.unpack('<HHIIHHH', self.rd(f, 18))
+        if form[0] != 1 or form[3] != form[2] * form[4] or form[4] != form[1] * form[5] // 8: self.problem(f'waveOutOpen with {form}')
+        if self.car('no-sound'): return 2
+        print(f'sim: sound opens on device {device if device != 0xFFFFFFFF else "any"}')
+        self.wave_rate = form[3]
+        self.w32(out, 0x7100); return 0
+    def waveOutPrepareHeader(self, h, p, n, *_):
+        if n != 32: self.problem(f'a wave header of {n} bytes')
+        self.w32(p + 16, 2); return 0
+    def waveOutWrite(self, h, p, n, *_):
+        at, length = self.r32(p), self.r32(p + 4)
+        s = struct.unpack(f'<{length // 2}h', self.rd(at, length))
+        turns = sum(a < 0 <= b for a, b in zip(s[::2], s[2::2]))
+        print(f'sim: sound of {length / self.wave_rate:.2f} s, {turns * self.wave_rate / length:.0f} Hz, the loudest {max(map(abs, s))}')
+        if not self.car('stuck'): self.waves.append((self.now() + length / self.wave_rate, p))
+        return 0
+    def waveOutReset(self, *_): self.waves.clear(); return 0
+    def waveOutUnprepareHeader(self, *_): return 0
+    def waveOutClose(self, *_): print('sim: sound is closed'); return 0
+
+    def q_GetInstance_QVICIFBuiltInSpeech(self, *_): return 0x7006
+    def q_Initialize_QVICIFBuiltInSpeech(self, *_): return 0
+    def q_AddEventCallback_QVICIFBuiltInSpeech(self, this, cb, *_): self.listeners['speech'] = cb; return 1
+    def q_DeleteEventCallback_QVICIFBuiltInSpeech(self, this, cb, *_): print('sim: nobody listens to speech'); return int(self.listeners.pop('speech', 0) == cb)
+    def q_RequestStartTextToSpeech_QVICIFBuiltInSpeech(self, this, language, *_):
+        if language != 14: self.problem(f'speech in language {language}')
+        if self.car('dumb'): return 0
+        self.soon('speech', 1, 1); return 1
+    def q_RequestReadTextToSpeech_QVICIFBuiltInSpeech(self, this, i, p, n, *_):
+        print(f'sim: speech says {self.rd(p, n)!r}')
+        if self.car('no-text'): return 0
+        self.soon('speech', 2, i, 0); return 1
+    def q_RequestEndTextToSpeech_QVICIFBuiltInSpeech(self, *_): print('sim: speech ends'); return 1
+
     # ---- Qt5Core ----
     def new_string(self, at, s):
         d = self.alloc(2 * len(s) + 2)
@@ -296,7 +369,11 @@ class TileSim(S.Sim):
         return ret
     def q_1QString(self, *_): return 0
     def q_utf16_QString(self, s, *_): return self.r32(s)
-    def q_qInstallMessageHandler(self, *_): return 0
+    def q_qInstallMessageHandler(self, f, *_): self.tell = f; return 0
+    def LocalAlloc(self, flags, n, *_): return 0 if 'memory' in self.o.fail and self.now() > 2 else super().LocalAlloc(flags, n)
+    def CreateFileW(self, name, access, *a):
+        if 'disk' in self.o.fail and access & 0x40000000: self.last_error = 112; return S.INVALID
+        return super().CreateFileW(name, access, *a)
     def q_fromLocalFile_QUrl(self, ret, s, *_): self.new_string(ret, self.string(s)); return ret
     def q_1QUrl(self, *_): return 0
     def q_0QObject(self, o, *_): return o
@@ -345,6 +422,7 @@ class TileSim(S.Sim):
         sig, sl = self.cstr(signal).decode(), self.cstr(slot).decode()
         slots, call = self.slots(recv)
         known = ('2afterRendering()', '2frameSwapped()', '2notifyWillSetWidgetState()', '2notifyDidSetWidgetState()', '2touched(int,int,int)', '2wantsFullScreen()')
+        if 'signal' in self.o.fail and sig == '2frameSwapped()': self.w32(ret, 0); return ret
         ok = sig in known and sl[:1] == '1' and sl[1:] in slots
         if not ok:
             self.problem(f'cannot connect {sig} to {sl}; slots: {list(slots)}')
@@ -393,6 +471,7 @@ class TileSim(S.Sim):
             glfw.set_cursor_pos_callback(self.win, lambda *_: self.down and self.touch(2, *self.cursor()))
             glfw.set_key_callback(self.win, self.on_key)
         self.visible = self.update_wanted = True
+        self.shows += 1
         return 0
 
     def q_hide_QWindow(self, *_): self.visible = False; return 0
@@ -510,6 +589,7 @@ class TileSim(S.Sim):
                     e(); continue
                 self.wr(self.args, struct.pack('<4I', *e[1:]))
                 return e[0]
+            while self.waves and self.waves[0][0] <= t: p = self.waves.pop(0)[1]; self.w32(p + 16, self.r32(p + 16) | 1)
             if self.fixes and self.o.gps and t >= self.fixes[1]:
                 self.fixes[1] = t + 1
                 lat, lon = (round(v * 3600000) & S.U32 for v in self.o.gps)
@@ -520,7 +600,11 @@ class TileSim(S.Sim):
                     b[0] = t + b[1]
                     self.wr(self.args, struct.pack('<4I', b[2], self.args, 0, 0))
                     return self.r32(self.r32(b[2]) + 4 * 6)       # timerEvent: virtual function 6 of QObject
-            if self.visible and self.update_wanted:
+            if 'message' in self.o.fail and self.tell and t > 1:
+                a = self.alloc(8); self.new_string(a, 'something of Qt')
+                self.todo.append((self.tell, 1, a, a, 0)); self.tell = 0
+                continue
+            if self.visible and self.update_wanted and not ('paint' in self.o.fail and self.shows < 2):
                 self.update_wanted = False
                 self.todo.append(self.frame_start)
                 self.emit('afterRendering')
@@ -528,7 +612,7 @@ class TileSim(S.Sim):
                 continue
             self.pump(0.002)
 
-    later = []
+    later, shows, tell = [], 0, 0
     # ---- --step: what a person would do, by the names on the screen (src/shell.rs of the app tells them) ----
     def OutputDebugStringW(self, s, *a):
         if self.wstr(s).startswith('[see]'):
@@ -654,6 +738,19 @@ class TileSim(S.Sim):
                     x, y = yield from self.ui_find(what)
                     yield from self.ui_press(x, y, float(seconds))
                     yield 0.6
+                elif do == 'steal':                                # the unit takes the finger away, as for a swipe between its panes
+                    x, y = yield from self.ui_find(what)
+                    self.touch(1, x, y)
+                    yield 0.1
+                    self.touch(3, x, y)
+                    self.down = False
+                    yield 0.6
+                elif do == 'expect-disabled':
+                    things = [t for t in (yield from self.ui_see()) if t['name'] == what and t['kind'] not in ('text', 'touch')]
+                    if not things or 'd' not in things[0]['marks']: raise StepError(f'{what!r} is {"not disabled" if things else "not there"}')
+                elif do in ('expect-on', 'expect-off'):
+                    things = [t for t in (yield from self.ui_see()) if t['name'] == what and t['kind'] not in ('text', 'touch')]
+                    if not things or ('c' in things[0]['marks']) != (do == 'expect-on'): raise StepError(f'{what!r} is {"not on" if things else "not there"}' if do == 'expect-on' or not things else f'{what!r} is on')
                 elif do == 'slide':                                # slide 0.7 Level
                     part, _, what = what.partition(' ')
                     things = yield from self.ui_see()
@@ -688,7 +785,7 @@ class TileSim(S.Sim):
                         yield 0.1
                     if there != (do == 'expect'): raise StepError(f'{what!r} is {"on the screen" if there else "there, but out of sight: scroll first" if has else "not on the screen"}. There is: ' + ', '.join(repr(t['name'] or t['value']) for t in things if (t['name'] or t['value']) and min(t['sight'][2:]) > 0))
                 elif do == 'look': yield from self.ui_picture(what or f'step{n}')
-                else: raise StepError('steps are tile, full, hide, tap, hold, slide, type, scroll, wait, expect, expect-not, look')
+                else: raise StepError('steps are tile, full, hide, tap, hold, steal, slide, type, scroll, wait, expect, expect-not, expect-on, expect-off, expect-disabled, look')
             except (StepError, ValueError) as e:
                 self.problem(f'step {n}, {step!r}: {e}')
                 if self.o.out and self.visible:
@@ -728,8 +825,14 @@ def main():
     ap.add_argument('--net', choices=('unit', 'blocked', 'offline', 'wrong', 'silent', 'wide', 'slow', 'cut'), default='unit',
                     help='unit: connections pass once the app has asked as the unit wants it. blocked: never. offline: no names. wrong: another server answers. silent: nothing comes back. '
                     'wide: a firewall rule for one program does not count. slow: names take a minute. cut: the line breaks after the first part of the answer')
+    ap.add_argument('--fail', action='append', default=[], choices=('memory', 'disk', 'paint', 'signal', 'message', 'thread', 'random'),
+                    help='memory: none left after 2 s. disk: nothing can be written. paint: Qt draws only after the window was shown a second time. signal: Qt refuses frameSwapped(). '
+                    'message: Qt has something to say. thread: there is no second one. random: no random numbers')
     ap.add_argument('--date', type=lambda s: s.split('-'), metavar='YYYY-MM-DD', help="the unit's date")
     ap.add_argument('--gps-refuses', choices=('callback', 'request'), help='the unit takes only the other half of the wish for the position')
+    ap.add_argument('--car', action='append', default=[], choices=('drives', 'deaf', 'night', 'dusk', 'no-leave', 'busy', 'no-sound', 'stuck', 'dumb', 'no-text'),
+                    help='drives: the car says so. deaf: it takes no listener. night, dusk: from the start, after 3 s. no-leave, busy: the second sound output is refused, at once or later. '
+                    'no-sound: none opens. stuck: it never ends. dumb: no speech. no-text: speech starts and takes no text')
     ap.add_argument('--gps', type=nums(2), metavar='LAT,LON', help='the position, once a second; without it none ever comes')
     ap.add_argument('--uptime', type=float, default=600, help='seconds the unit has been on when the app starts')
     ap.add_argument('--exit-after', type=float)

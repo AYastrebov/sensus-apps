@@ -3,7 +3,7 @@
 //! touches and keys, moves time on, keeps the look, logs the speed, and tells the simulator in words what is on the screen.
 //! The same file in every app: what an app does by itself is in lib.rs. The host calls every function here on its GUI thread.
 use alloc::{boxed::Box, format, rc::Rc, string::String, vec::Vec};
-use core::{alloc::{GlobalAlloc, Layout}, cell::{Cell, RefCell}, time::Duration};
+use core::{alloc::{GlobalAlloc, Layout}, cell::{Cell, RefCell}, sync::atomic::{AtomicBool, Ordering::Relaxed}, time::Duration};
 use i_slint_core::{item_tree::{ItemRc, ItemTreeRc}, items, layout::Orientation, lengths::{LogicalPoint, LogicalRect}, window::{PopupWindowLocation, WindowInner}};
 use slint::platform::{software_renderer::{MinimalSoftwareWindow, RepaintBufferType, Rgb565Pixel}, Platform, PointerEventButton, WindowAdapter, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, Model};
@@ -53,7 +53,17 @@ unsafe impl GlobalAlloc for Heap {
 
 /// A line in the log, which goes to a USB stick. Testers pass their logs on: nothing private in here.
 pub fn log(s: &str) { let w: Vec<u16> = s.encode_utf16().chain([0]).collect(); unsafe { host_log(w.as_ptr()) } }
-#[panic_handler] fn panic(i: &core::panic::PanicInfo) -> ! { log(&format!("[ui] {i}")); unsafe { host_fail() } }
+static FAILED: AtomicBool = AtomicBool::new(false);
+/// Writing down what happened takes memory. When there is none left, that fails too: then only a text that is there already.
+#[panic_handler] fn panic(i: &core::panic::PanicInfo) -> ! {
+    if FAILED.swap(true, Relaxed) {
+        const TEXT: &[u8] = b"[ui] out of memory, or failed twice\0";
+        const WIDE: [u16; TEXT.len()] = { let (mut w, mut i) = ([0; TEXT.len()], 0); while i < w.len() { w[i] = TEXT[i] as u16; i += 1 } w };
+        unsafe { host_log(WIDE.as_ptr()); host_fail() }
+    }
+    log(&format!("[ui] {i}"));
+    unsafe { host_fail() }
+}
 /// Milliseconds since the unit started; compare with `wrapping_sub`.
 pub fn now() -> u32 { unsafe { GetTickCount() } }
 

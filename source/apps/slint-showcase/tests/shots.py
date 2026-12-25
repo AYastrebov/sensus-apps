@@ -28,6 +28,7 @@ RUNS = [
     # a well-known place: the Brandenburg Gate
     ('0 0 0', '--state 0.3,4 --gps 52.51628,13.37771 --tap 1,598,860 --tap 1.6,130,556 --shot 3.4,position --exit-after 3.8'),
     ('0 0 0', '--state 0.3,4 --net blocked --tap 1,598,860 --tap 1.6,118,266 --shot 7.5,blocked --exit-after 8'),
+    ('0 0 0', '--state 0.3,4 --car night --tap 0.6,598,860 --drag 1,380,780,380,80 --drag 1.6,380,780,380,80 --drag 2.2,380,780,380,80 --tap 3.2,118,726 --shot 4,unit --exit-after 4.4'),
     ('0 5 2', '--state 0.3,4 --tap 1,277,860 --shot 2.6,theme-square --exit-after 3'),
     ('0 0 0', '--state 0.3,4 --tap 1,705,860 --shot 4,about --exit-after 4.4'),
 ]

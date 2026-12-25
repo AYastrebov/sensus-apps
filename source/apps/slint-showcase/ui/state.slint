@@ -33,4 +33,16 @@ export global State {
     callback go-online();
     callback gps-start();
     callback gps-stop();
+    // src/car.rs
+    in-out property <bool> follow;          // day and night like the car
+    in-out property <string> follow-text;
+    in-out property <bool> listening;
+    in-out property <bool> restricted;      // the car says that it drives
+    in-out property <int> drive-state;      // as in Status
+    in-out property <string> drive-text: "Not asked for";
+    in-out property <string> unit-night: "Not asked for";
+    in-out property <string> unit-language: "Not asked for";
+    callback follow-changed(bool);
+    callback read-unit();
+    callback listen();
 }

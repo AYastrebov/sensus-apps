@@ -6,12 +6,17 @@ use alloc::{format, rc::Rc, vec::Vec};
 use core::cell::{Cell, RefCell};
 use slint::{Model, ModelRc, SharedString, VecModel};
 slint::include_modules!();
+mod car;
 mod http;
 mod net;
 mod shell;
 mod unit;
 use shell::{log, now};
 use unit::News;
+
+struct Slot(RefCell<Option<Rc<car::Follow>>>);
+unsafe impl Sync for Slot {} // the GUI thread only
+static FOLLOW: Slot = Slot(RefCell::new(None));
 
 pub struct AppHooks;
 impl shell::Hooks for AppHooks {
@@ -24,8 +29,12 @@ impl shell::Hooks for AppHooks {
         ui.on_remove_row(move |i| if i >= 0 && (i as usize) < rows.row_count() { rows.remove(i as usize); });
         text_and_work(ui);
         car(ui);
+        *FOLLOW.0.borrow_mut() = Some(car::start(ui));
     }
-    fn tick(ui: &Main) { show_position(&ui.global::<State>()) }
+    fn tick(ui: &Main) {
+        show_position(&ui.global::<State>());
+        if let Some(f) = &*FOLLOW.0.borrow() { car::tick(ui, f) }
+    }
     fn hidden(ui: &Main) { ui.global::<State>().invoke_gps_stop() }
     fn placed(ui: &Main, x: i32, y: i32, w: u32, h: u32) { ui.set_place(format!("{w} x {h} at {x}, {y}").into()) }
     fn speed(ui: &Main, last: Option<shell::Second>) {

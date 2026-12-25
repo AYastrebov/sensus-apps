@@ -20,8 +20,17 @@ from collections import deque
 from pathlib import Path
 
 import glfw
-from unicorn import Uc, UcError, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_CODE, UC_HOOK_MEM_INVALID, UC_PROT_ALL, UC_PROT_READ, UC_PROT_EXEC
+from unicorn import Uc, UcError, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_CODE, UC_HOOK_EDGE_GENERATED, UC_HOOK_MEM_INVALID, UC_PROT_ALL, UC_PROT_READ, UC_PROT_EXEC
 from unicorn import arm_const as A
+
+
+
+def cover(u):
+    """For sim/ihu_cover.py: with IHU_COVER=FOLDER, writes the place and size of each piece of code the first time it runs"""
+    if not os.environ.get('IHU_COVER'): return
+    f = open(Path(os.environ['IHU_COVER']) / f'{os.getpid()}-{id(u)}.txt', 'w', buffering=1)
+    u.hook_add(UC_HOOK_EDGE_GENERATED, lambda _, new, old, __: f.write(f'{new.pc:x} {new.size}\n'))
+
 
 MEM = 64 << 20                      # guest 0..64 MB is one host buffer, so guest pointers map directly
 NULL_TOP = 0x10000                  # not mapped in the guest: null pointers fault
@@ -183,6 +192,7 @@ class Sim:
         u.reg_write(A.UC_ARM_REG_R2, self.alloc(2))
         u.hook_add(UC_HOOK_CODE, self.on_stub, begin=STUBS, end=STUBS + 0xFFFF)
         u.hook_add(UC_HOOK_MEM_INVALID, self.on_fault)
+        cover(u)
         try:
             u.emu_start(self.entry, U32 & ~1)
         except UcError as e:
