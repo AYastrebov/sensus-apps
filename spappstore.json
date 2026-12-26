@@ -17,6 +17,20 @@
       ]
     },
     {
+      "id": "0x000000BA",
+      "name": "Files",
+      "version": "0.1.0-beta",
+      "versionCode": 1,
+      "summary": "Beta, not yet tried in a car. Shows the unit's folders and USB sticks, with pictures and texts. Copies, moves and deletes on sticks and in its own folder only.",
+      "author": "AYastrebov",
+      "url": "packages/0x000000BA-0.1.0-beta.zip",
+      "size": 68062,
+      "sha256": "0403609e7293e00e615f323fbf810305175c76b6fc5a5c6b7c5a568bc68bbc40",
+      "ihu": [
+        "3.2"
+      ]
+    },
+    {
       "id": "0x000000B5",
       "name": "Slint Showcase",
       "version": "0.1.10-beta",

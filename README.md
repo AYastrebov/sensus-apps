@@ -11,6 +11,7 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 |---|---|---|---|
 | Slint Showcase | 0.1.0 worked in one car; no report yet that names a later version | not tried | not tried |
 | Stopwatch | not tried | not tried | not tried |
+| Files | not tried | not tried | not tried |
 | DIM Test | not tried | not tried | not tried |
 
 Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-restarting) before you install Homebrew.
@@ -19,6 +20,7 @@ Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read 
 |---|---|---|---|
 | Slint Showcase | 0.1.10-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.10-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.10-beta/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.6-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.6-beta/apps/stopwatch-tile), [MIT](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.6-beta/apps/stopwatch-tile/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.6-beta/apps/stopwatch-tile/THIRD-PARTY.md) |
+| Files | 0.1.0-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files), [MIT](https://github.com/AYastrebov/sensus-slint/blob/files-0.1.0-beta/apps/files/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/files-0.1.0-beta/apps/files/THIRD-PARTY.md) |
 | DIM Test | 0.1.0-beta | 3.2, with the 12.3-inch driver display | [Source](https://github.com/AYastrebov/sensus-slint/tree/dim-test-0.1.0-beta/apps/dim-test), [MIT](https://github.com/AYastrebov/sensus-slint/blob/dim-test-0.1.0-beta/apps/dim-test/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/dim-test-0.1.0-beta/apps/dim-test/THIRD-PARTY.md) |
 
 The source of each version is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number, also of those that Homebrew can go back to:
@@ -81,6 +83,20 @@ at the last time it saved.
 |---|---|
 | The open tile, running | Full screen, with all laps |
 
+## Files
+
+A file manager: it shows USB sticks and the unit's folders, with pictures and texts, and copies between them. **No car has run it yet.** For a first try use a stick whose files you have elsewhere too.
+
+- From the unit to a stick: any file or folder. From a stick to the unit: into **My files**, a folder of its own on the hard disk.
+- It moves and deletes only on sticks and in My files. All other folders of the unit are view only.
+- Leave the stick in while it copies. Uninstalling the app may delete My files.
+
+| ![Places](images/files-places.png) | ![Chosen files](images/files-chosen.png) |
+|---|---|
+| USB sticks and the unit's folders | Files on a stick, to copy, move or delete |
+
+[More about it, with all pictures](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files#readme).
+
 ## DIM Test
 
 Tries whether an ordinary app can draw on the 12.3-inch driver display: a moving pattern, for ten seconds, after you press **Start**. **No car has run it yet.** Only for people who want to help find out.
@@ -98,10 +114,10 @@ Tries whether an ordinary app can draw on the 12.3-inch driver display: a moving
 ## If you try one in a car
 
 Please [say how it went](../../issues), with your IHU version. The apps write a log: with a USB stick plugged in while the app is open, it
-is on the stick as `SlintShowcase.log`, `Stopwatch.log` or `DimTest.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
+is on the stick as `SlintShowcase.log`, `Stopwatch.log`, `Files.log` or `DimTest.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
 
-From Showcase 0.1.10, Stopwatch 0.1.6 and DIM Test 0.1.0 on, the logs of the last ten runs are also on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
-RemoteLogger sends them to your server if you have set it up. If the app fails, the log says where. It never holds the car's position; the Showcase's does name the test sites and the unit's language number.
+From Showcase 0.1.10, Stopwatch 0.1.6, Files 0.1.0 and DIM Test 0.1.0 on, the logs of the last ten runs are also on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
+RemoteLogger sends them to your server if you have set it up. If the app fails, the log says where. It never holds the car's position; the Showcase's does name the test sites and the unit's language number. That of Files never names a file.
 
 ## Make your own app
 
