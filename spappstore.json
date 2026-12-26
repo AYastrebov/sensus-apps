@@ -31,6 +31,20 @@
       ]
     },
     {
+      "id": "0x000000BB",
+      "name": "NES Player",
+      "version": "0.1.0-beta",
+      "versionCode": 1,
+      "summary": "Beta, not yet tried in a car. Plays NES games (.nes files) from a USB stick, while parked. No games are included.",
+      "author": "AYastrebov",
+      "url": "packages/0x000000BB-0.1.0-beta.zip",
+      "size": 315544,
+      "sha256": "9a17c33c9d9e953945a6f85cd0616fba496f3f3ae94a5aeef6f1f4646ec4803e",
+      "ihu": [
+        "3.2"
+      ]
+    },
+    {
       "id": "0x000000B5",
       "name": "Slint Showcase",
       "version": "0.1.10-beta",

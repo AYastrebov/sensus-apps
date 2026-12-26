@@ -12,6 +12,7 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 | Slint Showcase | 0.1.0 worked in one car; no report yet that names a later version | not tried | not tried |
 | Stopwatch | not tried | not tried | not tried |
 | Files | not tried | not tried | not tried |
+| NES Player | not tried | not tried | not tried |
 | DIM Test | not tried | not tried | not tried |
 
 Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-restarting) before you install Homebrew.
@@ -21,6 +22,7 @@ Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read 
 | Slint Showcase | 0.1.10-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.10-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.10-beta/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.6-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.6-beta/apps/stopwatch-tile), [MIT](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.6-beta/apps/stopwatch-tile/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.6-beta/apps/stopwatch-tile/THIRD-PARTY.md) |
 | Files | 0.1.0-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files), [MIT](https://github.com/AYastrebov/sensus-slint/blob/files-0.1.0-beta/apps/files/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/files-0.1.0-beta/apps/files/THIRD-PARTY.md) |
+| NES Player | 0.1.0-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.0-beta/apps/nes), [GPL 2.0](https://github.com/AYastrebov/sensus-slint/blob/nes-0.1.0-beta/apps/nes/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/nes-0.1.0-beta/apps/nes/THIRD-PARTY.md) |
 | DIM Test | 0.1.0-beta | 3.2, with the 12.3-inch driver display | [Source](https://github.com/AYastrebov/sensus-slint/tree/dim-test-0.1.0-beta/apps/dim-test), [MIT](https://github.com/AYastrebov/sensus-slint/blob/dim-test-0.1.0-beta/apps/dim-test/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/dim-test-0.1.0-beta/apps/dim-test/THIRD-PARTY.md) |
 
 The source of each version is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number, also of those that Homebrew can go back to:
@@ -97,6 +99,21 @@ A file manager: it shows USB sticks and the unit's folders, with pictures and te
 
 [More about it, with all pictures](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files#readme).
 
+## NES Player
+
+Plays games for the Nintendo Entertainment System from a USB stick. **No car has run it yet, and it has no games in it**: put `.nes` files that you may use on the stick, at its top or in a folder there.
+
+- **Only while parked.** A game waits as soon as the unit says that the car drives. If the unit does not say, the app asks you each time, and cannot stop a game by itself.
+- It takes the car's music output during a game, so the radio stops until you pause.
+- Nothing is saved yet: a game begins anew each time. No gamepads.
+
+| ![The games](images/nes-list.png) | ![A game](images/nes-game.png) |
+|---|---|
+| The games on a stick | A game, with its pad |
+
+The game shown is [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian Yerrick (GPL 3.0 or later); it is not part of the app. Not affiliated with Nintendo.
+[More about it, and what its log tells](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.0-beta/apps/nes#readme).
+
 ## DIM Test
 
 Tries whether an ordinary app can draw on the 12.3-inch driver display: a moving pattern, for ten seconds, after you press **Start**. **No car has run it yet.** Only for people who want to help find out.
@@ -114,10 +131,10 @@ Tries whether an ordinary app can draw on the 12.3-inch driver display: a moving
 ## If you try one in a car
 
 Please [say how it went](../../issues), with your IHU version. The apps write a log: with a USB stick plugged in while the app is open, it
-is on the stick as `SlintShowcase.log`, `Stopwatch.log`, `Files.log` or `DimTest.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
+is on the stick as `SlintShowcase.log`, `Stopwatch.log`, `Files.log`, `NESPlayer.log` or `DimTest.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
 
-From Showcase 0.1.10, Stopwatch 0.1.6, Files 0.1.0 and DIM Test 0.1.0 on, the logs of the last ten runs are also on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
-RemoteLogger sends them to your server if you have set it up. If the app fails, the log says where. It never holds the car's position; the Showcase's does name the test sites and the unit's language number. That of Files never names a file.
+From Showcase 0.1.10, Stopwatch 0.1.6, Files 0.1.0, NES Player 0.1.0 and DIM Test 0.1.0 on, the logs of the last ten runs are also on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
+RemoteLogger sends them to your server if you have set it up. If the app fails, the log says where. It never holds the car's position; the Showcase's does name the test sites and the unit's language number. Those of Files and NES Player never name a file.
 
 ## Make your own app
 
