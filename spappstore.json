@@ -5,17 +5,27 @@
     {
       "id": "0x000000B5",
       "name": "Slint Showcase",
-      "version": "0.1.9-beta",
-      "versionCode": 10,
+      "version": "0.1.10-beta",
+      "versionCode": 11,
       "summary": "Beta. A demo of the Slint toolkit in Rust: controls, animations, gauges, lists and themes.",
       "author": "AYastrebov",
-      "url": "packages/0x000000B5-0.1.9-beta.zip",
-      "size": 1601822,
-      "sha256": "a0884820b61f0ad9f46713876365de4fc58fad1e9c5153b90fd1413e3a80f5dc",
+      "url": "packages/0x000000B5-0.1.10-beta.zip",
+      "size": 1604096,
+      "sha256": "62da02c0ab1e26ee5c49b055c83ad3a3ad0acf4b5ac46b44d570a42d972471f4",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.9-beta",
+          "versionCode": 10,
+          "url": "packages/0x000000B5-0.1.9-beta.zip",
+          "size": 1601822,
+          "sha256": "a0884820b61f0ad9f46713876365de4fc58fad1e9c5153b90fd1413e3a80f5dc",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.8-beta",
           "versionCode": 9,
@@ -41,17 +51,27 @@
     {
       "id": "0x000000B6",
       "name": "Stopwatch",
-      "version": "0.1.5-beta",
-      "versionCode": 6,
+      "version": "0.1.6-beta",
+      "versionCode": 7,
       "summary": "Beta, not yet tried in a car. A stopwatch with lap times. It keeps counting while the tile is closed.",
       "author": "AYastrebov",
-      "url": "packages/0x000000B6-0.1.5-beta.zip",
-      "size": 33287,
-      "sha256": "b1087a89bc633ac15c6a9a352f6b6e031efcdfae84c0aa765f3590818bf03cb5",
+      "url": "packages/0x000000B6-0.1.6-beta.zip",
+      "size": 35970,
+      "sha256": "2780f0f972bfa50ace4bd9379f59bc201ad0ce77be2374200b07db667f65d418",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.5-beta",
+          "versionCode": 6,
+          "url": "packages/0x000000B6-0.1.5-beta.zip",
+          "size": 33287,
+          "sha256": "b1087a89bc633ac15c6a9a352f6b6e031efcdfae84c0aa765f3590818bf03cb5",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.4-beta",
           "versionCode": 5,
