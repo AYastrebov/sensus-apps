@@ -3,6 +3,20 @@
   "name": "AYastrebov's Sensus apps",
   "apps": [
     {
+      "id": "0x000000B9",
+      "name": "DIM Test",
+      "version": "0.1.0-beta",
+      "versionCode": 1,
+      "summary": "Test, not yet tried in a car. Draws a pattern on the 12.3-inch driver display for ten seconds. Only while parked.",
+      "author": "AYastrebov",
+      "url": "packages/0x000000B9-0.1.0-beta.zip",
+      "size": 27055,
+      "sha256": "1d1550cc5d1c255c68107ae1d545e43c4b1eca48a6b086d3b88ae6a3834e7bcf",
+      "ihu": [
+        "3.2"
+      ]
+    },
+    {
       "id": "0x000000B5",
       "name": "Slint Showcase",
       "version": "0.1.10-beta",
