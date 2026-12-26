@@ -16,8 +16,11 @@ Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read 
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.8-beta | 3.2 | [Source](source/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](source/apps/slint-showcase/THIRD-PARTY.md) |
-| Stopwatch | 0.1.4-beta | 3.2 | [Source](source/apps/stopwatch-tile), [MIT](source/apps/stopwatch-tile/LICENSE), with [other people's parts](source/apps/stopwatch-tile/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.8-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.8-beta/apps/slint-showcase/THIRD-PARTY.md) |
+| Stopwatch | 0.1.4-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile), [MIT](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/THIRD-PARTY.md) |
+
+The source of each version is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number. That of the older versions which Homebrew can go back to, Showcase 0.1.7 and Stopwatch 0.1.3, is
+[in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
 
 ## Install
 
@@ -89,33 +92,14 @@ is on the stick as `SlintShowcase.log` or `Stopwatch.log`, and the log of the ru
 
 ## Make your own app
 
-The repository can start a Rust + Slint app for you: a counter with an open tile, a full screen, a text field with an on-screen keyboard,
-saved values, a way to do slow work on a second thread, icons and tests (also of failing starts, no memory and a full disk), made of the same components as the showcase. It has no internet access yet; the skill says how to take that from the showcase. On Linux, with
-clang, lld, llvm, make, rustup, uv and ImageMagick:
-
-```sh
-git clone https://github.com/AYastrebov/sensus-apps && cd sensus-apps/source
-make -C OpenIHU/sdk libs
-skills/sensus-slint/scripts/new-app.py "Fuel Log" --id 0xB7 --author "Your name"
-make -C apps/fuel-log test     # in the simulator
-sim/ihu_look.py apps/fuel-log full look     # the screen as text and picture, with the mistakes in it
-```
-
-Choose an ID from `0x50` to `0xFF` that no other app in the store has. [`SKILL.md`](source/skills/sensus-slint/SKILL.md) explains the rest and
-[`KIT.md`](source/skills/sensus-slint/KIT.md) shows every component with a working example, and
-[`SLINT.md`](source/skills/sensus-slint/SLINT.md) lists what Slint does differently here. They are written as a skill for coding agents such as
-Claude Code, and can be read by people too. An app made this way is under the GPL 3.0, because of Slint; for one without it, start from the
-[Stopwatch](source/apps/stopwatch-tile) (QML, MIT).
+**[sensus-slint](https://github.com/AYastrebov/sensus-slint)** has all that these apps are made with: components, a simulator, a script that starts a new app, and a skill for coding agents.
 
 ## What is here
 
 | | |
 |---|---|
 | `spappstore.json`, `packages/` | what Homebrew reads; written by [`repo-tool.py`](https://github.com/aaayd/SPAppstore-SampleRepo) |
-| `source/` | all that is needed to build the apps, with the parts of the [OpenIHU SDK](https://github.com/x119/OpenIHU) (MIT) they use, and [BearSSL](https://www.bearssl.org) (MIT). [How to build](source/apps/slint-showcase/README.md#building) |
 | `images/` | the pictures above |
-| `source/skills/` | the skill for making new apps |
-| `source/sim/` | the simulator: runs an app, uses it by the names on its screen, checks its screens, and plays a unit that fails |
 | `AGENTS.md` | rules for working on this repository, for agents and people |
 
 Not affiliated with Volvo or SixtyFPS.
