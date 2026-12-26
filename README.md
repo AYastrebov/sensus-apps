@@ -17,9 +17,10 @@ Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
 | Slint Showcase | 0.1.9-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.9-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.9-beta/apps/slint-showcase/THIRD-PARTY.md) |
-| Stopwatch | 0.1.4-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile), [MIT](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/THIRD-PARTY.md) |
+| Stopwatch | 0.1.5-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.5-beta/apps/stopwatch-tile), [MIT](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.5-beta/apps/stopwatch-tile/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.5-beta/apps/stopwatch-tile/THIRD-PARTY.md) |
 
-The source of each version is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number, such as [Showcase 0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase), which Homebrew can go back to. That of Showcase 0.1.7 and Stopwatch 0.1.3 is
+The source of each version is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number, such as [Showcase 0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase)
+and [Stopwatch 0.1.4](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile), which Homebrew can go back to. That of Showcase 0.1.7 and Stopwatch 0.1.3 is
 [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
 
 ## Install
@@ -70,7 +71,8 @@ a report helps, also when something fails.
 
 ## Stopwatch
 
-Start, stop, laps and reset. It goes on counting while its tile is closed.
+Start, stop, laps and reset. It goes on counting while its tile is closed, and if the unit ends the app, the time and laps are there when it is opened again. After a restart of the unit it comes back stopped,
+at the last time it saved.
 
 | ![Open tile](images/stopwatch-tile.png) | ![Full screen](images/stopwatch-full.png) |
 |---|---|

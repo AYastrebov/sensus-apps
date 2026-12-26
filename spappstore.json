@@ -41,17 +41,27 @@
     {
       "id": "0x000000B6",
       "name": "Stopwatch",
-      "version": "0.1.4-beta",
-      "versionCode": 5,
+      "version": "0.1.5-beta",
+      "versionCode": 6,
       "summary": "Beta, not yet tried in a car. A stopwatch with lap times. It keeps counting while the tile is closed.",
       "author": "AYastrebov",
-      "url": "packages/0x000000B6-0.1.4-beta.zip",
-      "size": 31156,
-      "sha256": "2a6994c9ca5b438e292b2f5a0fe68b38dcfbaf07e9fbfd36e6708331847436d3",
+      "url": "packages/0x000000B6-0.1.5-beta.zip",
+      "size": 33287,
+      "sha256": "b1087a89bc633ac15c6a9a352f6b6e031efcdfae84c0aa765f3590818bf03cb5",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.4-beta",
+          "versionCode": 5,
+          "url": "packages/0x000000B6-0.1.4-beta.zip",
+          "size": 31156,
+          "sha256": "2a6994c9ca5b438e292b2f5a0fe68b38dcfbaf07e9fbfd36e6708331847436d3",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.3-beta",
           "versionCode": 4,
