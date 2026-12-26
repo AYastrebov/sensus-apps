@@ -5,6 +5,15 @@ Rust. It has pages for controls (with an on-screen keyboard and work on a second
 a **Car** page that tries the internet connection, the car's position, whether it drives, and the unit's settings, a small view for the open tile and
 a large one for the full screen. The **About** page shows how fast the unit draws.
 
+> [!CAUTION]
+> Unofficial software can permanently damage a head unit. You use this at your own risk, and only while parked.
+
+| Open tile | Controls | Gauges | Car |
+|---|---|---|---|
+| ![Open tile](https://github.com/AYastrebov/sensus-apps/raw/main/images/showcase-tile.png) | ![Controls](https://github.com/AYastrebov/sensus-apps/raw/main/images/showcase-controls.png) | ![Gauges](https://github.com/AYastrebov/sensus-apps/raw/main/images/showcase-gauges.png) | ![Car](https://github.com/AYastrebov/sensus-apps/raw/main/images/showcase-car.png) |
+
+From the PC simulator. [All pictures](https://github.com/AYastrebov/sensus-apps#slint-showcase)
+
 **Beta.** Version 0.1.0 ran in one car, with an IHU 3.2: it installed, opened, drew its pages and took touches. Later versions have run in a PC
 simulator only. Use it while parked. The app does not change the car's settings. It goes online only when
 **Start** is pressed on the Car page: one download each from raw.githubusercontent.com and api.open-meteo.com (for a fixed place, Berlin), while a
@@ -17,6 +26,11 @@ writes a log, the chosen theme and your note to its own `data` folder and, if a 
 **IHU versions:** the way it starts follows apps that run on an IHU 3.2, so only that is listed. The program is built for the older
 processor of the IHU 3.0 as well, and is tested on both processors in the simulator. It has no background service, so the unit never
 starts it by itself. If Homebrew starts it with the car and it fails early three times in a row, it does nothing during the unit's first five minutes; an update gets a new try.
+
+## Install
+
+With [Homebrew](https://github.com/aaayd/SPAppstore) on the unit: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`, **Add**. Then **Apps**, **Slint Showcase**, **Install**. It is listed for the IHU 3.2.
+There is no file for a USB stick. Read [what to know first](https://github.com/AYastrebov/sensus-apps#readme), above all with an IHU 3.0 or 3.1.
 
 ## How it works
 

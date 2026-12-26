@@ -1,8 +1,9 @@
 # sensus-apps
 
 A Homebrew (SPAppstore) repository for Volvo Sensus head units (IHU): Windows CE 7 on ARM, Qt 5.1.0, 768x1024 portrait. Not Android.
-**`main` is live:** units read `spappstore.json` and `packages/` straight from it, so a push there is a release. Put anything untested on
-a `dev` branch, which Homebrew users can choose.
+**`main` is live:** units read `spappstore.json` and `packages/` straight from it, so a push there is a release.
+**Beta first:** a new version of an app goes to the branch `beta`, which testers choose in Homebrew, and to `main` after somebody reports that it works in a car. Exception: a fix for something
+that can harm a unit or lock a user out, if the maintainer decides so. Docs alone may go straight to `main`.
 
 ## Layout
 
@@ -71,7 +72,8 @@ from outside this repository and do not commit it.
 3. `python3 repo-tool.py add . <package zip>`, then `python3 repo-tool.py check .`: it must end in "all good".
 4. Make `source/` match what the package was built from, and update the version and IHU column in `README.md`. `make shots` in the showcase
    makes the pictures for `images/`.
-5. Commit and push, then `python3 repo-tool.py check AYastrebov/sensus-apps`, which downloads what units get. GitHub may serve the old
+5. Commit to `beta` (made from `main`, so that it lists the other apps too) and push it, then `python3 repo-tool.py check AYastrebov/sensus-apps@beta`, which downloads what units get.
+   After a good report from a car: merge `beta` into `main`, update the table of tried versions in `README.md`, push, and check without `@beta`. GitHub may serve the old
    files for up to 5 minutes.
 
 A new app also needs its row, section and picture in `README.md`, its ID in the rules above, and its source in `source/apps`. A push that leaves

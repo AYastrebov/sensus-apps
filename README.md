@@ -3,8 +3,16 @@
 Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/SPAppstore), the app installer that runs on the unit.
 
 > [!CAUTION]
-> Unofficial software can damage a head unit, and nothing here comes with a warranty. **These are betas: Slint Showcase 0.1.0
-> has run in one car with an IHU 3.2, everything later and the Stopwatch in a PC simulator only.** Read [Homebrew's own warnings](https://github.com/aaayd/SPAppstore#readme) first, above all with an IHU 3.0 or 3.1.
+> **Unofficial software can permanently damage a head unit.** You use this at your own risk, without any warranty. **Use it only while parked.**
+
+**These are betas.** What has been tried in a car so far:
+
+| | IHU 3.2 | IHU 3.0 | IHU 3.1 |
+|---|---|---|---|
+| Slint Showcase | 0.1.0 worked in one car; no report yet that names a later version | not tried | not tried |
+| Stopwatch | not tried | not tried | not tried |
+
+Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-restarting) before you install Homebrew.
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
@@ -15,11 +23,15 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 
 In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`, **Add**. Then **Apps**, choose one, **Install**.
 
+For an update: **Repositories**, the refresh arrow, then **Update** next to the app. When there is a `beta` branch, the **Branch** button under the repository switches to it: it has versions that
+nobody has tried in a car yet.
+
 ## If a unit keeps restarting
 
 Owners of an IHU 3.0 and 3.1 report endless restarts after installing **Homebrew 1.1.3 or older**. The likely cause on a 3.0 is a background program that the unit starts at every boot and
 that crashes on that processor. Homebrew has [steps for such a unit](https://github.com/aaayd/SPAppstore/blob/main/docs/car-install.md#a-unit-that-keeps-restarting).
-On a 3.0 or 3.1, do not install Homebrew for these apps until somebody has reported that a newer version works there.
+Homebrew 1.1.4 and later are made to prevent this. One owner of an **IHU 3.0** reported on 2026-12-26 that a current version installs and opens there; that is one car, shortly after the
+installation. For the **IHU 3.1** there is no such report: do not install Homebrew there for these apps. **Never install 1.1.3 or older on either.** The apps here are listed for the IHU 3.2 only.
 
 The apps here are made so that they do not add to it:
 
