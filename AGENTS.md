@@ -21,6 +21,8 @@ that can harm a unit or lock a user out, if the maintainer decides so. Docs alon
 4. Commit to `beta` (made from `main`, so that it lists the other apps too) and push it, then `python3 repo-tool.py check AYastrebov/sensus-apps@beta`, which downloads what units get.
    After a good report from a car: merge `beta` into `main`, update the table of tried versions in `README.md`, push, and check without `@beta`. GitHub may serve the old files for up to 5 minutes.
 
+GitHub repeats the check of step 2 for each push to any branch, and looks for public source of each version (`.github/check.py`). It publishes nothing, and a push to `main` is live before it is done: push to `beta` first.
+
 A new app also needs its row, section and picture in `README.md`. A push that leaves `packages/` and `spappstore.json` alone, such as one to the docs, gives nobody an update.
 
 Say "simulator only" of any version until somebody reports a run in a car, with the IHU version.
