@@ -16,10 +16,10 @@ Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read 
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.8-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.8-beta/apps/slint-showcase/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.9-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.9-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.9-beta/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.4-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile), [MIT](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/THIRD-PARTY.md) |
 
-The source of each version is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number. That of the older versions which Homebrew can go back to, Showcase 0.1.7 and Stopwatch 0.1.3, is
+The source of each version is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number, such as [Showcase 0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase), which Homebrew can go back to. That of Showcase 0.1.7 and Stopwatch 0.1.3 is
 [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
 
 ## Install
@@ -38,7 +38,7 @@ installation. For the **IHU 3.1** there is no such report: do not install Homebr
 
 The apps here are made so that they do not add to it:
 
-- They have no background program, so the unit never starts them by itself. The tools that make the packages refuse one.
+- They have no background program, which the unit would start at every boot. The tools that make the packages refuse one.
 - They are built for the older processor of the 3.0 too, and tested on both in the simulator.
 - If an app is set to **Start with car** in Homebrew and fails early three times in a row right after the unit's start, it does nothing during the unit's first five minutes. Opened later, it
   starts as always, and an update gets a new try. A USB stick then gets a log whose name ends in `-held.log`.
