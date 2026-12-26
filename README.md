@@ -50,20 +50,11 @@ None of this has been tried in a car. If a unit restarts after you opened one of
 
 A demo of the [Slint](https://slint.dev) user interface toolkit, written in Rust. Use it while parked.
 
-| | | |
-|---|---|---|
-| ![Open tile](images/showcase-tile.png) | ![Controls page](images/showcase-controls.png) | ![Motion page](images/showcase-motion.png) |
-| The open tile on the home screen | **Controls:** buttons, sliders, switches, choices | **Motion:** easing curves and other animations |
-| ![On-screen keyboard](images/showcase-keyboard.png) | ![Number pad](images/showcase-numbers.png) | ![Work on a second thread](images/showcase-thread.png) |
-| **Keyboard:** appears with a text field, has accented letters; the note is kept | **Number pad** for number fields | **Second thread:** slow work while the screen goes on moving |
-| ![Gauges page](images/showcase-gauges.png) | ![Lists page](images/showcase-lists.png) | ![About page](images/showcase-about.png) |
-| **Gauges:** a dial and bars, with made-up values | **Lists:** scroll, choose, add, remove | **About:** how fast the unit draws |
-| ![Night theme in blue](images/showcase-theme-night.png) | ![Light theme in orange](images/showcase-theme-light.png) | ![Teal theme with square corners](images/showcase-theme-square.png) |
-| **Theme:** night, in blue | **Theme:** light, in orange | **Theme:** teal, with square corners |
-| ![Car page](images/showcase-car.png) | ![Position](images/showcase-position.png) | ![The unit's settings](images/showcase-unit.png) |
-| **Car:** an internet test | **Car:** the position, here of the Brandenburg Gate | **Car:** driving, and the unit's settings |
-| ![Blocked connection](images/showcase-blocked.png) | | |
-| **Car:** what it says when the unit lets nothing out | | |
+| Open tile | Controls | Gauges | Car |
+|---|---|---|---|
+| ![Open tile](images/showcase-tile.png) | ![Controls page](images/showcase-controls.png) | ![Gauges page](images/showcase-gauges.png) | ![Car page](images/showcase-car.png) |
+
+It also has pages for animations, lists, themes and the drawing speed: [all pictures](https://github.com/AYastrebov/sensus-slint#screenshots).
 
 All pictures are from the PC simulator, version 0.1.8-beta; the speed on the About page is the PC's.
 
