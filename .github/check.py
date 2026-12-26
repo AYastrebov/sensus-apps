@@ -6,7 +6,7 @@ An older version that Homebrew can go back to must be named in README.md, next t
 import json
 import re
 import sys
-import urllib.error
+import time
 import urllib.request
 from pathlib import Path
 
@@ -16,9 +16,14 @@ tags = dict(re.findall(r'https://github\.com/AYastrebov/sensus-slint/tree/([\w.-
 
 
 def conf(tag, folder):
-    try:
-        with urllib.request.urlopen(f'https://raw.githubusercontent.com/AYastrebov/sensus-slint/{tag}/{folder}/app.conf', timeout=30) as f: text = f.read().decode()
-    except urllib.error.HTTPError as e: return {'missing': f'{tag}: {e.code}'}
+    url = f'https://raw.githubusercontent.com/AYastrebov/sensus-slint/{tag}/{folder}/app.conf'
+    for wait in (5, 15, 45, 0):      # the server is not always there; only 404 means that the file is missing
+        try:
+            with urllib.request.urlopen(url, timeout=30) as f: text = f.read().decode()
+            break
+        except OSError as e:
+            if getattr(e, 'code', 0) == 404 or not wait: return {'missing': f'{tag}: {e}'}
+            time.sleep(wait)
     return {k: v.split(';')[0].strip() for k, v in re.findall(r'^(\w+)\s*=\s*(.*)$', text, re.M)}
 
 
