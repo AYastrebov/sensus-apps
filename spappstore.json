@@ -3,6 +3,20 @@
   "name": "AYastrebov's Sensus apps",
   "apps": [
     {
+      "id": "0x000000BD",
+      "name": "Booboink",
+      "version": "0.2.0-beta",
+      "versionCode": 2,
+      "summary": "Simulator only. An interactive 3D bust in a bikini top. Drag and release to see the springs bounce. Four looks. For adults, while parked only.",
+      "author": "AYastrebov",
+      "url": "packages/0x000000BD-0.2.0-beta.zip",
+      "size": 271629,
+      "sha256": "992549442905482f928f1b709969669c4570467c51ea11f0f8ba62c3620e5e57",
+      "ihu": [
+        "3.2"
+      ]
+    },
+    {
       "id": "0x000000BA",
       "name": "Files",
       "version": "0.1.2-beta",
