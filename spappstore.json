@@ -5,17 +5,27 @@
     {
       "id": "0x000000BA",
       "name": "Files",
-      "version": "0.1.1-beta",
-      "versionCode": 2,
-      "summary": "Beta, not yet tried in a car. Shows the unit's folders and USB sticks, with pictures and texts. Copies, moves and deletes on sticks and in its own folder only.",
+      "version": "0.1.2-beta",
+      "versionCode": 3,
+      "summary": "Beta, not yet tried in a car. Shows the unit's folders and USB sticks, with pictures and texts. Copies whole folders or the unit's tree to a stick. Changes only sticks and its own folder.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BA-0.1.1-beta.zip",
-      "size": 68300,
-      "sha256": "c483dabbc9326fc25ac1119e54d6b68286a75cccf358fe85bd6a37c0ff1b7d42",
+      "url": "packages/0x000000BA-0.1.2-beta.zip",
+      "size": 77922,
+      "sha256": "b86f9fb896dece6729ddd6abf11205536259b299351a7c641cfbf5eb6f0408e1",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.1-beta",
+          "versionCode": 2,
+          "url": "packages/0x000000BA-0.1.1-beta.zip",
+          "size": 68300,
+          "sha256": "c483dabbc9326fc25ac1119e54d6b68286a75cccf358fe85bd6a37c0ff1b7d42",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.0-beta",
           "versionCode": 1,
