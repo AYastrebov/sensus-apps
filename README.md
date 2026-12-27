@@ -18,14 +18,15 @@ Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read 
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.8-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.8-beta/apps/slint-showcase/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.11-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.11-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.11-beta/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.4-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile), [MIT](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/THIRD-PARTY.md) |
 | Files | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/THIRD-PARTY.md) |
 | NES Player | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/THIRD-PARTY.md) |
 
 Files and NES Player have repositories of their own; their packages are the ones GitHub built from the tag, attached to the release there. **They are here since 2026-12-27 without a report from a car**, by the maintainer's decision.
-The source of the Showcase and the Stopwatch is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number. That of the older versions which Homebrew can go back to, Showcase 0.1.7 and Stopwatch 0.1.3, is
+The source of the Showcase and the Stopwatch is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number. So is that of [Showcase 0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase), which Homebrew can go back to; that of Showcase 0.1.7 and Stopwatch 0.1.3 is
 [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
+**Showcase 0.1.11 is here since 2026-12-27 without a report from a car too**: 0.1.0 worked in one, and no report names a later version.
 
 Apps run with full access to the head unit. Install only what you trust.
 
@@ -119,7 +120,7 @@ The game shown is [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian 
 Please [say how it went](../../issues), with your IHU version. The apps write a log: with a USB stick plugged in while the app is open, it
 is on the stick as `SlintShowcase.log`, `Stopwatch.log`, `Files.log` or `NESPlayer.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
 
-Files and NES Player also keep the logs of the last ten runs on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
+The Showcase from 0.1.10 on, Files and NES Player also keep the logs of the last ten runs on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
 RemoteLogger sends them to your server if you have set it up. If the app fails, the log says where. It never holds the car's position, and never names a file.
 
 ## Make your own app
