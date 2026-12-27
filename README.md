@@ -13,6 +13,7 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 | Stopwatch | not tried | not tried | not tried |
 | Files | not tried | not tried | not tried |
 | NES Player | not tried | not tried | not tried |
+| Jelly | not tried | not tried | not tried |
 
 Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-restarting) before you install Homebrew.
 
@@ -22,8 +23,9 @@ Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read 
 | Stopwatch | 0.1.7-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.7-beta), [MIT](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.7-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.7-beta/THIRD-PARTY.md) |
 | Files | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/THIRD-PARTY.md) |
 | NES Player | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/THIRD-PARTY.md) |
+| Jelly | 0.1.0-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.0-beta), [MIT](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.0-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.0-beta/THIRD-PARTY.md) |
 
-Stopwatch, Files and NES Player have repositories of their own since 2026-12-27; their packages from then on are the ones GitHub built from the tag, attached to the release there.
+Stopwatch, Files, NES Player and Jelly have repositories of their own since 2026-12-27; their packages from then on are the ones GitHub built from the tag, attached to the release there.
 The source of every older version, also of those that Homebrew can go back to, is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number:
 Showcase [0.1.10](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.10-beta/apps/slint-showcase), [0.1.9](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.9-beta/apps/slint-showcase) and [0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase),
 Stopwatch [0.1.6](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.6-beta/apps/stopwatch-tile), [0.1.5](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.5-beta/apps/stopwatch-tile) and [0.1.4](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile),
@@ -119,20 +121,31 @@ Plays games for the Nintendo Entertainment System from a USB stick. **No car has
 The game shown is [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian Yerrick (GPL 3.0 or later); it is not part of the app. Not affiliated with Nintendo.
 [More about it, and what its log tells](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta#readme).
 
+## Jelly
+
+A wobbling jelly to drag and poke, in four looks: red gel, soap bubble, liquid metal, and a map of its own stress. **No car has run it yet**, and nobody knows how fast it is on a unit: if it is too slow, it leaves out
+smooth edges, bubbles and resolution by itself, and its log says how long a frame takes. **Only while parked:** it cannot tell whether the car drives. It makes no sound and does not go online.
+
+| ![Jelly](images/jelly-full.png) | ![Soap bubble](images/jelly-soap.png) |
+|---|---|
+| Jelly | The same body as a soap bubble |
+
+The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.0-beta#readme).
+
 ## If you try one in a car
 
 Please [say how it went](../../issues), with your IHU version. The apps write a log: with a USB stick plugged in while the app is open, it
-is on the stick as `SlintShowcase.log`, `Stopwatch.log`, `Files.log` or `NESPlayer.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
+is on the stick as `SlintShowcase.log`, `Stopwatch.log`, `Files.log`, `NESPlayer.log` or `Jelly.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
 
-From Showcase 0.1.10, Stopwatch 0.1.6, Files 0.1.0 and NES Player 0.1.0 on, the logs of the last ten runs are also on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
+From Showcase 0.1.10, Stopwatch 0.1.6, Files 0.1.0, NES Player 0.1.0 and Jelly 0.1.0 on, the logs of the last ten runs are also on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
 RemoteLogger sends them to your server if you have set it up. If the app fails, the log says where. It never holds the car's position; the Showcase's does name the test sites and the unit's language number. Those of Files and NES Player never name a file.
 
 ## Make your own app
 
-**[sensus-kit](https://github.com/AYastrebov/sensus-kit)** has what Stopwatch, Files and NES Player are made with: the view program, the build, a simulator, and a script that starts a new app in a repository of its own, with a page in QML.
+**[sensus-kit](https://github.com/AYastrebov/sensus-kit)** has what Stopwatch, Files, NES Player and Jelly are made with: the view program, the build, a simulator, and a script that starts a new app in a repository of its own, with a page in QML.
 **[sensus-slint](https://github.com/AYastrebov/sensus-slint)** has the same for apps in Rust with Slint, like the Showcase: components, and a skill for coding agents.
 
-Each app's own repository has its source, its changes and the package of every version: [sensus-stopwatch](https://github.com/AYastrebov/sensus-stopwatch), [sensus-files](https://github.com/AYastrebov/sensus-files), [sensus-nes](https://github.com/AYastrebov/sensus-nes).
+Each app's own repository has its source, its changes and the package of every version: [sensus-stopwatch](https://github.com/AYastrebov/sensus-stopwatch), [sensus-files](https://github.com/AYastrebov/sensus-files), [sensus-nes](https://github.com/AYastrebov/sensus-nes), [sensus-jelly](https://github.com/AYastrebov/sensus-jelly).
 
 ## What is here
 
