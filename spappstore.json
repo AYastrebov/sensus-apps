@@ -55,15 +55,27 @@
     {
       "id": "0x000000BC",
       "name": "Jelly",
-      "version": "0.1.0-beta",
-      "versionCode": 1,
+      "version": "0.1.1-beta",
+      "versionCode": 2,
       "summary": "Beta, not yet tried in a car. A wobbling jelly to drag and poke, in four finishes: jelly, soap bubble, liquid metal and stress map.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BC-0.1.0-beta.zip",
-      "size": 225868,
-      "sha256": "24bdf3a481004fb61c4e2f5fb6a0fbcb1732fe1019cdb44575915b494d33d8fa",
+      "url": "packages/0x000000BC-0.1.1-beta.zip",
+      "size": 226341,
+      "sha256": "335d07301ba86c2642858d2e2d86e2fd93ffba99d6d3aa0b686c42bb743f6bde",
       "ihu": [
         "3.2"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0-beta",
+          "versionCode": 1,
+          "url": "packages/0x000000BC-0.1.0-beta.zip",
+          "size": 225868,
+          "sha256": "24bdf3a481004fb61c4e2f5fb6a0fbcb1732fe1019cdb44575915b494d33d8fa",
+          "ihu": [
+            "3.2"
+          ]
+        }
       ]
     },
     {

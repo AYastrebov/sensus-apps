@@ -24,7 +24,7 @@ Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read 
 | Stopwatch | 0.1.7-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.7-beta), [MIT](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.7-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.7-beta/THIRD-PARTY.md) |
 | Files | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/THIRD-PARTY.md) |
 | NES Player | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/THIRD-PARTY.md) |
-| Jelly | 0.1.0-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.0-beta), [MIT](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.0-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.0-beta/THIRD-PARTY.md) |
+| Jelly | 0.1.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.1-beta), [MIT](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.1-beta/THIRD-PARTY.md) |
 | Booboink | 0.2.0-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0-beta), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.0-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.0-beta/THIRD-PARTY.md) |
 
 Stopwatch, Files, NES Player, Jelly and Booboink have repositories of their own since 2026-12-27; their packages from then on are the ones GitHub built from the tag, attached to the release there.
@@ -132,7 +132,7 @@ smooth edges, bubbles and resolution by itself, and its log says how long a fram
 |---|---|
 | Jelly | The same body as a soap bubble |
 
-The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.0-beta#readme).
+The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.1-beta#readme). The version before, to go back to: [0.1.0](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.0-beta).
 
 ## Booboink
 
