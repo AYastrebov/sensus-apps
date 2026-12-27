@@ -11,6 +11,8 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 |---|---|---|---|
 | Slint Showcase | 0.1.0 worked in one car; no report yet that names a later version | not tried | not tried |
 | Stopwatch | not tried | not tried | not tried |
+| Files | not tried | not tried | not tried |
+| NES Player | not tried | not tried | not tried |
 
 Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-restarting) before you install Homebrew.
 
@@ -18,8 +20,11 @@ Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read 
 |---|---|---|---|
 | Slint Showcase | 0.1.8-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.8-beta/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.4-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile), [MIT](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/THIRD-PARTY.md) |
+| Files | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/THIRD-PARTY.md) |
+| NES Player | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/THIRD-PARTY.md) |
 
-The source of each version is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number. That of the older versions which Homebrew can go back to, Showcase 0.1.7 and Stopwatch 0.1.3, is
+Files and NES Player have repositories of their own; their packages are the ones GitHub built from the tag, attached to the release there. **They are here since 2026-12-27 without a report from a car**, by the maintainer's decision.
+The source of the Showcase and the Stopwatch is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number. That of the older versions which Homebrew can go back to, Showcase 0.1.7 and Stopwatch 0.1.3, is
 [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
 
 ## Install
@@ -38,7 +43,7 @@ installation. For the **IHU 3.1** there is no such report: do not install Homebr
 
 The apps here are made so that they do not add to it:
 
-- They have no background program, so the unit never starts them by itself. The tools that make the packages refuse one.
+- They have no background program, which the unit would start at every boot. The tools that make the packages refuse one.
 - They are built for the older processor of the 3.0 too, and tested on both in the simulator.
 - If an app is set to **Start with car** in Homebrew and fails early three times in a row right after the unit's start, it does nothing during the unit's first five minutes. Opened later, it
   starts as always, and an update gets a new try. A USB stick then gets a log whose name ends in `-held.log`.
@@ -76,10 +81,44 @@ Start, stop, laps and reset. It goes on counting while its tile is closed.
 |---|---|
 | The open tile, running | Full screen, with all laps |
 
+## Files
+
+A file manager: it shows USB sticks and the unit's folders, with pictures and texts, and copies between them. **No car has run it yet.** For a first try use a stick whose files you have elsewhere too.
+
+- From the unit to a stick: any file or folder. From a stick to the unit: into **My files**, a folder of its own on the hard disk.
+- It moves and deletes only on sticks and in My files. All other folders of the unit are view only.
+- From 0.1.2: whole folders, chosen volumes or everything it can read go to a stick, and **Tree to USB** writes a list of the unit's whole folder tree there. That part is by Lucas Sacramento. A copy of everything has private data in it.
+- Leave the stick in while it copies. Uninstalling the app may delete My files.
+
+| ![Places](images/files-places.png) | ![Chosen files](images/files-chosen.png) |
+|---|---|
+| USB sticks and the unit's folders | Files on a stick, to copy, move or delete |
+
+[More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta#readme).
+
+## NES Player
+
+Plays games for the Nintendo Entertainment System from a USB stick. **No car has run it yet, and it has no games in it**: put `.nes` files that you may use on the stick, at its top or in folders.
+
+- **Copy** puts a game on the unit's hard disk, **Copy all** every one: then you need the stick no more. **Remove** deletes only that copy.
+- **Only while parked.** A game waits as soon as the unit says that the car drives. If the unit does not say, the app asks you each time, and cannot stop a game by itself.
+- It takes the car's music output during a game, so the radio stops until you pause.
+- Nothing is saved yet: a game begins anew each time. No gamepads.
+
+| ![The games](images/nes-list.png) | ![A game](images/nes-game.png) |
+|---|---|
+| The games on the unit and on a stick | A game, with its pad |
+
+The game shown is [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian Yerrick (GPL 3.0 or later); it is not part of the app. Not affiliated with Nintendo.
+[More about it, and what its log tells](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta#readme).
+
 ## If you try one in a car
 
 Please [say how it went](../../issues), with your IHU version. The apps write a log: with a USB stick plugged in while the app is open, it
-is on the stick as `SlintShowcase.log` or `Stopwatch.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
+is on the stick as `SlintShowcase.log`, `Stopwatch.log`, `Files.log` or `NESPlayer.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
+
+Files and NES Player also keep the logs of the last ten runs on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
+RemoteLogger sends them to your server if you have set it up. If the app fails, the log says where. It never holds the car's position, and never names a file.
 
 ## Make your own app
 

@@ -3,6 +3,34 @@
   "name": "AYastrebov's Sensus apps",
   "apps": [
     {
+      "id": "0x000000BA",
+      "name": "Files",
+      "version": "0.1.2-beta",
+      "versionCode": 3,
+      "summary": "Beta, not yet tried in a car. Shows the unit's folders and USB sticks, with pictures and texts. Copies whole folders or the unit's tree to a stick. Changes only sticks and its own folder.",
+      "author": "AYastrebov",
+      "url": "packages/0x000000BA-0.1.2-beta.zip",
+      "size": 77922,
+      "sha256": "b86f9fb896dece6729ddd6abf11205536259b299351a7c641cfbf5eb6f0408e1",
+      "ihu": [
+        "3.2"
+      ]
+    },
+    {
+      "id": "0x000000BB",
+      "name": "NES Player",
+      "version": "0.1.2-beta",
+      "versionCode": 3,
+      "summary": "Beta, not yet tried in a car. Plays NES games (.nes files) from a USB stick or copied to the unit, while parked. No games are included.",
+      "author": "AYastrebov",
+      "url": "packages/0x000000BB-0.1.2-beta.zip",
+      "size": 318904,
+      "sha256": "c800418623f318fe05b1731117461ab8c0135a02edd6daf9e27360d0a1b560f4",
+      "ihu": [
+        "3.2"
+      ]
+    },
+    {
       "id": "0x000000B5",
       "name": "Slint Showcase",
       "version": "0.1.8-beta",
