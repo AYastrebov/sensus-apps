@@ -18,14 +18,14 @@ Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read 
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.10-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.10-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.10-beta/apps/slint-showcase/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.11-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.11-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.11-beta/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.7-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.7-beta), [MIT](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.7-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.7-beta/THIRD-PARTY.md) |
 | Files | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/THIRD-PARTY.md) |
 | NES Player | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/THIRD-PARTY.md) |
 
 Stopwatch, Files and NES Player have repositories of their own since 2026-12-27; their packages from then on are the ones GitHub built from the tag, attached to the release there.
 The source of every older version, also of those that Homebrew can go back to, is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number:
-Showcase [0.1.9](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.9-beta/apps/slint-showcase) and [0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase),
+Showcase [0.1.10](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.10-beta/apps/slint-showcase), [0.1.9](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.9-beta/apps/slint-showcase) and [0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase),
 Stopwatch [0.1.6](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.6-beta/apps/stopwatch-tile), [0.1.5](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.5-beta/apps/stopwatch-tile) and [0.1.4](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile),
 Files [0.1.1](https://github.com/AYastrebov/sensus-files/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files),
 NES Player [0.1.1](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.1-beta/apps/nes) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.0-beta/apps/nes). That of Showcase 0.1.7 and Stopwatch 0.1.3 is
