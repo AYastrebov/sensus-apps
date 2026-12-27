@@ -5,31 +5,53 @@
     {
       "id": "0x000000BA",
       "name": "Files",
-      "version": "0.1.0-beta",
-      "versionCode": 1,
+      "version": "0.1.1-beta",
+      "versionCode": 2,
       "summary": "Beta, not yet tried in a car. Shows the unit's folders and USB sticks, with pictures and texts. Copies, moves and deletes on sticks and in its own folder only.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BA-0.1.0-beta.zip",
-      "size": 68062,
-      "sha256": "0403609e7293e00e615f323fbf810305175c76b6fc5a5c6b7c5a568bc68bbc40",
+      "url": "packages/0x000000BA-0.1.1-beta.zip",
+      "size": 68300,
+      "sha256": "c483dabbc9326fc25ac1119e54d6b68286a75cccf358fe85bd6a37c0ff1b7d42",
       "ihu": [
         "3.2"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0-beta",
+          "versionCode": 1,
+          "url": "packages/0x000000BA-0.1.0-beta.zip",
+          "size": 68062,
+          "sha256": "0403609e7293e00e615f323fbf810305175c76b6fc5a5c6b7c5a568bc68bbc40",
+          "ihu": [
+            "3.2"
+          ]
+        }
       ]
     },
     {
       "id": "0x000000BB",
       "name": "NES Player",
-      "version": "0.1.1-beta",
-      "versionCode": 2,
+      "version": "0.1.2-beta",
+      "versionCode": 3,
       "summary": "Beta, not yet tried in a car. Plays NES games (.nes files) from a USB stick or copied to the unit, while parked. No games are included.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BB-0.1.1-beta.zip",
-      "size": 317881,
-      "sha256": "ee65c3f714842232926f13a41727af00d06dafaaadd3d218e4743c1b15e96162",
+      "url": "packages/0x000000BB-0.1.2-beta.zip",
+      "size": 318904,
+      "sha256": "c800418623f318fe05b1731117461ab8c0135a02edd6daf9e27360d0a1b560f4",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.1-beta",
+          "versionCode": 2,
+          "url": "packages/0x000000BB-0.1.1-beta.zip",
+          "size": 317881,
+          "sha256": "ee65c3f714842232926f13a41727af00d06dafaaadd3d218e4743c1b15e96162",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.0-beta",
           "versionCode": 1,
@@ -91,17 +113,27 @@
     {
       "id": "0x000000B6",
       "name": "Stopwatch",
-      "version": "0.1.6-beta",
-      "versionCode": 7,
+      "version": "0.1.7-beta",
+      "versionCode": 8,
       "summary": "Beta, not yet tried in a car. A stopwatch with lap times. It keeps counting while the tile is closed.",
       "author": "AYastrebov",
-      "url": "packages/0x000000B6-0.1.6-beta.zip",
-      "size": 35970,
-      "sha256": "2780f0f972bfa50ace4bd9379f59bc201ad0ce77be2374200b07db667f65d418",
+      "url": "packages/0x000000B6-0.1.7-beta.zip",
+      "size": 36843,
+      "sha256": "8209dd7a2ce6e1be99ce668ee7d598d6594ca36f8021fec438ef8a0800306456",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.6-beta",
+          "versionCode": 7,
+          "url": "packages/0x000000B6-0.1.6-beta.zip",
+          "size": 35970,
+          "sha256": "2780f0f972bfa50ace4bd9379f59bc201ad0ce77be2374200b07db667f65d418",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.5-beta",
           "versionCode": 6,

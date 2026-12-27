@@ -1,7 +1,7 @@
 # sensus-apps
 
-A Homebrew (SPAppstore) repository for Volvo Sensus head units (IHU). It holds finished packages; the source, its tests and the rules for apps are in
-[`sensus-slint`](https://github.com/AYastrebov/sensus-slint).
+A Homebrew (SPAppstore) repository for Volvo Sensus head units (IHU). It holds finished packages; the source, its tests and the rules for apps are in the apps' own repositories (`sensus-stopwatch`, `sensus-files`, `sensus-nes`, on
+[`sensus-kit`](https://github.com/AYastrebov/sensus-kit)) and, for the showcase and every version from before 2026-12-27, in [`sensus-slint`](https://github.com/AYastrebov/sensus-slint).
 
 **`main` is live:** units read `spappstore.json` and `packages/` straight from it, so a push there is a release. Ask the maintainer first.
 **Beta first:** a new version of an app goes to the branch `beta`, which testers choose in Homebrew, and to `main` after somebody reports that it works in a car. Exception: a fix for something
@@ -14,7 +14,9 @@ that can harm a unit or lock a user out, if the maintainer decides so. Docs alon
 
 ## Release
 
-1. In `sensus-slint`: the release steps of its `AGENTS.md`, up to the pushed tag. The GPL requires the source of each package to be public, so **no package without its tag**.
+1. In the app's repository: `kit/skills/sensus-kit/scripts/release.py --tag`, then push `main` and the tag `v<VersionName>`; GitHub builds, tests and makes the release with the package. Download that package
+   (`gh release download v<VersionName> -R AYastrebov/sensus-<app>`): the store gets what GitHub built. For the showcase: the release steps of `sensus-slint`'s `AGENTS.md`, up to the pushed tag.
+   The GPL requires the source of each package to be public, so **no package without its tag**.
 2. `python3 repo-tool.py add . <package zip>`, then `python3 repo-tool.py check .`: it must end in "all good".
    The version it replaces stays as one to go back to. Remove one that can harm a unit: `repo-tool.py remove . <ID> --version <old>`.
 3. In `README.md`: version, IHU column, the links to the new tags, and the links to the source of every older version still offered. Changed pictures: copy those that are here from `sensus-slint`.
