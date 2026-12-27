@@ -27,6 +27,8 @@ Files and NES Player have repositories of their own; their packages are the ones
 The source of the Showcase and the Stopwatch is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number. That of the older versions which Homebrew can go back to, Showcase 0.1.7 and Stopwatch 0.1.3, is
 [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
 
+Apps run with full access to the head unit. Install only what you trust.
+
 ## Install
 
 In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`, **Add**. Then **Apps**, choose one, **Install**.
@@ -122,7 +124,10 @@ RemoteLogger sends them to your server if you have set it up. If the app fails, 
 
 ## Make your own app
 
-**[sensus-slint](https://github.com/AYastrebov/sensus-slint)** has all that these apps are made with: components, a simulator, a script that starts a new app, and a skill for coding agents.
+**[sensus-kit](https://github.com/AYastrebov/sensus-kit)** has what Stopwatch, Files and NES Player are made with: the view program, the build, a simulator, and a script that starts a new app in a repository of its own, with a page in QML.
+**[sensus-slint](https://github.com/AYastrebov/sensus-slint)** has the same for apps in Rust with Slint, like the Showcase: components, and a skill for coding agents.
+
+Each app's own repository has its source, its changes and the package of every version: [sensus-stopwatch](https://github.com/AYastrebov/sensus-stopwatch), [sensus-files](https://github.com/AYastrebov/sensus-files), [sensus-nes](https://github.com/AYastrebov/sensus-nes).
 
 ## What is here
 
