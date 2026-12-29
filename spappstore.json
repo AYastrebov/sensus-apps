@@ -5,31 +5,53 @@
     {
       "id": "0x000000BD",
       "name": "Booboink",
-      "version": "0.2.0-beta",
-      "versionCode": 2,
-      "summary": "Simulator only. An interactive 3D bust in a bikini top. Drag and release to see the springs bounce. Four looks. For adults, while parked only.",
+      "version": "0.2.0",
+      "versionCode": 3,
+      "summary": "An interactive 3D bust in a bikini top. Drag and release to see the springs bounce. Four looks. For adults, while parked only.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BD-0.2.0-beta.zip",
-      "size": 271629,
-      "sha256": "992549442905482f928f1b709969669c4570467c51ea11f0f8ba62c3620e5e57",
+      "url": "packages/0x000000BD-0.2.0.zip",
+      "size": 271607,
+      "sha256": "fb8a63ffcec55d56018d5b8b00dd07cb3e193d7bedf01f45db6a885f8e58df33",
       "ihu": [
         "3.2"
+      ],
+      "versions": [
+        {
+          "version": "0.2.0-beta",
+          "versionCode": 2,
+          "url": "packages/0x000000BD-0.2.0-beta.zip",
+          "size": 271629,
+          "sha256": "992549442905482f928f1b709969669c4570467c51ea11f0f8ba62c3620e5e57",
+          "ihu": [
+            "3.2"
+          ]
+        }
       ]
     },
     {
       "id": "0x000000BA",
       "name": "Files",
-      "version": "0.1.2-beta",
-      "versionCode": 3,
-      "summary": "Beta, not yet tried in a car. Shows the unit's folders and USB sticks, with pictures and texts. Copies whole folders or the unit's tree to a stick. Changes only sticks and its own folder.",
+      "version": "0.1.2",
+      "versionCode": 4,
+      "summary": "Shows the unit's folders and USB sticks, with pictures and texts. Copies whole folders or the unit's tree to a stick. Changes only sticks and its own folder.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BA-0.1.2-beta.zip",
-      "size": 77922,
-      "sha256": "b86f9fb896dece6729ddd6abf11205536259b299351a7c641cfbf5eb6f0408e1",
+      "url": "packages/0x000000BA-0.1.2.zip",
+      "size": 78398,
+      "sha256": "7102dc54ec00d04b87d5e0699d9219dddfa581aa5e4f7efb3318d662e8b00a45",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.2-beta",
+          "versionCode": 3,
+          "url": "packages/0x000000BA-0.1.2-beta.zip",
+          "size": 77922,
+          "sha256": "b86f9fb896dece6729ddd6abf11205536259b299351a7c641cfbf5eb6f0408e1",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.1-beta",
           "versionCode": 2,

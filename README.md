@@ -5,16 +5,16 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 > [!CAUTION]
 > **Unofficial software can permanently damage a head unit.** You use this at your own risk, without any warranty. **Use it only while parked.**
 
-**These are betas.** What has been tried in a car so far:
+**Files and Booboink are stable: each has run in a car. The others are betas.** What has been tried in a car so far:
 
 | | IHU 3.2 | IHU 3.0 | IHU 3.1 |
 |---|---|---|---|
 | Slint Showcase | 0.1.0 worked in one car; no report yet that names a later version | not tried | not tried |
 | Stopwatch | not tried | not tried | not tried |
-| Files | not tried | not tried | not tried |
+| Files | 0.1.2-beta worked in one car; 0.1.2 differs only in a line of its log | not tried | not tried |
 | NES Player | not tried | not tried | not tried |
 | Jelly | not tried | not tried | not tried |
-| Booboink | not tried | not tried | not tried |
+| Booboink | 0.2.0-beta worked in one car; 0.2.0 is the same program | not tried | not tried |
 
 Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-restarting) before you install Homebrew.
 
@@ -22,16 +22,17 @@ Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read 
 |---|---|---|---|
 | Slint Showcase | 0.1.11-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.11-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.11-beta/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.7-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.7-beta), [MIT](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.7-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.7-beta/THIRD-PARTY.md) |
-| Files | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.2-beta/THIRD-PARTY.md) |
+| Files | 0.1.2 | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.2), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.2/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.2/THIRD-PARTY.md) |
 | NES Player | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/THIRD-PARTY.md) |
 | Jelly | 0.1.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.1-beta), [MIT](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.1-beta/THIRD-PARTY.md) |
-| Booboink | 0.2.0-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0-beta), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.0-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.0-beta/THIRD-PARTY.md) |
+| Booboink | 0.2.0 | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.0/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.0/THIRD-PARTY.md) |
 
 Stopwatch, Files, NES Player, Jelly and Booboink have repositories of their own since 2026-12-27; their packages from then on are the ones GitHub built from the tag, attached to the release there.
 The source of every older version, also of those that Homebrew can go back to, is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number:
 Showcase [0.1.10](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.10-beta/apps/slint-showcase), [0.1.9](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.9-beta/apps/slint-showcase) and [0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase),
 Stopwatch [0.1.6](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.6-beta/apps/stopwatch-tile), [0.1.5](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.5-beta/apps/stopwatch-tile) and [0.1.4](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile),
-Files [0.1.1](https://github.com/AYastrebov/sensus-files/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files),
+Files [0.1.2-beta](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-files/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files),
+Booboink [0.2.0-beta](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0-beta),
 NES Player [0.1.1](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.1-beta/apps/nes) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.0-beta/apps/nes). That of Showcase 0.1.7 and Stopwatch 0.1.3 is
 [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
 
@@ -58,7 +59,7 @@ The apps here are made so that they do not add to it:
 - If an app is set to **Start with car** in Homebrew and fails early three times in a row right after the unit's start, it does nothing during the unit's first five minutes. Opened later, it
   starts as always, and an update gets a new try. A USB stick then gets a log whose name ends in `-held.log`.
 
-None of this has been tried in a car. If a unit restarts after you opened one of these apps: turn **Start with car** off, uninstall the app in Homebrew, and please
+None of these safeguards has had to work in a car yet. If a unit restarts after you opened one of these apps: turn **Start with car** off, uninstall the app in Homebrew, and please
 [report it](https://github.com/AYastrebov/sensus-apps/issues) with your IHU version and the logs.
 
 ## Slint Showcase
@@ -94,18 +95,19 @@ at the last time it saved.
 
 ## Files
 
-A file manager: it shows USB sticks and the unit's folders, with pictures and texts, and copies between them. **No car has run it yet.** For a first try use a stick whose files you have elsewhere too.
+A file manager: it shows USB sticks and the unit's folders, with pictures and texts, and copies between them. **It has run in one car, an IHU 3.2.** For a first try use a stick whose files you have elsewhere too.
 
 - From the unit to a stick: any file or folder. From a stick to the unit: into **My files**, a folder of its own on the hard disk.
 - It moves and deletes only on sticks and in My files. All other folders of the unit are view only.
 - From 0.1.2: whole folders, chosen volumes or everything it can read go to a stick, and **Tree to USB** writes a list of the unit's whole folder tree there. That part is by Lucas Sacramento. A copy of everything has private data in it.
+- If a picture on a stick or in the unit's folders says "This picture cannot be shown", copy it to **My files** and open it there.
 - Leave the stick in while it copies. Uninstalling the app may delete My files.
 
 | ![Places](images/files-places.png) | ![Chosen files](images/files-chosen.png) |
 |---|---|
 | USB sticks and the unit's folders | Files on a stick, to copy, move or delete |
 
-[More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta#readme).
+[More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.2#readme).
 
 ## NES Player
 
@@ -137,14 +139,14 @@ The pictures and the speed in them are from the PC simulator. [More about it, an
 ## Booboink
 
 **For adults.** An interactive 3D bust in a red bikini top, on Jelly's springs: drag one side into the other and it boinks, lift it or let it swing back. Four looks: studio, soap bubble, liquid metal and a stress map.
-**No car has run it yet**, and nobody knows how fast it is on a unit: if it is too slow, it leaves out smooth edges, the satin sheen and resolution by itself. **Only while parked:** it cannot tell whether the car drives. It makes no sound and does not go online.
+**It has run in one car, an IHU 3.2.** If a unit is too slow for it, it leaves out smooth edges, the satin sheen and resolution by itself. **Only while parked:** it cannot tell whether the car drives. It makes no sound and does not go online.
 The idea, the springs and the looks owe much to [Booboink](https://github.com/SlimeCodex/Booboink) by SlimeCodex (MIT); this is an unofficial app for the Sensus screen, not theirs.
 
 | ![Booboink](images/booboink-full.png) | ![Liquid metal](images/booboink-metal.png) |
 |---|---|
 | Studio | Liquid metal |
 
-The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0-beta#readme).
+The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0#readme).
 
 ## If you try one in a car
 
