@@ -5,37 +5,41 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 > [!CAUTION]
 > **Unofficial software can permanently damage a head unit.** You use this at your own risk, without any warranty. **Use it only while parked.**
 
-**Files and Booboink are stable: each has run in a car. The others are betas.** What has been tried in a car so far:
+**Files 0.1.2 and Booboink 0.2.0 are stable: each has run in a car. Everything newer, and the other apps, are betas.** What has been tried in a car so far:
 
 | | IHU 3.2 | IHU 3.0 | IHU 3.1 |
 |---|---|---|---|
 | Slint Showcase | 0.1.0 worked in one car; no report yet that names a later version | not tried | not tried |
 | Stopwatch | not tried | not tried | not tried |
-| Files | 0.1.2-beta worked in one car; 0.1.2 differs only in a line of its log | not tried | not tried |
+| Files | 0.1.2-beta worked in one car; 0.1.2 differs only in a line of its log. 0.1.3-beta: not tried | not tried | not tried |
 | NES Player | not tried | not tried | not tried |
 | Jelly | not tried | not tried | not tried |
-| Booboink | 0.2.0-beta worked in one car; 0.2.0 is the same program | not tried | not tried |
+| Booboink | 0.2.0-beta worked in one car; 0.2.0 is the same program. 0.2.1-beta: not tried | not tried | not tried |
 | VolvAmp | not tried | not tried | not tried |
 
-Everything else was tested in a PC simulator only. With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-restarting) before you install Homebrew.
+Everything else was tested on a PC only.
+
+**New on 2026-12-30:** Showcase 0.1.12, Stopwatch 0.1.8, Files 0.1.3, NES Player 0.2.0, Jelly 0.1.2 and Booboink 0.2.1 are protected against a fault of the unit's own system, which can make an app skip a few instructions and close. It was seen in an emulation of the unit on a PC; whether it happens in a car is not known.
+
+With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-restarting) before you install Homebrew.
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Slint Showcase | 0.1.11-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.11-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.11-beta/apps/slint-showcase/THIRD-PARTY.md) |
-| Stopwatch | 0.1.7-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.7-beta), [MIT](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.7-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.7-beta/THIRD-PARTY.md) |
-| Files | 0.1.2 | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.2), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.2/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.2/THIRD-PARTY.md) |
-| NES Player | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/THIRD-PARTY.md) |
-| Jelly | 0.1.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.1-beta), [MIT](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.1-beta/THIRD-PARTY.md) |
-| Booboink | 0.2.0 | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.0/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.0/THIRD-PARTY.md) |
+| Slint Showcase | 0.1.12-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.12-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.12-beta/apps/slint-showcase/THIRD-PARTY.md) |
+| Stopwatch | 0.1.8-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.8-beta), [MIT](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.8-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.8-beta/THIRD-PARTY.md) |
+| Files | 0.1.3-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.3-beta), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.3-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.3-beta/THIRD-PARTY.md) |
+| NES Player | 0.2.0-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.2.0-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.2.0-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.2.0-beta/THIRD-PARTY.md) |
+| Jelly | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.2-beta/THIRD-PARTY.md) |
+| Booboink | 0.2.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1-beta), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1-beta/THIRD-PARTY.md) |
 | VolvAmp | 0.1.0-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.0-beta), [MIT](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.0-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.0-beta/THIRD-PARTY.md) |
 
 Stopwatch, Files, NES Player, Jelly, Booboink and VolvAmp have repositories of their own (the first since 2026-12-27); their packages from then on are the ones GitHub built from the tag, attached to the release there.
-The source of every older version, also of those that Homebrew can go back to, is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number:
-Showcase [0.1.10](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.10-beta/apps/slint-showcase), [0.1.9](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.9-beta/apps/slint-showcase) and [0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase),
-Stopwatch [0.1.6](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.6-beta/apps/stopwatch-tile), [0.1.5](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.5-beta/apps/stopwatch-tile) and [0.1.4](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile),
-Files [0.1.2-beta](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-files/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files),
-Booboink [0.2.0-beta](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0-beta),
-NES Player [0.1.1](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.1-beta/apps/nes) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.0-beta/apps/nes). That of Showcase 0.1.7 and Stopwatch 0.1.3 is
+The source of the older versions that Homebrew can go back to, in the app's own repository or in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number:
+Showcase [0.1.11](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.11-beta/apps/slint-showcase), [0.1.10](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.10-beta/apps/slint-showcase), [0.1.9](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.9-beta/apps/slint-showcase) and [0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase),
+Stopwatch [0.1.7](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.7-beta), [0.1.6](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.6-beta/apps/stopwatch-tile), [0.1.5](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.5-beta/apps/stopwatch-tile) and [0.1.4](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile),
+Files [0.1.2](https://github.com/AYastrebov/sensus-files/tree/v0.1.2), [0.1.2-beta](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-files/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files),
+Booboink [0.2.0](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0) and [0.2.0-beta](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0-beta),
+NES Player [0.1.2](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.1-beta/apps/nes) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.0-beta/apps/nes). That of Showcase 0.1.7 and Stopwatch 0.1.3 is
 [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
 
 Apps run with full access to the head unit. Install only what you trust.
@@ -109,7 +113,7 @@ A file manager: it shows USB sticks and the unit's folders, with pictures and te
 |---|---|
 | USB sticks and the unit's folders | Files on a stick, to copy, move or delete |
 
-[More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.2#readme).
+[More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.3-beta#readme).
 
 ## NES Player
 
@@ -118,14 +122,14 @@ Plays games for the Nintendo Entertainment System from a USB stick. **No car has
 - **Copy** puts a game on the unit's hard disk, **Copy all** every one: then you need the stick no more. **Remove** deletes only that copy.
 - **Only while parked.** A game waits as soon as the unit says that the car drives. If the unit does not say, the app asks you each time, and cannot stop a game by itself.
 - It takes the car's music output during a game, so the radio stops until you pause.
-- Nothing is saved yet: a game begins anew each time. No gamepads.
+- From 0.2.0: a game goes on where you left it, one place for each game, and the battery memory of its cartridge is kept. No gamepads.
 
 | ![The games](images/nes-list.png) | ![A game](images/nes-game.png) |
 |---|---|
 | The games on the unit and on a stick | A game, with its pad |
 
 The game shown is [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian Yerrick (GPL 3.0 or later); it is not part of the app. Not affiliated with Nintendo.
-[More about it, and what its log tells](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta#readme).
+[More about it, and what its log tells](https://github.com/AYastrebov/sensus-nes/tree/v0.2.0-beta#readme).
 
 ## Jelly
 
@@ -136,7 +140,7 @@ smooth edges, bubbles and resolution by itself, and its log says how long a fram
 |---|---|
 | Jelly | The same body as a soap bubble |
 
-The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.1-beta#readme). The version before, to go back to: [0.1.0](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.0-beta).
+The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.2-beta#readme). The versions before, to go back to: [0.1.1](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.0-beta).
 
 ## Booboink
 
@@ -148,7 +152,7 @@ The idea, the springs and the looks owe much to [Booboink](https://github.com/Sl
 |---|---|
 | Studio | Liquid metal |
 
-The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0#readme).
+The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1-beta#readme).
 
 ## VolvAmp
 

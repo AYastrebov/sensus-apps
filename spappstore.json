@@ -5,17 +5,27 @@
     {
       "id": "0x000000BD",
       "name": "Booboink",
-      "version": "0.2.0",
-      "versionCode": 3,
+      "version": "0.2.1-beta",
+      "versionCode": 4,
       "summary": "An interactive 3D bust in a bikini top. Drag and release to see the springs bounce. Four looks. For adults, while parked only.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BD-0.2.0.zip",
-      "size": 271607,
-      "sha256": "fb8a63ffcec55d56018d5b8b00dd07cb3e193d7bedf01f45db6a885f8e58df33",
+      "url": "packages/0x000000BD-0.2.1-beta.zip",
+      "size": 272398,
+      "sha256": "dab3a412e7d5776ebeaf44e7069d0b1e925a50a6ad2fcbb52b339274073da33d",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.2.0",
+          "versionCode": 3,
+          "url": "packages/0x000000BD-0.2.0.zip",
+          "size": 271607,
+          "sha256": "fb8a63ffcec55d56018d5b8b00dd07cb3e193d7bedf01f45db6a885f8e58df33",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.2.0-beta",
           "versionCode": 2,
@@ -31,17 +41,27 @@
     {
       "id": "0x000000BA",
       "name": "Files",
-      "version": "0.1.2",
-      "versionCode": 4,
+      "version": "0.1.3-beta",
+      "versionCode": 5,
       "summary": "Shows the unit's folders and USB sticks, with pictures and texts. Copies whole folders or the unit's tree to a stick. Changes only sticks and its own folder.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BA-0.1.2.zip",
-      "size": 78398,
-      "sha256": "7102dc54ec00d04b87d5e0699d9219dddfa581aa5e4f7efb3318d662e8b00a45",
+      "url": "packages/0x000000BA-0.1.3-beta.zip",
+      "size": 80522,
+      "sha256": "db781a5470b577e3f7b89a45af02ff1e390a326672cc1c89e51206be09107869",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.2",
+          "versionCode": 4,
+          "url": "packages/0x000000BA-0.1.2.zip",
+          "size": 78398,
+          "sha256": "7102dc54ec00d04b87d5e0699d9219dddfa581aa5e4f7efb3318d662e8b00a45",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.2-beta",
           "versionCode": 3,
@@ -77,17 +97,27 @@
     {
       "id": "0x000000BC",
       "name": "Jelly",
-      "version": "0.1.1-beta",
-      "versionCode": 2,
+      "version": "0.1.2-beta",
+      "versionCode": 3,
       "summary": "Beta, not yet tried in a car. A wobbling jelly to drag and poke, in four finishes: jelly, soap bubble, liquid metal and stress map.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BC-0.1.1-beta.zip",
-      "size": 226341,
-      "sha256": "335d07301ba86c2642858d2e2d86e2fd93ffba99d6d3aa0b686c42bb743f6bde",
+      "url": "packages/0x000000BC-0.1.2-beta.zip",
+      "size": 227165,
+      "sha256": "404e40e7bc307fb866ced3ae08ce8fc0e855ad947807e487b73c662292e9c490",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.1-beta",
+          "versionCode": 2,
+          "url": "packages/0x000000BC-0.1.1-beta.zip",
+          "size": 226341,
+          "sha256": "335d07301ba86c2642858d2e2d86e2fd93ffba99d6d3aa0b686c42bb743f6bde",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.0-beta",
           "versionCode": 1,
@@ -103,17 +133,27 @@
     {
       "id": "0x000000BB",
       "name": "NES Player",
-      "version": "0.1.2-beta",
-      "versionCode": 3,
-      "summary": "Beta, not yet tried in a car. Plays NES games (.nes files) from a USB stick or copied to the unit, while parked. No games are included.",
+      "version": "0.2.0-beta",
+      "versionCode": 5,
+      "summary": "Beta, not yet tried in a car. Plays NES games (.nes files) from a USB stick or copied to the unit, while parked. Keeps your place and battery saves. No games are included.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BB-0.1.2-beta.zip",
-      "size": 318904,
-      "sha256": "c800418623f318fe05b1731117461ab8c0135a02edd6daf9e27360d0a1b560f4",
+      "url": "packages/0x000000BB-0.2.0-beta.zip",
+      "size": 331855,
+      "sha256": "4be49f67e783775d50f4214fd794579d8fd5772477e04a3138fb677ae5dcb9f3",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.2-beta",
+          "versionCode": 3,
+          "url": "packages/0x000000BB-0.1.2-beta.zip",
+          "size": 318904,
+          "sha256": "c800418623f318fe05b1731117461ab8c0135a02edd6daf9e27360d0a1b560f4",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.1-beta",
           "versionCode": 2,
@@ -139,17 +179,27 @@
     {
       "id": "0x000000B5",
       "name": "Slint Showcase",
-      "version": "0.1.11-beta",
-      "versionCode": 12,
+      "version": "0.1.12-beta",
+      "versionCode": 13,
       "summary": "Beta. A demo of the Slint toolkit in Rust: controls, animations, gauges, lists and themes.",
       "author": "AYastrebov",
-      "url": "packages/0x000000B5-0.1.11-beta.zip",
-      "size": 1604086,
-      "sha256": "60219a999885dcdc2613d16dd88d42df74af6222730cb6b71bad3de54810f62f",
+      "url": "packages/0x000000B5-0.1.12-beta.zip",
+      "size": 1652358,
+      "sha256": "7c5d83b96ffc4bf9cae3e519289f0cd9f42fecc81c615b9b249dee8fde9dd406",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.11-beta",
+          "versionCode": 12,
+          "url": "packages/0x000000B5-0.1.11-beta.zip",
+          "size": 1604086,
+          "sha256": "60219a999885dcdc2613d16dd88d42df74af6222730cb6b71bad3de54810f62f",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.10-beta",
           "versionCode": 11,
@@ -195,17 +245,27 @@
     {
       "id": "0x000000B6",
       "name": "Stopwatch",
-      "version": "0.1.7-beta",
-      "versionCode": 8,
+      "version": "0.1.8-beta",
+      "versionCode": 9,
       "summary": "Beta, not yet tried in a car. A stopwatch with lap times. It keeps counting while the tile is closed.",
       "author": "AYastrebov",
-      "url": "packages/0x000000B6-0.1.7-beta.zip",
-      "size": 36843,
-      "sha256": "8209dd7a2ce6e1be99ce668ee7d598d6594ca36f8021fec438ef8a0800306456",
+      "url": "packages/0x000000B6-0.1.8-beta.zip",
+      "size": 37856,
+      "sha256": "37dd722fb49f119d879004352976ffca86b953d280e89b2a8f96bf191b3478b2",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.7-beta",
+          "versionCode": 8,
+          "url": "packages/0x000000B6-0.1.7-beta.zip",
+          "size": 36843,
+          "sha256": "8209dd7a2ce6e1be99ce668ee7d598d6594ca36f8021fec438ef8a0800306456",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.6-beta",
           "versionCode": 7,
