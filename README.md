@@ -31,7 +31,7 @@ With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-resta
 | NES Player | 0.2.0-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.2.0-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.2.0-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.2.0-beta/THIRD-PARTY.md) |
 | Jelly | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.2-beta/THIRD-PARTY.md) |
 | Booboink | 0.2.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1-beta), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1-beta/THIRD-PARTY.md) |
-| VolvAmp | 0.1.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.1-beta), [MIT](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.1-beta/THIRD-PARTY.md) |
+| VolvAmp | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.2-beta/THIRD-PARTY.md) |
 
 Stopwatch, Files, NES Player, Jelly, Booboink and VolvAmp have repositories of their own (the first since 2026-12-27); their packages from then on are the ones GitHub built from the tag, attached to the release there.
 The source of the older versions that Homebrew can go back to, in the app's own repository or in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number:
@@ -158,7 +158,8 @@ The pictures and the speed in them are from the PC simulator. [More about it, an
 
 A music player that opens Winamp3 skins (`.wal`). It plays MP3, FLAC and WAV files from a USB stick, also behind another app, with shuffle, repeat and a ten-band equaliser. **No car has run it yet.**
 
-- It has a skin of its own and a short demo song, "Megasong" by Emma M. Andersson. **Other skins are not included:** put a `.wal` on the stick, open **Files** and tap it.
+- It is a media app: it takes the media tile of the home screen, where the radio is, and the driver display shows the song and its cover.
+- It has a skin of its own, in the style of the unit's screens, and a short demo song, "Megasong" by Emma M. Andersson. **Other skins are not included:** put a `.wal` on the stick, open **Files** and tap it.
 - Four skins were tried; others may look wrong. Classic skins (`.wsz`) do not open.
 - When the radio or the phone takes the sound, the song waits and goes on afterwards. It does not go online.
 - **Only while parked:** it cannot tell whether the car drives.
@@ -167,7 +168,7 @@ A music player that opens Winamp3 skins (`.wal`). It plays MP3, FLAC and WAV fil
 |---|---|
 | The player with its list | The open tile |
 
-The pictures are from the PC simulator. Winamp is a trademark of its owner; this app has nothing to do with them. [More about it, and what does not work](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.1-beta#readme). The version before, to go back to: [0.1.0](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.0-beta).
+The pictures are from the PC simulator. Winamp is a trademark of its owner; this app has nothing to do with them. [More about it, and what does not work](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.2-beta#readme). Versions before, to go back to: [0.1.1](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.1-beta), [0.1.0](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.0-beta).
 
 ## If you try one in a car
 

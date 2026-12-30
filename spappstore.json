@@ -311,17 +311,27 @@
     {
       "id": "0x000000BE",
       "name": "VolvAmp",
-      "version": "0.1.1-beta",
-      "versionCode": 2,
+      "version": "0.1.2-beta",
+      "versionCode": 3,
       "summary": "Beta, not yet tried in a car. A music player that wears Winamp3 skins.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BE-0.1.1-beta.zip",
-      "size": 1557439,
-      "sha256": "1ee9aefe0e5a9d5c231ea46d925af986fc2764badf19eca94bea09ae4f228b63",
+      "url": "packages/0x000000BE-0.1.2-beta.zip",
+      "size": 1673716,
+      "sha256": "bb6f1c175a8205b4689ae69de539cdd5121c967cb5b270e64d017d78fd2b8781",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.1-beta",
+          "versionCode": 2,
+          "url": "packages/0x000000BE-0.1.1-beta.zip",
+          "size": 1557439,
+          "sha256": "1ee9aefe0e5a9d5c231ea46d925af986fc2764badf19eca94bea09ae4f228b63",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.0-beta",
           "versionCode": 1,
