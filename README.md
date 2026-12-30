@@ -11,7 +11,7 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 |---|---|---|---|
 | Slint Showcase | 0.1.0 worked in one car; no report yet that names a later version | not tried | not tried |
 | Stopwatch | not tried | not tried | not tried |
-| Files | 0.1.2-beta worked in one car; 0.1.2 differs only in a line of its log. 0.1.3-beta and 0.1.4-beta: not tried | not tried | not tried |
+| Files | 0.1.2-beta worked in one car; 0.1.2 differs only in a line of its log. 0.1.3-beta to 0.1.5-beta: not tried | not tried | not tried |
 | NES Player | not tried | not tried | not tried |
 | Jelly | not tried | not tried | not tried |
 | Booboink | 0.2.0-beta worked in one car; 0.2.0 is the same program. 0.2.1-beta: not tried | not tried | not tried |
@@ -27,7 +27,7 @@ With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-resta
 |---|---|---|---|
 | Slint Showcase | 0.1.12-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.12-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.12-beta/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.9-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.9-beta), [MIT](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.9-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.9-beta/THIRD-PARTY.md) |
-| Files | 0.1.4-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.4-beta), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.4-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.4-beta/THIRD-PARTY.md) |
+| Files | 0.1.5-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.5-beta), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.5-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.5-beta/THIRD-PARTY.md) |
 | NES Player | 0.2.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.2.1-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.2.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.2.1-beta/THIRD-PARTY.md) |
 | Jelly | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.2-beta/THIRD-PARTY.md) |
 | Booboink | 0.2.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1-beta), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1-beta/THIRD-PARTY.md) |
@@ -37,7 +37,7 @@ Stopwatch, Files, NES Player, Jelly, Booboink and VolvAmp have repositories of t
 The source of the older versions that Homebrew can go back to, in the app's own repository or in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number:
 Showcase [0.1.11](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.11-beta/apps/slint-showcase), [0.1.10](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.10-beta/apps/slint-showcase), [0.1.9](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.9-beta/apps/slint-showcase) and [0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase),
 Stopwatch [0.1.8](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.8-beta), [0.1.7](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.7-beta), [0.1.6](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.6-beta/apps/stopwatch-tile), [0.1.5](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.5-beta/apps/stopwatch-tile) and [0.1.4](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile),
-Files [0.1.3](https://github.com/AYastrebov/sensus-files/tree/v0.1.3-beta), [0.1.2](https://github.com/AYastrebov/sensus-files/tree/v0.1.2), [0.1.2-beta](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-files/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files),
+Files [0.1.4](https://github.com/AYastrebov/sensus-files/tree/v0.1.4-beta), [0.1.3](https://github.com/AYastrebov/sensus-files/tree/v0.1.3-beta), [0.1.2](https://github.com/AYastrebov/sensus-files/tree/v0.1.2), [0.1.2-beta](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-files/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files),
 Booboink [0.2.0](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0) and [0.2.0-beta](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0-beta),
 NES Player [0.2.0](https://github.com/AYastrebov/sensus-nes/tree/v0.2.0-beta), [0.1.2](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.1-beta/apps/nes) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.0-beta/apps/nes). That of Showcase 0.1.7 and Stopwatch 0.1.3 is
 [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
@@ -105,6 +105,7 @@ From 0.1.9 it looks like the unit's own screens, with a new icon.
 A file manager: it shows USB sticks and the unit's folders, with pictures and texts, and copies between them. **It has run in one car, an IHU 3.2.** For a first try use a stick whose files you have elsewhere too.
 
 - From 0.1.4 it looks like the unit's own screens, with a new icon. What it does is the same.
+- 0.1.5 does the same too, but its part that talks to the unit is new: a report from a car, good or bad, is welcome.
 - From the unit to a stick: any file or folder. From a stick to the unit: into **My files**, a folder of its own on the hard disk.
 - It moves and deletes only on sticks and in My files. All other folders of the unit are view only.
 - From 0.1.2: whole folders, chosen volumes or everything it can read go to a stick, and **Tree to USB** writes a list of the unit's whole folder tree there. That part is by Lucas Sacramento. A copy of everything has private data in it.
@@ -115,7 +116,7 @@ A file manager: it shows USB sticks and the unit's folders, with pictures and te
 |---|---|
 | USB sticks and the unit's folders | Files on a stick, to copy, move or delete |
 
-[More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.4-beta#readme).
+[More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.5-beta#readme).
 
 ## NES Player
 
