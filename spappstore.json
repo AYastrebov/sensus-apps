@@ -143,17 +143,27 @@
     {
       "id": "0x000000BB",
       "name": "NES Player",
-      "version": "0.2.0-beta",
-      "versionCode": 5,
+      "version": "0.2.1-beta",
+      "versionCode": 6,
       "summary": "Beta, not yet tried in a car. Plays NES games (.nes files) from a USB stick or copied to the unit, while parked. Keeps your place and battery saves. No games are included.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BB-0.2.0-beta.zip",
-      "size": 331855,
-      "sha256": "4be49f67e783775d50f4214fd794579d8fd5772477e04a3138fb677ae5dcb9f3",
+      "url": "packages/0x000000BB-0.2.1-beta.zip",
+      "size": 344808,
+      "sha256": "5f7592e944d3af352a739a6162ed03220a658b0607cc3e24e5f87ec603aa097e",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.2.0-beta",
+          "versionCode": 5,
+          "url": "packages/0x000000BB-0.2.0-beta.zip",
+          "size": 331855,
+          "sha256": "4be49f67e783775d50f4214fd794579d8fd5772477e04a3138fb677ae5dcb9f3",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.2-beta",
           "versionCode": 3,
@@ -255,17 +265,27 @@
     {
       "id": "0x000000B6",
       "name": "Stopwatch",
-      "version": "0.1.8-beta",
-      "versionCode": 9,
+      "version": "0.1.9-beta",
+      "versionCode": 10,
       "summary": "Beta, not yet tried in a car. A stopwatch with lap times. It keeps counting while the tile is closed.",
       "author": "AYastrebov",
-      "url": "packages/0x000000B6-0.1.8-beta.zip",
-      "size": 37856,
-      "sha256": "37dd722fb49f119d879004352976ffca86b953d280e89b2a8f96bf191b3478b2",
+      "url": "packages/0x000000B6-0.1.9-beta.zip",
+      "size": 36544,
+      "sha256": "700750159e289369cf45a6d6188455b7c808897d50d52ea7755161a5b7e43b32",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.8-beta",
+          "versionCode": 9,
+          "url": "packages/0x000000B6-0.1.8-beta.zip",
+          "size": 37856,
+          "sha256": "37dd722fb49f119d879004352976ffca86b953d280e89b2a8f96bf191b3478b2",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.7-beta",
           "versionCode": 8,
