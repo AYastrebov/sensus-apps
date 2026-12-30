@@ -41,17 +41,27 @@
     {
       "id": "0x000000BA",
       "name": "Files",
-      "version": "0.1.3-beta",
-      "versionCode": 5,
+      "version": "0.1.4-beta",
+      "versionCode": 6,
       "summary": "Shows the unit's folders and USB sticks, with pictures and texts. Copies whole folders or the unit's tree to a stick. Changes only sticks and its own folder.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BA-0.1.3-beta.zip",
-      "size": 80522,
-      "sha256": "db781a5470b577e3f7b89a45af02ff1e390a326672cc1c89e51206be09107869",
+      "url": "packages/0x000000BA-0.1.4-beta.zip",
+      "size": 86294,
+      "sha256": "0b095b0d2c6d666b6fef5353caff612546b0aaf6e46c27a0374576d1b521585a",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.3-beta",
+          "versionCode": 5,
+          "url": "packages/0x000000BA-0.1.3-beta.zip",
+          "size": 80522,
+          "sha256": "db781a5470b577e3f7b89a45af02ff1e390a326672cc1c89e51206be09107869",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.2",
           "versionCode": 4,
