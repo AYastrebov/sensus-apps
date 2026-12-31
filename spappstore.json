@@ -5,31 +5,53 @@
     {
       "id": "0x000000BD",
       "name": "Booboink",
-      "version": "0.2.0",
-      "versionCode": 3,
+      "version": "0.2.1",
+      "versionCode": 5,
       "summary": "An interactive 3D bust in a bikini top. Drag and release to see the springs bounce. Four looks. For adults, while parked only.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BD-0.2.0.zip",
-      "size": 271607,
-      "sha256": "fb8a63ffcec55d56018d5b8b00dd07cb3e193d7bedf01f45db6a885f8e58df33",
+      "url": "packages/0x000000BD-0.2.1.zip",
+      "size": 272395,
+      "sha256": "5d828a12b1764b914b5d917d1f6e3f62cd4b94ba230b6d32eaaf15c9cc66098e",
       "ihu": [
         "3.2"
+      ],
+      "versions": [
+        {
+          "version": "0.2.0",
+          "versionCode": 3,
+          "url": "packages/0x000000BD-0.2.0.zip",
+          "size": 271607,
+          "sha256": "fb8a63ffcec55d56018d5b8b00dd07cb3e193d7bedf01f45db6a885f8e58df33",
+          "ihu": [
+            "3.2"
+          ]
+        }
       ]
     },
     {
       "id": "0x000000BA",
       "name": "Files",
-      "version": "0.1.2",
-      "versionCode": 4,
+      "version": "0.1.5",
+      "versionCode": 8,
       "summary": "Shows the unit's folders and USB sticks, with pictures and texts. Copies whole folders or the unit's tree to a stick. Changes only sticks and its own folder.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BA-0.1.2.zip",
-      "size": 78398,
-      "sha256": "7102dc54ec00d04b87d5e0699d9219dddfa581aa5e4f7efb3318d662e8b00a45",
+      "url": "packages/0x000000BA-0.1.5.zip",
+      "size": 88734,
+      "sha256": "09a6074710bb42efdc11808bc28a18ce1b45b4350b39cecf19237a455d9bc456",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.2",
+          "versionCode": 4,
+          "url": "packages/0x000000BA-0.1.2.zip",
+          "size": 78398,
+          "sha256": "7102dc54ec00d04b87d5e0699d9219dddfa581aa5e4f7efb3318d662e8b00a45",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.2-beta",
           "versionCode": 3,
@@ -54,42 +76,6 @@
       "sha256": "c800418623f318fe05b1731117461ab8c0135a02edd6daf9e27360d0a1b560f4",
       "ihu": [
         "3.2"
-      ]
-    },
-    {
-      "id": "0x000000B5",
-      "name": "Slint Showcase",
-      "version": "0.1.11-beta",
-      "versionCode": 12,
-      "summary": "Beta. A demo of the Slint toolkit in Rust: controls, animations, gauges, lists and themes.",
-      "author": "AYastrebov",
-      "url": "packages/0x000000B5-0.1.11-beta.zip",
-      "size": 1604086,
-      "sha256": "60219a999885dcdc2613d16dd88d42df74af6222730cb6b71bad3de54810f62f",
-      "ihu": [
-        "3.2"
-      ],
-      "versions": [
-        {
-          "version": "0.1.8-beta",
-          "versionCode": 9,
-          "url": "packages/0x000000B5-0.1.8-beta.zip",
-          "size": 1642887,
-          "sha256": "7db7110fbdd53db3964e6aebc878b775341d7255acf1a0928ef8781107bd5d4d",
-          "ihu": [
-            "3.2"
-          ]
-        },
-        {
-          "version": "0.1.7-beta",
-          "versionCode": 8,
-          "url": "packages/0x000000B5-0.1.7-beta.zip",
-          "size": 1635982,
-          "sha256": "3bf82f11e6510b7552f2e200e4f6175d121dccc8ec976a3a64329c5895cc7929",
-          "ihu": [
-            "3.2"
-          ]
-        }
       ]
     },
     {
