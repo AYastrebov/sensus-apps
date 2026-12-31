@@ -28,6 +28,15 @@ Homebrew can go back to Files [0.1.2](https://github.com/AYastrebov/sensus-files
 The source of the Stopwatch is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number; that of Stopwatch 0.1.3 is [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
 **The Slint Showcase is only in the branch `beta` since 2026-12-31**: choose that branch in Homebrew for its updates. One that is installed stays as it is.
 
+**More in the branch `beta`**, none of it tried in a car but for an early Showcase: newer versions of Stopwatch and NES Player, and
+
+- [Jelly](https://ayastrebov.github.io/sensus-jelly/): a wobbling jelly to drag and poke
+- [VolvAmp](https://ayastrebov.github.io/sensus-volvamp/): a music player that opens Winamp3 skins
+- [Quake II](https://ayastrebov.github.io/sensus-quake2/): the game, with touch controls or an Xbox pad; you bring its data
+- [Slint Showcase](https://ayastrebov.github.io/sensus-slint/): a demo of the Slint toolkit
+
+**Not in this store: [Gamepad](https://ayastrebov.github.io/sensus-gamepad/)**, the driver for an Xbox One pad on USB, an alpha for people who know what they are doing. The driver was reported to work in one car, details not known yet. Quake II uses it.
+
 Apps run with full access to the head unit. Install only what you trust.
 
 ## Install
@@ -77,7 +86,7 @@ A file manager: it shows USB sticks and the unit's folders, with pictures and te
 |---|---|
 | USB sticks and the unit's folders | Files on a stick, to copy, move or delete |
 
-[More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.5#readme).
+The pictures are from the unit's own system in an emulator on a PC, with made-up files. [A short tour](https://ayastrebov.github.io/sensus-files/). [More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.5#readme).
 
 ## NES Player
 
@@ -93,7 +102,7 @@ Plays games for the Nintendo Entertainment System from a USB stick. **No car has
 | The games on the unit and on a stick | A game, with its pad |
 
 The game shown is [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian Yerrick (GPL 3.0 or later); it is not part of the app. Not affiliated with Nintendo.
-[More about it, and what its log tells](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta#readme).
+[A short tour](https://ayastrebov.github.io/sensus-nes/). [More about it, and what its log tells](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta#readme).
 
 ## Booboink
 
@@ -106,7 +115,7 @@ The idea, the springs and the looks owe much to [Booboink](https://github.com/Sl
 |---|---|
 | Studio | Liquid metal |
 
-The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1#readme).
+The pictures and the speed in them are from the PC simulator. [A short tour](https://ayastrebov.github.io/sensus-boink/). [More about it, and how it is made](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1#readme).
 
 ## If you try one in a car
 
