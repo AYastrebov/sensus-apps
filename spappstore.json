@@ -5,17 +5,27 @@
     {
       "id": "0x000000BD",
       "name": "Booboink",
-      "version": "0.2.1-beta",
-      "versionCode": 4,
+      "version": "0.2.1",
+      "versionCode": 5,
       "summary": "An interactive 3D bust in a bikini top. Drag and release to see the springs bounce. Four looks. For adults, while parked only.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BD-0.2.1-beta.zip",
-      "size": 272398,
-      "sha256": "dab3a412e7d5776ebeaf44e7069d0b1e925a50a6ad2fcbb52b339274073da33d",
+      "url": "packages/0x000000BD-0.2.1.zip",
+      "size": 272395,
+      "sha256": "5d828a12b1764b914b5d917d1f6e3f62cd4b94ba230b6d32eaaf15c9cc66098e",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.2.1-beta",
+          "versionCode": 4,
+          "url": "packages/0x000000BD-0.2.1-beta.zip",
+          "size": 272398,
+          "sha256": "dab3a412e7d5776ebeaf44e7069d0b1e925a50a6ad2fcbb52b339274073da33d",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.2.0",
           "versionCode": 3,
@@ -41,17 +51,27 @@
     {
       "id": "0x000000BA",
       "name": "Files",
-      "version": "0.1.5-beta",
-      "versionCode": 7,
+      "version": "0.1.5",
+      "versionCode": 8,
       "summary": "Shows the unit's folders and USB sticks, with pictures and texts. Copies whole folders or the unit's tree to a stick. Changes only sticks and its own folder.",
       "author": "AYastrebov",
-      "url": "packages/0x000000BA-0.1.5-beta.zip",
-      "size": 88745,
-      "sha256": "b2e7b5605a10b8552d711b260bcac9d5fdfb5a7cd0740b0890cd4b284fe6082c",
+      "url": "packages/0x000000BA-0.1.5.zip",
+      "size": 88734,
+      "sha256": "09a6074710bb42efdc11808bc28a18ce1b45b4350b39cecf19237a455d9bc456",
       "ihu": [
         "3.2"
       ],
       "versions": [
+        {
+          "version": "0.1.5-beta",
+          "versionCode": 7,
+          "url": "packages/0x000000BA-0.1.5-beta.zip",
+          "size": 88745,
+          "sha256": "b2e7b5605a10b8552d711b260bcac9d5fdfb5a7cd0740b0890cd4b284fe6082c",
+          "ihu": [
+            "3.2"
+          ]
+        },
         {
           "version": "0.1.4-beta",
           "versionCode": 6,
@@ -204,6 +224,20 @@
             "3.2"
           ]
         }
+      ]
+    },
+    {
+      "id": "0x000000C2",
+      "name": "Quake II",
+      "version": "0.1.1-beta",
+      "versionCode": 2,
+      "summary": "Beta, not yet tried in a car. Quake II with touch controls or an Xbox pad, while parked. No game data is included: bring baseq2/pak0.pak on a USB stick.",
+      "author": "AYastrebov",
+      "url": "packages/0x000000C2-0.1.1-beta.zip",
+      "size": 677515,
+      "sha256": "bc665a0587b54f788d0c3cd54eb392811ddd13671246f46926f1d8ba5c960e4c",
+      "ihu": [
+        "3.2"
       ]
     },
     {

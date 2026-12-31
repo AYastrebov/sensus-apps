@@ -7,6 +7,8 @@ A Homebrew (SPAppstore) repository for Volvo Sensus head units (IHU). It holds f
 **Beta first:** a new version of an app goes to the branch `beta`, which testers choose in Homebrew, and to `main` after somebody reports that it works in a car. Exception: a fix for something
 that can harm a unit or lock a user out, if the maintainer decides so. Docs alone may go straight to `main`.
 
+**The Slint Showcase is only in `beta`** (the maintainer's decision, 2026-12-31): after a merge of `beta` into `main`, take it and its README parts out again (`repo-tool.py remove . 0x000000B5`). Its pictures stay in both branches.
+
 - `spappstore.json`, `packages/`: written by `repo-tool.py`. Change them only through it; the index holds each package's size and SHA-256.
 - `images/`: a few pictures for `README.md`, copied from `images/` in `sensus-slint`, which has all of them. Keep these names: the READMEs under the tags `slint-showcase-0.1.8-beta` and `stopwatch-0.1.4-beta` show them from here.
 - `repo-tool.py` comes from [SPAppstore-SampleRepo](https://github.com/aaayd/SPAppstore-SampleRepo). Its licence is noncommercial: run it from outside this repository and do not commit it.

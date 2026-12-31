@@ -5,17 +5,18 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 > [!CAUTION]
 > **Unofficial software can permanently damage a head unit.** You use this at your own risk, without any warranty. **Use it only while parked.**
 
-**Files 0.1.2 and Booboink 0.2.0 are stable: each has run in a car. Everything newer, and the other apps, are betas.** What has been tried in a car so far:
+**Files 0.1.5 and Booboink 0.2.1 are stable by the maintainer's decision. Earlier versions of both have run in a car (0.1.2-beta and 0.2.0-beta); no report names these two yet. The other apps are betas.** What has been tried in a car so far:
 
 | | IHU 3.2 | IHU 3.0 | IHU 3.1 |
 |---|---|---|---|
 | Slint Showcase | 0.1.0 worked in one car; no report yet that names a later version | not tried | not tried |
 | Stopwatch | not tried | not tried | not tried |
-| Files | 0.1.2-beta worked in one car; 0.1.2 differs only in a line of its log. 0.1.3-beta to 0.1.5-beta: not tried | not tried | not tried |
+| Files | 0.1.2-beta worked in one car; 0.1.2 differs only in a line of its log. 0.1.3-beta to 0.1.5: not tried | not tried | not tried |
 | NES Player | not tried | not tried | not tried |
 | Jelly | not tried | not tried | not tried |
-| Booboink | 0.2.0-beta worked in one car; 0.2.0 is the same program. 0.2.1-beta: not tried | not tried | not tried |
+| Booboink | 0.2.0-beta worked in one car; 0.2.0 is the same program. 0.2.1-beta and 0.2.1: not tried | not tried | not tried |
 | VolvAmp | not tried | not tried | not tried |
+| Quake II | not tried | not tried | not tried |
 
 Everything else was tested on a PC only.
 
@@ -27,18 +28,19 @@ With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-resta
 |---|---|---|---|
 | Slint Showcase | 0.1.12-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.12-beta/apps/slint-showcase), [GPL 3.0](LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/slint-showcase-0.1.12-beta/apps/slint-showcase/THIRD-PARTY.md) |
 | Stopwatch | 0.1.9-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.9-beta), [MIT](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.9-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.9-beta/THIRD-PARTY.md) |
-| Files | 0.1.5-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.5-beta), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.5-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.5-beta/THIRD-PARTY.md) |
+| Files | 0.1.5 | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.5), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.5/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.5/THIRD-PARTY.md) |
 | NES Player | 0.2.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.2.1-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.2.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.2.1-beta/THIRD-PARTY.md) |
 | Jelly | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.2-beta/THIRD-PARTY.md) |
-| Booboink | 0.2.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1-beta), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1-beta/THIRD-PARTY.md) |
+| Booboink | 0.2.1 | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1/THIRD-PARTY.md) |
 | VolvAmp | 0.1.3-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.3-beta), [MIT](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.3-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.3-beta/THIRD-PARTY.md) |
+| Quake II | 0.1.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-quake2/tree/v0.1.1-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-quake2/blob/v0.1.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-quake2/blob/v0.1.1-beta/THIRD-PARTY.md) |
 
-Stopwatch, Files, NES Player, Jelly, Booboink and VolvAmp have repositories of their own (the first since 2026-12-27); their packages from then on are the ones GitHub built from the tag, attached to the release there.
+Stopwatch, Files, NES Player, Jelly, Booboink, VolvAmp and Quake II have repositories of their own (the first since 2026-12-27); their packages from then on are the ones GitHub built from the tag, attached to the release there.
 The source of the older versions that Homebrew can go back to, in the app's own repository or in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number:
 Showcase [0.1.11](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.11-beta/apps/slint-showcase), [0.1.10](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.10-beta/apps/slint-showcase), [0.1.9](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.9-beta/apps/slint-showcase) and [0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase),
 Stopwatch [0.1.8](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.8-beta), [0.1.7](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.7-beta), [0.1.6](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.6-beta/apps/stopwatch-tile), [0.1.5](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.5-beta/apps/stopwatch-tile) and [0.1.4](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile),
-Files [0.1.4](https://github.com/AYastrebov/sensus-files/tree/v0.1.4-beta), [0.1.3](https://github.com/AYastrebov/sensus-files/tree/v0.1.3-beta), [0.1.2](https://github.com/AYastrebov/sensus-files/tree/v0.1.2), [0.1.2-beta](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-files/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files),
-Booboink [0.2.0](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0) and [0.2.0-beta](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0-beta),
+Files [0.1.5-beta](https://github.com/AYastrebov/sensus-files/tree/v0.1.5-beta), [0.1.4](https://github.com/AYastrebov/sensus-files/tree/v0.1.4-beta), [0.1.3](https://github.com/AYastrebov/sensus-files/tree/v0.1.3-beta), [0.1.2](https://github.com/AYastrebov/sensus-files/tree/v0.1.2), [0.1.2-beta](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-files/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/files-0.1.0-beta/apps/files),
+Booboink [0.2.1-beta](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1-beta), [0.2.0](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0) and [0.2.0-beta](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0-beta),
 NES Player [0.2.0](https://github.com/AYastrebov/sensus-nes/tree/v0.2.0-beta), [0.1.2](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.1-beta/apps/nes) and [0.1.0](https://github.com/AYastrebov/sensus-slint/tree/nes-0.1.0-beta/apps/nes). That of Showcase 0.1.7 and Stopwatch 0.1.3 is
 [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
 
@@ -116,7 +118,7 @@ A file manager: it shows USB sticks and the unit's folders, with pictures and te
 |---|---|
 | USB sticks and the unit's folders | Files on a stick, to copy, move or delete |
 
-[More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.5-beta#readme).
+[More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.5#readme).
 
 ## NES Player
 
@@ -156,7 +158,7 @@ The idea, the springs and the looks owe much to [Booboink](https://github.com/Sl
 |---|---|
 | Studio | Liquid metal |
 
-The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1-beta#readme).
+The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1#readme).
 
 ## VolvAmp
 
@@ -175,20 +177,35 @@ A music player that opens Winamp3 skins (`.wal`). It plays MP3, FLAC and WAV fil
 
 The pictures are from the PC simulator. Winamp is a trademark of its owner; this app has nothing to do with them. [More about it, and what does not work](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.3-beta#readme). Versions before, to go back to: [0.1.2](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.1-beta), [0.1.0](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.0-beta).
 
+## Quake II
+
+The engine [Yamagi Quake II](https://github.com/yquake2/yquake2), with touch controls or an Xbox pad. **No car has run it yet**, and nobody knows whether a unit is fast enough for it or takes its graphics set-up at all.
+
+- **It has no game data and does nothing without it.** Put `pak0.pak` on a FAT32 USB stick as `baseq2/pak0.pak`, from your own copy of Quake II or from id Software's [free demo](https://github.com/yquake2/yquake2/blob/master/doc/020_installation.md). The stick stays in while you play.
+- **Only while parked.** It plays in full screen only and stops as soon as the unit says that the car drives. If the unit does not say, the app asks you each time, and cannot stop by itself.
+- An Xbox pad needs the app [Gamepad](https://github.com/AYastrebov/sensus-gamepad), an alpha that is not in this store. With a pad the picture fills the whole app area.
+- It takes the car's music output while you play. No music, no rumble and no typing yet.
+
+| ![The question whether the car is parked](images/quake2-parked.png) | ![The touch controls](images/quake2-controls.png) |
+|---|---|
+| Before a game | The touch controls; the picture is above them |
+
+The pictures are from a PC. Quake II is a trademark of id Software, which has nothing to do with this app. [More about it, and the pad's buttons](https://github.com/AYastrebov/sensus-quake2/tree/v0.1.1-beta#readme).
+
 ## If you try one in a car
 
 Please [say how it went](../../issues), with your IHU version. The apps write a log: with a USB stick plugged in while the app is open, it
-is on the stick as `SlintShowcase.log`, `Stopwatch.log`, `Files.log`, `NESPlayer.log`, `Jelly.log`, `Booboink.log` or `VolvAmp.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
+is on the stick as `SlintShowcase.log`, `Stopwatch.log`, `Files.log`, `NESPlayer.log`, `Jelly.log`, `Booboink.log`, `VolvAmp.log` or `Quake2.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
 
-From Showcase 0.1.10, Stopwatch 0.1.6, Files 0.1.0, NES Player 0.1.0, Jelly 0.1.0, Booboink 0.2.0 and VolvAmp 0.1.0 on, the logs of the last ten runs are also on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
+From Showcase 0.1.10, Stopwatch 0.1.6, Files 0.1.0, NES Player 0.1.0, Jelly 0.1.0, Booboink 0.2.0, VolvAmp 0.1.0 and Quake II 0.1.1 on, the logs of the last ten runs are also on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
 RemoteLogger sends them to your server if you have set it up. If the app fails, the log says where. It never holds the car's position; the Showcase's does name the test sites and the unit's language number. Those of Files, NES Player and VolvAmp never name a file.
 
 ## Make your own app
 
-**[sensus-kit](https://github.com/AYastrebov/sensus-kit)** has what Stopwatch, Files, NES Player, Jelly, Booboink and VolvAmp are made with: the view program, the build, a simulator, and a script that starts a new app in a repository of its own, with a page in QML.
+**[sensus-kit](https://github.com/AYastrebov/sensus-kit)** has what Stopwatch, Files, NES Player, Jelly, Booboink, VolvAmp and Quake II are made with: the view program, the build, a simulator, and a script that starts a new app in a repository of its own, with a page in QML.
 **[sensus-slint](https://github.com/AYastrebov/sensus-slint)** has the same for apps in Rust with Slint, like the Showcase: components, and a skill for coding agents.
 
-Each app's own repository has its source, its changes and the package of every version: [sensus-stopwatch](https://github.com/AYastrebov/sensus-stopwatch), [sensus-files](https://github.com/AYastrebov/sensus-files), [sensus-nes](https://github.com/AYastrebov/sensus-nes), [sensus-jelly](https://github.com/AYastrebov/sensus-jelly), [sensus-boink](https://github.com/AYastrebov/sensus-boink), [sensus-volvamp](https://github.com/AYastrebov/sensus-volvamp).
+Each app's own repository has its source, its changes and the package of every version: [sensus-stopwatch](https://github.com/AYastrebov/sensus-stopwatch), [sensus-files](https://github.com/AYastrebov/sensus-files), [sensus-nes](https://github.com/AYastrebov/sensus-nes), [sensus-jelly](https://github.com/AYastrebov/sensus-jelly), [sensus-boink](https://github.com/AYastrebov/sensus-boink), [sensus-volvamp](https://github.com/AYastrebov/sensus-volvamp), [sensus-quake2](https://github.com/AYastrebov/sensus-quake2).
 
 ## What is here
 
