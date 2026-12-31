@@ -18,17 +18,18 @@ Everything else was tested on a PC only. With an IHU 3.0 or 3.1, read [If a unit
 
 | App | Version | IHU | Source and licence |
 |---|---|---|---|
-| Stopwatch | 0.1.4-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile), [MIT](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-slint/blob/stopwatch-0.1.4-beta/apps/stopwatch-tile/THIRD-PARTY.md) |
+| Stopwatch | 0.1.9-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.9-beta), [MIT](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.9-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-stopwatch/blob/v0.1.9-beta/THIRD-PARTY.md) |
 | Files | 0.1.5 | 3.2 | [Source](https://github.com/AYastrebov/sensus-files/tree/v0.1.5), [MIT](https://github.com/AYastrebov/sensus-files/blob/v0.1.5/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-files/blob/v0.1.5/THIRD-PARTY.md) |
-| NES Player | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.1.2-beta/THIRD-PARTY.md) |
+| NES Player | 0.2.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.2.1-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.2.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.2.1-beta/THIRD-PARTY.md) |
 | Booboink | 0.2.1 | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1/THIRD-PARTY.md) |
 
-Files, NES Player and Booboink have repositories of their own; their packages are the ones GitHub built from the tag, attached to the release there. **NES Player is here since 2026-12-27 without a report from a car**, by the maintainer's decision.
-Homebrew can go back to Files [0.1.2](https://github.com/AYastrebov/sensus-files/tree/v0.1.2) and [0.1.2-beta](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), and to Booboink [0.2.0](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0).
-The source of the Stopwatch is in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number; that of Stopwatch 0.1.3 is [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
+Each app has a repository of its own; the packages are the ones GitHub built from the tag, attached to the release there. **Stopwatch and NES Player are here without a report from a car**, by the maintainer's decision: Stopwatch 0.1.9-beta and NES Player 0.2.1-beta since 2026-12-31.
+Homebrew can go back to Files [0.1.2](https://github.com/AYastrebov/sensus-files/tree/v0.1.2) and [0.1.2-beta](https://github.com/AYastrebov/sensus-files/tree/v0.1.2-beta), to Booboink [0.2.0](https://github.com/AYastrebov/sensus-boink/tree/v0.2.0),
+to NES Player [0.1.2-beta](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta), which saves nothing, and to Stopwatch [0.1.4-beta](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile) and 0.1.3-beta.
+The source of Stopwatch 0.1.3 is [in this repository's history](https://github.com/AYastrebov/sensus-apps/tree/529146b/source).
 **The Slint Showcase is only in the branch `beta` since 2026-12-31**: choose that branch in Homebrew for its updates. One that is installed stays as it is.
 
-**More in the branch `beta`**, none of it tried in a car but for an early Showcase: newer versions of Stopwatch and NES Player, and
+**More in the branch `beta`**, none of it tried in a car but for an early Showcase:
 
 - [Jelly](https://ayastrebov.github.io/sensus-jelly/): a wobbling jelly to drag and poke
 - [VolvAmp](https://ayastrebov.github.io/sensus-volvamp/): a music player that opens Winamp3 skins
@@ -65,11 +66,15 @@ None of these safeguards has had to work in a car yet. If a unit restarts after 
 
 ## Stopwatch
 
-Start, stop, laps and reset. It goes on counting while its tile is closed.
+Start, stop, laps and reset. It goes on counting while its tile is closed, and if the unit ends the app, the time and laps are there when it is opened again. After a restart of the unit it comes back stopped,
+at the last time it saved.
+From 0.1.9 it looks like the unit's own screens, with a new icon.
 
 | ![Open tile](images/stopwatch-tile.png) | ![Full screen](images/stopwatch-full.png) |
 |---|---|
 | The open tile, running | Full screen, with all laps |
+
+[A short tour](https://ayastrebov.github.io/sensus-stopwatch/). [More about it](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.9-beta#readme).
 
 ## Files
 
@@ -95,14 +100,15 @@ Plays games for the Nintendo Entertainment System from a USB stick. **No car has
 - **Copy** puts a game on the unit's hard disk, **Copy all** every one: then you need the stick no more. **Remove** deletes only that copy.
 - **Only while parked.** A game waits as soon as the unit says that the car drives. If the unit does not say, the app asks you each time, and cannot stop a game by itself.
 - It takes the car's music output during a game, so the radio stops until you pause.
-- Nothing is saved yet: a game begins anew each time. No gamepads.
+- From 0.2.1 it looks like the unit's own screens, with a new icon and a dark pad. Every button is where it was.
+- From 0.2.0: a game goes on where you left it, one place for each game, and the battery memory of its cartridge is kept. No gamepads.
 
 | ![The games](images/nes-list.png) | ![A game](images/nes-game.png) |
 |---|---|
 | The games on the unit and on a stick | A game, with its pad |
 
-The game shown is [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian Yerrick (GPL 3.0 or later); it is not part of the app. Not affiliated with Nintendo.
-[A short tour](https://ayastrebov.github.io/sensus-nes/). [More about it, and what its log tells](https://github.com/AYastrebov/sensus-nes/tree/v0.1.2-beta#readme).
+The game shown is [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian Yerrick (GPL 3.0 or later); it is not part of the app. The pictures are from the unit's own system in an emulator on a PC. Not affiliated with Nintendo.
+[A short tour](https://ayastrebov.github.io/sensus-nes/). [More about it, and what its log tells](https://github.com/AYastrebov/sensus-nes/tree/v0.2.1-beta#readme).
 
 ## Booboink
 
@@ -122,7 +128,7 @@ The pictures and the speed in them are from the PC simulator. [A short tour](htt
 Please [say how it went](../../issues), with your IHU version. The apps write a log: with a USB stick plugged in while the app is open, it
 is on the stick as `Stopwatch.log`, `Files.log`, `NESPlayer.log` or `Booboink.log`, and the log of the run before, which tells about a crash, as `...-before.log`.
 
-Files, NES Player and Booboink also keep the logs of the last ten runs on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
+All four also keep the logs of the last ten runs on the unit, in `\HDD3\homebrew\logs`, the folder that Homebrew's own apps use. Other apps can read them there, and
 RemoteLogger sends them to your server if you have set it up. If the app fails, the log says where. It never holds the car's position, and never names a file.
 
 ## Make your own app
