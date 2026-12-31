@@ -34,7 +34,7 @@ With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-resta
 | NES Player | 0.2.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-nes/tree/v0.2.1-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-nes/blob/v0.2.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-nes/blob/v0.2.1-beta/THIRD-PARTY.md) |
 | Jelly | 0.1.2-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.2-beta), [MIT](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.2-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-jelly/blob/v0.1.2-beta/THIRD-PARTY.md) |
 | Booboink | 0.2.1 | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1/THIRD-PARTY.md) |
-| VolvAmp | 0.1.3-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.3-beta), [MIT](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.3-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.3-beta/THIRD-PARTY.md) |
+| VolvAmp | 0.1.4-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.4-beta), [MIT](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.4-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.4-beta/THIRD-PARTY.md) |
 | Quake II | 0.1.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-quake2/tree/v0.1.1-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-quake2/blob/v0.1.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-quake2/blob/v0.1.1-beta/THIRD-PARTY.md) |
 
 Stopwatch, Files, NES Player, Jelly, Booboink, VolvAmp and Quake II have repositories of their own (the first since 2026-12-27); their packages from then on are the ones GitHub built from the tag, attached to the release there.
@@ -166,20 +166,21 @@ The pictures and the speed in them are from the PC simulator. [A short tour](htt
 
 ## VolvAmp
 
-A music player that opens Winamp3 skins (`.wal`). It plays MP3, FLAC and WAV files from a USB stick, also behind another app, with shuffle, repeat and a ten-band equaliser. **No car has run it yet.**
+A music player that opens Winamp3 skins (`.wal`). It plays MP3, FLAC and WAV files from a USB stick or from the unit's own disk, also behind another app, with shuffle, repeat and a ten-band equaliser. **No car has run it yet.**
 
 - It is a media app: it takes the media tile of the home screen, where the radio is, and the driver display shows the song and its cover.
 - It has a skin of its own, in the style of the unit's screens, and a short demo song, "Megasong" by Emma M. Andersson. **Other skins are not included:** put a `.wal` on the stick, open **Files** and tap it.
 - Four skins were tried; others may look wrong. Classic skins (`.wsz`) do not open.
 - When the radio or the phone takes the sound, the song waits and goes on afterwards. It does not go online.
-- 0.1.3 does the same as 0.1.2, but its part that talks to the unit is new: a report from a car, good or bad, is welcome.
+- **Files** copies songs and whole folders from a stick to the unit, where they play without the stick, and deletes them there after a second tap. 200 MB of the unit's disk always stay free. Removing the app may delete the copies.
+- The part that talks to the unit is new since 0.1.3: a report from a car, good or bad, is welcome.
 - **Only while parked:** it cannot tell whether the car drives.
 
 | ![The player](images/volvamp-player.png) | ![Open tile](images/volvamp-tile.png) |
 |---|---|
 | The player with its list | The open tile |
 
-The player is shown in the unit's own system in an emulator on a PC, the open tile in the PC simulator. [A short tour](https://ayastrebov.github.io/sensus-volvamp/). Winamp is a trademark of its owner; this app has nothing to do with them. [More about it, and what does not work](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.3-beta#readme). Versions before, to go back to: [0.1.2](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.1-beta), [0.1.0](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.0-beta).
+The player is shown in the unit's own system in an emulator on a PC, the open tile in the PC simulator. [A short tour](https://ayastrebov.github.io/sensus-volvamp/). Winamp is a trademark of its owner; this app has nothing to do with them. [More about it, and what does not work](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.4-beta#readme). Versions before, to go back to: [0.1.3](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.3-beta), [0.1.2](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.1-beta), [0.1.0](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.0-beta).
 
 ## Quake II
 
