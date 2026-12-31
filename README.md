@@ -191,11 +191,11 @@ The engine [Yamagi Quake II](https://github.com/yquake2/yquake2), with touch con
 - An Xbox pad needs the app [Gamepad](https://github.com/AYastrebov/sensus-gamepad), an alpha that is not in this store. With a pad the picture fills the whole app area.
 - It takes the car's music output while you play. No music, no rumble and no typing yet.
 
-| ![The question whether the car is parked](images/quake2-parked.png) | ![The touch controls](images/quake2-controls.png) |
-|---|---|
-| Before a game | The touch controls; the picture is above them |
+| ![Quake II fills the app area](images/quake2-game-pad.png) | ![The game above, a stick and buttons below it](images/quake2-game-touch.png) | ![The question whether the car is parked](images/quake2-parked.png) |
+|---|---|---|
+| With an Xbox pad | With touch | Before a game |
 
-[A short tour](https://ayastrebov.github.io/sensus-quake2/). The pictures are from a PC. Quake II is a trademark of id Software, which has nothing to do with this app. [More about it, and the pad's buttons](https://github.com/AYastrebov/sensus-quake2/tree/v0.1.1-beta#readme).
+[A short tour](https://ayastrebov.github.io/sensus-quake2/). The pictures are from the unit's own system in an emulator on a PC, with id Software's free demo; the frame rate in one of them is the PC's, not a unit's. Quake II is a trademark of id Software, which has nothing to do with this app. The game's graphics in the pictures belong to id Software and are not included in the app. [More about it, and the pad's buttons](https://github.com/AYastrebov/sensus-quake2/tree/v0.1.1-beta#readme).
 
 ## If you try one in a car
 
