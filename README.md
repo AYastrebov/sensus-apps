@@ -20,6 +20,8 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 
 Everything else was tested on a PC only.
 
+**Not in this store: [Gamepad](https://ayastrebov.github.io/sensus-gamepad/)**, the driver for an Xbox One pad on USB, an alpha for people who know what they are doing. The driver was reported to work in one car, details not known yet. Quake II uses it.
+
 **New on 2026-12-30:** Showcase 0.1.12, Stopwatch 0.1.8, Files 0.1.3, NES Player 0.2.0, Jelly 0.1.2 and Booboink 0.2.1 are protected against a fault of the unit's own system, which can make an app skip a few instructions and close. It was seen in an emulation of the unit on a PC; whether it happens in a car is not known.
 
 With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-restarting) before you install Homebrew.
@@ -102,6 +104,8 @@ From 0.1.9 it looks like the unit's own screens, with a new icon.
 |---|---|
 | The open tile, running | Full screen, with all laps |
 
+[A short tour](https://ayastrebov.github.io/sensus-stopwatch/). [More about it](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.9-beta#readme).
+
 ## Files
 
 A file manager: it shows USB sticks and the unit's folders, with pictures and texts, and copies between them. **It has run in one car, an IHU 3.2.** For a first try use a stick whose files you have elsewhere too.
@@ -118,7 +122,7 @@ A file manager: it shows USB sticks and the unit's folders, with pictures and te
 |---|---|
 | USB sticks and the unit's folders | Files on a stick, to copy, move or delete |
 
-[More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.5#readme).
+The pictures are from the unit's own system in an emulator on a PC, with made-up files. [A short tour](https://ayastrebov.github.io/sensus-files/). [More about it, with all pictures](https://github.com/AYastrebov/sensus-files/tree/v0.1.5#readme).
 
 ## NES Player
 
@@ -134,8 +138,8 @@ Plays games for the Nintendo Entertainment System from a USB stick. **No car has
 |---|---|
 | The games on the unit and on a stick | A game, with its pad |
 
-The game shown is [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian Yerrick (GPL 3.0 or later); it is not part of the app. Not affiliated with Nintendo.
-[More about it, and what its log tells](https://github.com/AYastrebov/sensus-nes/tree/v0.2.1-beta#readme).
+The game shown is [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian Yerrick (GPL 3.0 or later); it is not part of the app. The pictures are from the unit's own system in an emulator on a PC. Not affiliated with Nintendo.
+[A short tour](https://ayastrebov.github.io/sensus-nes/). [More about it, and what its log tells](https://github.com/AYastrebov/sensus-nes/tree/v0.2.1-beta#readme).
 
 ## Jelly
 
@@ -146,7 +150,7 @@ smooth edges, bubbles and resolution by itself, and its log says how long a fram
 |---|---|
 | Jelly | The same body as a soap bubble |
 
-The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.2-beta#readme). The versions before, to go back to: [0.1.1](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.0-beta).
+The pictures and the speed in them are from the unit's own system in an emulator on a PC. [A short tour](https://ayastrebov.github.io/sensus-jelly/). [More about it, and how it is made](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.2-beta#readme). The versions before, to go back to: [0.1.1](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.1-beta) and [0.1.0](https://github.com/AYastrebov/sensus-jelly/tree/v0.1.0-beta).
 
 ## Booboink
 
@@ -158,7 +162,7 @@ The idea, the springs and the looks owe much to [Booboink](https://github.com/Sl
 |---|---|
 | Studio | Liquid metal |
 
-The pictures and the speed in them are from the PC simulator. [More about it, and how it is made](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1#readme).
+The pictures and the speed in them are from the PC simulator. [A short tour](https://ayastrebov.github.io/sensus-boink/). [More about it, and how it is made](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1#readme).
 
 ## VolvAmp
 
@@ -175,7 +179,7 @@ A music player that opens Winamp3 skins (`.wal`). It plays MP3, FLAC and WAV fil
 |---|---|
 | The player with its list | The open tile |
 
-The pictures are from the PC simulator. Winamp is a trademark of its owner; this app has nothing to do with them. [More about it, and what does not work](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.3-beta#readme). Versions before, to go back to: [0.1.2](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.1-beta), [0.1.0](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.0-beta).
+The player is shown in the unit's own system in an emulator on a PC, the open tile in the PC simulator. [A short tour](https://ayastrebov.github.io/sensus-volvamp/). Winamp is a trademark of its owner; this app has nothing to do with them. [More about it, and what does not work](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.3-beta#readme). Versions before, to go back to: [0.1.2](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.2-beta), [0.1.1](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.1-beta), [0.1.0](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.0-beta).
 
 ## Quake II
 
@@ -190,7 +194,7 @@ The engine [Yamagi Quake II](https://github.com/yquake2/yquake2), with touch con
 |---|---|
 | Before a game | The touch controls; the picture is above them |
 
-The pictures are from a PC. Quake II is a trademark of id Software, which has nothing to do with this app. [More about it, and the pad's buttons](https://github.com/AYastrebov/sensus-quake2/tree/v0.1.1-beta#readme).
+[A short tour](https://ayastrebov.github.io/sensus-quake2/). The pictures are from a PC. Quake II is a trademark of id Software, which has nothing to do with this app. [More about it, and the pad's buttons](https://github.com/AYastrebov/sensus-quake2/tree/v0.1.1-beta#readme).
 
 ## If you try one in a car
 
