@@ -135,6 +135,20 @@
       ]
     },
     {
+      "id": "0x000000C3",
+      "name": "Gracenote Restore",
+      "version": "0.1.0-beta",
+      "versionCode": 1,
+      "summary": "Beta, not yet tried in a car. Puts the Gracenote music database back after a USB install has removed it, from Volvo's own update file 31667039AA.vbf on a USB stick.",
+      "author": "AYastrebov",
+      "url": "packages/0x000000C3-0.1.0-beta.zip",
+      "size": 74964,
+      "sha256": "e9444f4677698df0c2fcc46afe1ca727ab263ae741d6b80f98f32188b0d38ebc",
+      "ihu": [
+        "3.2"
+      ]
+    },
+    {
       "id": "0x000000BC",
       "name": "Jelly",
       "version": "0.1.2-beta",

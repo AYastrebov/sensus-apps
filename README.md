@@ -17,6 +17,7 @@ Apps for Volvo Sensus head units (IHU), for [Homebrew](https://github.com/aaayd/
 | Booboink | 0.2.0-beta worked in one car; 0.2.0 is the same program. 0.2.1-beta and 0.2.1: not tried | not tried | not tried |
 | VolvAmp | not tried | not tried | not tried |
 | Quake II | not tried | not tried | not tried |
+| Gracenote Restore | not tried | not tried | not tried |
 
 Everything else was tested on a PC only.
 
@@ -36,8 +37,9 @@ With an IHU 3.0 or 3.1, read [If a unit keeps restarting](#if-a-unit-keeps-resta
 | Booboink | 0.2.1 | 3.2 | [Source](https://github.com/AYastrebov/sensus-boink/tree/v0.2.1), [MIT](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-boink/blob/v0.2.1/THIRD-PARTY.md) |
 | VolvAmp | 0.1.4-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-volvamp/tree/v0.1.4-beta), [MIT](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.4-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-volvamp/blob/v0.1.4-beta/THIRD-PARTY.md) |
 | Quake II | 0.1.1-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-quake2/tree/v0.1.1-beta), [GPL 2.0](https://github.com/AYastrebov/sensus-quake2/blob/v0.1.1-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-quake2/blob/v0.1.1-beta/THIRD-PARTY.md) |
+| Gracenote Restore | 0.1.0-beta | 3.2 | [Source](https://github.com/AYastrebov/sensus-gracenote-restore/tree/v0.1.0-beta), [MIT](https://github.com/AYastrebov/sensus-gracenote-restore/blob/v0.1.0-beta/LICENSE), with [other people's parts](https://github.com/AYastrebov/sensus-gracenote-restore/blob/v0.1.0-beta/THIRD-PARTY.md) |
 
-Stopwatch, Files, NES Player, Jelly, Booboink, VolvAmp and Quake II have repositories of their own (the first since 2026-12-27); their packages from then on are the ones GitHub built from the tag, attached to the release there.
+Stopwatch, Files, NES Player, Jelly, Booboink, VolvAmp, Quake II and Gracenote Restore have repositories of their own (the first since 2026-12-27); their packages from then on are the ones GitHub built from the tag, attached to the release there.
 The source of the older versions that Homebrew can go back to, in the app's own repository or in **[sensus-slint](https://github.com/AYastrebov/sensus-slint)**, under the tag with its number:
 Showcase [0.1.11](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.11-beta/apps/slint-showcase), [0.1.10](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.10-beta/apps/slint-showcase), [0.1.9](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.9-beta/apps/slint-showcase) and [0.1.8](https://github.com/AYastrebov/sensus-slint/tree/slint-showcase-0.1.8-beta/apps/slint-showcase),
 Stopwatch [0.1.8](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.8-beta), [0.1.7](https://github.com/AYastrebov/sensus-stopwatch/tree/v0.1.7-beta), [0.1.6](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.6-beta/apps/stopwatch-tile), [0.1.5](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.5-beta/apps/stopwatch-tile) and [0.1.4](https://github.com/AYastrebov/sensus-slint/tree/stopwatch-0.1.4-beta/apps/stopwatch-tile),
@@ -196,6 +198,21 @@ The engine [Yamagi Quake II](https://github.com/yquake2/yquake2), with touch con
 | With an Xbox pad | With touch | Before a game |
 
 [A short tour](https://ayastrebov.github.io/sensus-quake2/). The pictures are from the unit's own system in an emulator on a PC, with id Software's free demo; the frame rate in one of them is the PC's, not a unit's. Quake II is a trademark of id Software, which has nothing to do with this app. The game's graphics in the pictures belong to id Software and are not included in the app. [More about it, and the pad's buttons](https://github.com/AYastrebov/sensus-quake2/tree/v0.1.1-beta#readme).
+
+## Gracenote Restore
+
+Puts the unit's Gracenote database back, which tells it the titles of a CD. Installing an app from a USB stick removes that database: the unit takes such a file for a Gracenote update and clears the old one first. **No car has run this app yet**; in an emulated head unit on a PC it restored the whole database.
+
+- **You need Volvo's own Gracenote update, `31667039AA.vbf`** (2.8 GB). It is not part of the app.
+- **First try it without the app:** the file alone at the top of a FAT32 stick, parked, and Yes when the unit asks whether to update the Gracenote database. The emulated unit restored its database that way. The app is for a unit that does not ask, refuses, or ends without the database.
+- With the app: the file in a folder `gracenote` on the stick, then **Restore**. Several minutes; keep the unit on and the stick in.
+- It takes this one file only, and an old database is replaced only after the whole file has been read and found right.
+
+| ![The open tile](images/gracenote-tile.png) | ![Full screen](images/gracenote-full.png) |
+|---|---|
+| The open tile | Each file of the database |
+
+The pictures are from a PC.
 
 ## If you try one in a car
 
